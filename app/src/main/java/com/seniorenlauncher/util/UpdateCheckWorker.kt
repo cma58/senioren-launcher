@@ -22,16 +22,29 @@ import com.seniorenlauncher.data.api.GitHubRelease
 import java.util.concurrent.TimeUnit
 
 /**
- * Checks GitHub for a newer release once a day (and once when the launcher starts) and shows a
- * notification. Nothing is downloaded until the notification is tapped; MainActivity then
- * downloads and installs it (see NAVIGATE_TO = [MainActivity.NAV_INSTALL_UPDATE]).
+ * Checks GitHub for a newer release once a day (and once when the launcher starts), downloads it and
+ * installs it (see [UpdateManager]). Never during a call or an SOS: then it tries again later.
+ * If that fails, a notification offers the update instead (tap: MainActivity, NAV_INSTALL_UPDATE).
  */
 class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
-        val release = UpdateManager(applicationContext).checkForUpdates() ?: return Result.success()
-        notifyAvailable(applicationContext, release)
+        val um = UpdateManager(applicationContext)
+        val release = um.checkForUpdates() ?: return Result.success()
+        // Installing restarts the app: not while it is needed.
+        if (busy(applicationContext)) { Log.i(TAG, "update ${release.tagName} waits: call or SOS going on"); return Result.retry() }
+        if (!um.downloadAndInstall(release)) notifyAvailable(applicationContext, release)
         return Result.success()
+    }
+
+    private fun busy(context: Context): Boolean {
+        if (com.seniorenlauncher.data.telegram.TgCallManager.current.value != null) return true
+        com.seniorenlauncher.service.SOSService.status.value.let {
+            if (it is com.seniorenlauncher.service.SosStatus.Sending || it is com.seniorenlauncher.service.SosStatus.AskStop) return true
+        }
+        return try {
+            context.getSystemService(android.telecom.TelecomManager::class.java)?.isInCall == true
+        } catch (_: SecurityException) { false }
     }
 
     companion object {
@@ -50,7 +63,8 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
             )
             wm.enqueueUniqueWork(
                 ONCE, ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<UpdateCheckWorker>().setConstraints(net).build()
+                OneTimeWorkRequestBuilder<UpdateCheckWorker>().setConstraints(net)
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES).build()
             )
         }
 

@@ -119,24 +119,8 @@ class TelegramCallActivity : ComponentActivity() {
                     }
                 }
                 // Auto-answer: a starred contact calls and the setting is on -> answer after 5 s, on the speaker.
-                var autoIn by remember { mutableStateOf<Int?>(null) }
-                LaunchedEffect(shown?.phase == TgCallPhase.Incoming, shown?.phone, shown?.name) {
-                    autoIn = null
-                    val c = shown ?: return@LaunchedEffect
-                    if (c.phase != TgCallPhase.Incoming) return@LaunchedEffect
-                    // Settings load asynchronously: wait for the stored value, not the default (off).
-                    val on = LauncherApp.instance.settingsRepository.settingsFlow.first().autoAnswerStarred
-                    android.util.Log.i("TgCallManager", "auto-answer: setting ${if (on) "on" else "off"}")
-                    if (!on) return@LaunchedEffect
-                    // Telegram may hide the caller's number: isStarredCaller also checks names and the other way round.
-                    val starred = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        com.seniorenlauncher.data.telegram.TgCallLog.isStarredCaller(this@TelegramCallActivity, c.userId, c.phone, c.name)
-                    }
-                    if (!starred) return@LaunchedEffect
-                    for (s in 5 downTo 1) { autoIn = s; delay(1000) }
-                    autoIn = null
-                    if (TgCallManager.current.value?.phase == TgCallPhase.Incoming) answer()
-                }
+                // The countdown itself runs in TgCallManager (it answers even when this screen is not open).
+                val autoIn by TgCallManager.autoAnswerIn.collectAsState()
                 if (shown != null) CallScreen(shown, autoIn, onAnswer = { answer() }, onToggleCamera = { toggleCamera() })
             }
         }

@@ -3,4 +3,5 @@
     <string name="upd_channel">Обновления приложения</string>
     <string name="upd_title">Доступна новая версия %1$s</string>
     <string name="upd_text">Нажмите, чтобы установить.</string>
+    <string name="upd_failed">Не удалось обновить. Попробуйте позже.</string>
 </resources>

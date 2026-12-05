@@ -3,4 +3,5 @@
     <string name="upd_channel">Uygulama güncellemeleri</string>
     <string name="upd_title">Yeni sürüm %1$s mevcut</string>
     <string name="upd_text">Yüklemek için dokunun.</string>
+    <string name="upd_failed">Güncelleme yapılamadı. Lütfen daha sonra tekrar deneyin.</string>
 </resources>

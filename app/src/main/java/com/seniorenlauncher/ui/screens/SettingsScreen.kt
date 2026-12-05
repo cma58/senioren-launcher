@@ -348,42 +348,6 @@ fun SettingsScreenContent(
 
             // --- GROEP 4: SYSTEEM & BEHEER ---
             SettingsGroup(title = i18n(R.string.systeem_beheer), icon = Icons.Default.Build) {
-                // UPDATE SECTIE
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Text(i18n(R.string.versie, com.seniorenlauncher.BuildConfig.VERSION_NAME), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            scope.launch {
-                                isCheckingUpdate = true
-                                val updateManager = UpdateManager(context)
-                                val release = updateManager.checkForUpdates()
-                                if (release != null) {
-                                    updateResult = i18n(R.string.nieuwe_versie_gevonden)
-                                    updateManager.downloadAndInstall(release)
-                                } else {
-                                    updateResult = i18n(R.string.u_heeft_de_nieuwste_versie)
-                                }
-                                isCheckingUpdate = false
-                            }
-                        },
-                        enabled = !isCheckingUpdate,
-                        modifier = Modifier.fillMaxWidth().height(80.dp),
-                        shape = RoundedCornerShape(40.dp)
-                    ) {
-                        if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White)
-                        else Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.SystemUpdate, null)
-                            Spacer(Modifier.width(12.dp))
-                            Text(i18n(R.string.controleer_op_updates), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                        }
-                    }
-                    updateResult?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
-                }
-
-                HorizontalDivider(Modifier.padding(vertical = 16.dp), thickness = 0.5.dp)
-
                 SettRow(i18n(R.string.hulp_op_afstand_web)) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("remote_support") 
@@ -428,6 +392,51 @@ fun SettingsScreenContent(
 
             // --- GROEP 5: OVER & PRIVACY ---
             SettingsGroup(title = i18n(R.string.over_privacy), icon = Icons.Default.Info) {
+                Text(
+                    i18n(R.string.app_name) + " " + com.seniorenlauncher.BuildConfig.VERSION_NAME,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Black
+                )
+                Text(
+                    i18n(R.string.versie, "${com.seniorenlauncher.BuildConfig.VERSION_NAME} (${com.seniorenlauncher.BuildConfig.VERSION_CODE})"),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                // Version and "check for updates" (straight from the GitHub releases)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            scope.launch {
+                                isCheckingUpdate = true
+                                val updateManager = UpdateManager(context)
+                                val release = updateManager.checkForUpdates()
+                                if (release != null) {
+                                    // Downloads (spinner keeps turning), then Android installs it and restarts the launcher.
+                                    updateResult = i18n(R.string.nieuwe_versie_gevonden)
+                                    if (!updateManager.downloadAndInstall(release)) updateResult = i18n(R.string.upd_failed)
+                                } else {
+                                    updateResult = i18n(R.string.u_heeft_de_nieuwste_versie)
+                                }
+                                isCheckingUpdate = false
+                            }
+                        },
+                        enabled = !isCheckingUpdate,
+                        modifier = Modifier.fillMaxWidth().height(80.dp),
+                        shape = RoundedCornerShape(40.dp)
+                    ) {
+                        if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White)
+                        else Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.SystemUpdate, null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(i18n(R.string.controleer_op_updates), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        }
+                    }
+                    updateResult?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
+                }
+
+                Spacer(Modifier.height(16.dp))
                 Text(
                     i18n(R.string.senioren_launcher_is_een_open),
                     fontSize = 16.sp,

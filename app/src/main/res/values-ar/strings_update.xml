@@ -3,4 +3,5 @@
     <string name="upd_channel">تحديثات التطبيق</string>
     <string name="upd_title">الإصدار الجديد %1$s متاح</string>
     <string name="upd_text">اضغط للتثبيت.</string>
+    <string name="upd_failed">تعذّر التحديث. حاول مرة أخرى لاحقًا.</string>
 </resources>

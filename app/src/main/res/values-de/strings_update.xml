@@ -3,4 +3,5 @@
     <string name="upd_channel">App-Updates</string>
     <string name="upd_title">Neue Version %1$s verfügbar</string>
     <string name="upd_text">Zum Installieren tippen.</string>
+    <string name="upd_failed">Das Update hat nicht geklappt. Bitte später erneut versuchen.</string>
 </resources>

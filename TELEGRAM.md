@@ -1,7 +1,7 @@
 # Telegram in the launcher
 
 The launcher has its own Telegram client, so the senior never needs the Telegram app:
-- **Messages:** Telegram private chats appear next to SMS (text only for now).
+- **Messages:** Telegram private and group chats appear next to SMS, with photos (one setting).
 - **Calls:** Telegram voice and video calls run inside the launcher, with its own large call screen.
 
 Caregiver instructions (connecting, calling, settings) are in [DOCS_ADMIN.md](DOCS_ADMIN.md)
@@ -17,6 +17,11 @@ apiHash=your_api_hash
 ```
 
 Without this file the app builds normally and the Telegram button is hidden.
+
+Optional **Firebase push** (`firebase.properties`, git-ignored, keys `appId`, `apiKey`, `projectId`,
+`senderId` from the Firebase console): the FCM token is registered with Telegram (`registerDevice`) and
+pushes wake TDLib (`TgPush`). Without it, `TgKeepAliveService` (foreground service, silent notification)
+keeps TDLib connected so calls arrive with the screen off.
 
 Toolchain: AGP 9.5.1, Gradle 9.9.1, `compileSdk = 37` (NTgCalls requires compiling against 37).
 
@@ -37,8 +42,8 @@ launch so messages and calls arrive in the background.
 
 ## Messages
 `data/telegram/TelegramClient.kt` wraps TDLib's JSON interface. Telegram conversations use the
-address `tg-<chatId>` so they share the SMS UI (`MessagesScreen`). Private chats only; media shows
-as a placeholder (`tg_media`).
+address `tg-<chatId>` so they share the SMS UI (`MessagesScreen`). Private and group chats; photos are
+shown and can be sent when *Photos in Telegram chats* is on; other media shows as a placeholder (`tg_media`).
 
 ## Calls
 ```
@@ -63,6 +68,16 @@ as a placeholder (`tg_media`).
   - `data/telegram/TgCallManager.kt`: state machine (`TgCall` / `TgCallPhase`), TDLib requests, NTgCalls, ringtone, audio mode and speaker.
   - `ui/telegram/TelegramCallActivity.kt`: full-screen call screen; shows over the lock screen, proximity sensor while on the earpiece, asks for the microphone.
   - `service/TgCallService.kt`: foreground service (`phoneCall|microphone`) during a call, and the incoming-call notification with a full-screen intent (`CallStyle`, channel `tg_call_v1`).
+  - `data/telegram/TgTelecom.kt`: self-managed `ConnectionService`, so Android knows a call is going on
+    (headset buttons, busy for a SIM call, music pauses). Best-effort: if Telecom refuses, the call goes on.
+  - `data/telegram/TgCallLog.kt`: calls in the phone's call log (`PHONE_ACCOUNT_ID` `telegram:<userId>`),
+    missed-call notification, and `isStarredCaller` for auto-answer.
+- **Auto-answer** (setting `autoAnswerStarred`): `TgCallManager.scheduleAutoAnswer` runs for every incoming
+  call, not in the call screen (that screen doesn't always open). It waits up to 3 s for `getUser` to fill
+  in the number, matches it against starred contacts (number in E.164, else name, else a Telegram lookup of
+  each starred number), counts down 5 s (`autoAnswerIn`, shown on the call screen), then opens the call
+  screen with `EXTRA_ANSWER`; if Android kept the screen from opening, it answers in the background.
+  Logs: `auto-answer: …` under `TgCallManager`.
 - A second incoming call while one is running is declined automatically.
 - **Audio playback:** NTgCalls' DEVICE speaker opens no output on Android, so incoming audio is an
   EXTERNAL source: PCM frames (`onFrames`, PLAYBACK / MICROPHONE, 48 kHz mono, 10 ms) are played by
@@ -76,11 +91,14 @@ as a placeholder (`tg_media`).
 - `connectP2p`'s last argument is parsed as JSON in native code: an empty string throws a C++
   exception that kills the process, so pass `{}` when TDLib sends no `custom_parameters`.
 - The official Telegram app (same account) rings too; while our call screen is up,
-  `NotificationListener` cancels/snoozes its call notification.
+  `NotificationListener` cancels/snoozes its call notification. Once we answer, Telegram stops ringing there.
+- **Xiaomi/MIUI:** without **Autostart** (app-op 10008) MIUI refuses to start the app for pushes and
+  alarms, so only the official app gets calls. `util/Miui.kt` reads Autostart and pop-up/lock-screen
+  app-ops and opens the right MIUI pages; the setup wizard (step 2) and Settings → Calls show them.
 - Emergency and short numbers never use Telegram (`util/TelegramCalls.isServiceNumber`).
 
 ### Calls from the Phone screen
-`TelegramCalls.placeCall` (used by `makeDirectCall`): with no SIM card, or when the settings prefer
+`TelegramCalls.placeCall` (used by `makeDirectCall` and the Contacts screen): with no SIM card, or when the settings prefer
 Telegram for the number, it tries an in-app call (`TelegramClient.findChatByPhone` ->
 `TgCallManager.start`), then the **official Telegram app's** contact action
 (`vnd.android.cursor.item/vnd.org.telegram.messenger.android.call`), then a normal call. Without a SIM
@@ -102,7 +120,4 @@ adb logcat -s TgCallManager TelegramClient
 versions passed to `connectP2p`, and every connection state change.
 
 ## Roadmap
-Android Telecom integration (self-managed `ConnectionService`, so Telegram calls ring like phone
-calls); Telegram calls in the Phone history and missed calls; auto-answer for starred contacts; FCM
-push plus a foreground-service fallback to stay reachable; group chats; photos (one setting); closing
-dormant apps on screen-off.
+Voice messages and files; testing Firebase push on a real project (needs `firebase.properties`).

@@ -13,6 +13,7 @@ import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.service.FallDetectionService
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -176,7 +177,11 @@ class SettingsViewModel : ViewModel() {
     }
 
     fun toggleAutoAnswerStarred() {
-        viewModelScope.launch { repository.setAutoAnswerStarred(!settings.value.autoAnswerStarred) }
+        viewModelScope.launch {
+            val on = !repository.settingsFlow.first().autoAnswerStarred
+            repository.setAutoAnswerStarred(on)
+            android.util.Log.i("TgCallManager", "auto-answer: setting switched ${if (on) "on" else "off"}")
+        }
     }
 
     fun toggleRestartSetupOnReboot() {

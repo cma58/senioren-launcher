@@ -1,4 +1,4 @@
-# 📖 Guide for Caregivers & Family (v0.8.5)
+# 📖 Guide for Caregivers & Family (v1.3.0)
 
 **🌐 Language:** **English** · [Русский](DOCS_ADMIN_RU.md) · [Nederlands](DOCS_BEHEERDER_NL.md)
 
@@ -10,10 +10,17 @@ Welcome to the Senioren Launcher. This guide is meant for family members, caregi
 1.  **Choose the language:** the very first screen asks for the language (Русский, Nederlands, ...). Russian is the default. You can change it later in *Settings*.
 2.  **Accept the privacy statement.**
 3.  **Choose a role:** *I am the caregiver* (technical setup) or *I am the user* (the senior's personal choices).
-4.  **Caregiver steps:** permissions, system permissions, default apps (Home, Phone, SMS), main contacts (up to 4, they become favourites and SOS contacts), fall detection, PIN code and remote support.
+4.  **Caregiver steps:** permissions (including the microphone, for Telegram calls), system permissions, **Tidy up**, default apps (Home, Phone, SMS), main contacts (up to 4, they become favourites and SOS contacts), fall detection, PIN code and remote support.
 5.  **Hand the phone to the senior,** who chooses the text size and the colours.
 
-> **Tip:** every setup screen scrolls, and the *Next* button stays at the bottom of the screen, also at the largest text size.
+**System permissions (step 2)** — turn every row green; tapping a row opens the right Android page:
+- notification access, **Allow notifications**, appear on top, full-screen notifications, alarms, **install unknown apps** (for updates);
+- **Run in the background:** under Battery saver choose **"No restrictions"**, so calls, SOS and alarms work with the screen off;
+- **Xiaomi / Redmi / POCO only:** **Autostart** and, under *Other permissions*, **"Display pop-up windows while running in the background"** and **"Show on Lock screen"**. Without Autostart, Xiaomi stops the launcher and Telegram calls only ring in the official Telegram app.
+
+> **Tip:** every setup screen scrolls and scales to the screen, and the *Next* button stays at the bottom, above the navigation buttons, also at the largest text size.
+>
+> **Check later:** *Settings* → System → **Advanced Settings** shows the same rows with their current state (green = OK), plus shortcuts to the launcher's App info and the Android settings. A missing Xiaomi permission is also shown at the top of *Settings* → Calls.
 
 ---
 
@@ -56,17 +63,20 @@ The launcher has Telegram built in, so the senior doesn't need to learn the Tele
 - If the button is missing, this build of the app was made without Telegram (see [TELEGRAM.md](TELEGRAM.md)).
 
 **Calling:**
-- Open a Telegram chat and tap the big green **"Call"** button at the top, or the blue **camera** button next to it for a **video call**. The first time, Android asks for the microphone (and camera): allow it, or the other person can't hear or see the senior.
+- Open a Telegram chat and tap the big green **"Call"** button under the name, or the blue **camera** button next to it for a **video call**. Calling a contact from the **Contacts** screen also uses Telegram when the settings prefer it (see below). The first time, Android asks for the microphone (and camera): allow it, or the other person can't hear or see the senior.
 - During a call: **Speaker**, **Microphone** (mute), **Turn on camera** and **Hang up**. The screen turns off when the phone is held to the ear.
 - **Video calls:** the other person fills the screen; the senior's own picture is small in a corner and can be dragged anywhere. Buttons: **Camera on/off**, **Switch camera** (front/back), **Speaker**, **Microphone**, **Hang up**. The button panel folds away with the handle above it (or by tapping the video); **Hang up** always stays visible. Video calls start on the speaker.
-- **Incoming Telegram calls** ring with the normal ringtone and open a full-screen **Answer / Decline** screen, also on the lock screen.
+- **Incoming Telegram calls** ring with the normal ringtone and open a full-screen **Answer / Decline** screen, also on the lock screen. The launcher keeps Telegram connected in the background (a small silent "Telegram is connected" notification), so calls arrive with the screen off.
+- **Auto-answer for starred contacts:** *Settings* → Calls → **"Auto-answer Telegram calls from starred contacts"** (off by default). When a starred contact (star in the phone's Contacts app) calls over Telegram, the call is answered after 5 seconds on the speaker; the screen counts down. Handy when the senior can't reach the phone.
+- **Call history:** Telegram calls appear in the Phone screen's history next to normal calls; a missed Telegram call shows a **"Missed Telegram call"** notification with **CALL BACK**.
+- Telegram calls are real calls for Android: a Bluetooth headset or car kit can answer and hang up, and music pauses.
 - Telegram encrypts calls end-to-end.
 
 **Automatic Telegram for normal calls:** *Settings* → **Calls**: **"Prefer Telegram for international calls"** (on by default) and **"Prefer Telegram for all calls"**. When the senior calls a number from the Phone screen, it goes over Telegram (in the launcher) if that contact has Telegram; if not, the official Telegram app is tried, and otherwise a normal call is made. Emergency and other short numbers always go over the phone network.
 
 **No SIM card:** calls from the Phone screen automatically go over Telegram. If the contact is not on Telegram, a message says the call can't be made. Emergency numbers (112/911) still work without a SIM.
 
-**Not yet supported:** photos, voice messages and files show as "[Photo or file]"; group chats are not shown yet.
+**Group chats and photos:** group chats appear in Messages too. Photos from family are shown in the chat, and the senior can send a photo from the camera or gallery; switch this off in *Settings* → **"Photos in Telegram chats"**. Voice messages and files still show as "[Photo or file]".
 
 **Disconnecting:** Messages → Telegram → **"Disconnect Telegram"**. This signs out and deletes the Telegram data stored on the phone.
 
@@ -88,15 +98,20 @@ When the senior presses SOS (or a fall is detected):
 - **"Clear all"** in the notifications screen also marks chats in Telegram, WhatsApp and similar apps as read, so they don't come back immediately.
 - The **back arrow** at the top of every screen goes straight to the home screen.
 
+### 🧹 Tidy up
+*Settings* → **Tidy up** (also a setup step): after the screen has been off for 10 minutes, the launcher returns to the home screen and closes apps the senior no longer uses. Apps that play sound, navigate or are in a call stay open, as do the most-used apps and the apps you choose under **"Apps to keep open"**.
+- It needs **"Allow closing other apps"**: in Android's Accessibility settings choose **"Senior Launcher: tidy up"** (on Xiaomi under *Downloaded apps*) and turn it on. If the switch is greyed out: App info of the launcher → ⋮ → **"Allow restricted settings"**, then try again.
+- On phones with **Gemini Nano** the choice is made by Nano on the phone (nothing goes to the internet); elsewhere simple rules decide.
+
 ### 🔄 Handing the phone to a new owner
-- *Settings* → System → **"Restart setup after reboot"**. After the next reboot the setup wizard starts again (once). The saved own phone number is cleared; contacts, medication and alarms stay. Disconnect Telegram yourself in Messages if needed.
+- *Settings* → System → **"Restart setup after reboot"**. Right after the next reboot (as soon as the launcher starts) the setup wizard starts again, and the setting switches itself off, so it happens only once. The saved own phone number is cleared; contacts, medication and alarms stay. Disconnect Telegram yourself in Messages if needed.
 
 ---
 
 ## 📱 3. Privacy & Safety (Android 16 Ready)
 The app uses **Privacy by Design**. This means:
 *   **Privacy Labels:** on screens where sensitive data is used (such as Location or Contacts), the senior now sees a blue privacy icon with an explicit explanation of why the data is needed.
-*   **Secure Updates:** the launcher checks for a new version once a day. When there is one, a notification **"New version … available"** appears with a short "what's new". Nothing is downloaded until it is tapped; then the update downloads over HTTPS and Android asks to install it.
+*   **Secure Updates:** the launcher checks GitHub for a new version when it starts and once a day, downloads it over HTTPS, checks that it is the same app signed with the same key, and installs it (never during a call or an SOS). The first update asks for one tap on **"Update"**; after that, on Android 12 and newer, updates install by themselves. *Install unknown apps* must be allowed (setup step 2). To check by hand: *Settings* → **About & Privacy** shows the version and a **CHECK FOR UPDATES** button.
 *   **Scam Protection:** the launcher automatically blocks known spam numbers and warns about suspicious SMS messages.
 
 ---

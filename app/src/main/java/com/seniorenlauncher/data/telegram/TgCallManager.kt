@@ -28,6 +28,8 @@ import io.github.pytgcalls.p2p.RTCServer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
@@ -570,6 +572,61 @@ object TgCallManager {
         com.seniorenlauncher.service.NotificationListener.hideTelegramCallBanners()
         startRinging(context)
         TgCallService.showIncoming(context)
+        scheduleAutoAnswer(context.applicationContext, c.id)
+    }
+
+    // ---- Auto-answer for starred contacts ----------------------------------------------
+    // Runs here, not in the call screen: the screen does not always open (heads-up notification only,
+    // MIUI blocking the pop-up), and then nothing would answer.
+
+    private val _autoAnswerIn = MutableStateFlow<Int?>(null)
+    /** Seconds until a starred caller is answered automatically (shown on the call screen), or null. */
+    val autoAnswerIn: StateFlow<Int?> = _autoAnswerIn.asStateFlow()
+    private val autoScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private var autoJob: kotlinx.coroutines.Job? = null
+
+    private fun stillRinging(callId: Int) = _current.value?.let { it.id == callId && it.phase == TgCallPhase.Incoming } == true
+
+    private fun scheduleAutoAnswer(context: Context, callId: Int) {
+        autoJob?.cancel()
+        autoJob = autoScope.launch {
+            try {
+                val on = com.seniorenlauncher.LauncherApp.instance.settingsRepository.settingsFlow.first().autoAnswerStarred
+                Log.i(TAG, "auto-answer: setting ${if (on) "on" else "off"}")
+                if (!on) return@launch
+                // getUser fills in the caller's number a moment later (it stays empty when they hide it).
+                kotlinx.coroutines.withTimeoutOrNull(3000) { _current.first { it?.id != callId || it.phone.isNotBlank() } }
+                val c = _current.value?.takeIf { stillRinging(callId) } ?: return@launch
+                if (!TgCallLog.isStarredCaller(context, c.userId, c.phone, c.name)) return@launch
+                for (s in 5 downTo 1) {
+                    if (!stillRinging(callId)) return@launch
+                    _autoAnswerIn.value = s
+                    kotlinx.coroutines.delay(1000)
+                }
+                if (!stillRinging(callId)) return@launch
+                Log.i(TAG, "auto-answer: answering on the speaker")
+                _current.value?.let { _current.value = it.copy(speaker = true) }
+                // Preferably answer from the call screen (it sets up call audio and asks for missing permissions)...
+                try {
+                    context.startActivity(Intent(context, TelegramCallActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        .putExtra(TelegramCallActivity.EXTRA_ANSWER, true))
+                } catch (e: Exception) { Log.w(TAG, "auto-answer: call screen", e) }
+                // ...and if Android kept the screen from opening, answer from here.
+                kotlinx.coroutines.delay(1500)
+                if (!stillRinging(callId)) return@launch
+                Log.i(TAG, "auto-answer: call screen did not open, answering in the background")
+                accept()
+                enterCallAudio(context)
+                try { TgCallService.startOngoing(context) } catch (e: Exception) { Log.w(TAG, "auto-answer: service", e) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "auto-answer", e)
+            } finally {
+                _autoAnswerIn.value = null
+            }
+        }
     }
 
     fun openScreen(context: Context) {

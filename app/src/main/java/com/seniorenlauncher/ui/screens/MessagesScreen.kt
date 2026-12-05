@@ -127,30 +127,6 @@ fun MessagesScreen(
                     )
                 }
 
-                // Telegram private chat (chat id == user id, > 0): big call button
-                val tgUserId = selectedAddress?.let { TelegramClient.chatIdOf(it) }?.takeIf { it > 0 }
-                if (activeView == MessageView.Chat && tgUserId != null) {
-                    Button(
-                        onClick = { TgCallManager.start(context, tgUserId, selectedName ?: TelegramClient.displayName(tgUserId)) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38A169), contentColor = Color.White),
-                        shape = RoundedCornerShape(40.dp),
-                        modifier = Modifier.padding(bottom = 16.dp, end = 8.dp).heightIn(min = 56.dp)
-                    ) {
-                        Icon(Icons.Default.Call, null, modifier = Modifier.size(28.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(i18n(R.string.tgc_call), fontSize = 18.sp, fontWeight = FontWeight.Black)
-                    }
-                    Button(
-                        onClick = { TgCallManager.start(context, tgUserId, selectedName ?: TelegramClient.displayName(tgUserId), video = true) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB), contentColor = Color.White),
-                        shape = RoundedCornerShape(40.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp),
-                        modifier = Modifier.padding(bottom = 16.dp, end = 8.dp).heightIn(min = 56.dp)
-                    ) {
-                        Icon(Icons.Default.Videocam, i18n(R.string.tgc_video), modifier = Modifier.size(30.dp))
-                    }
-                }
-
                 Surface(
                     color = Color(0xFF1E293B),
                     shape = RoundedCornerShape(40.dp),
@@ -165,6 +141,37 @@ fun MessagesScreen(
                         IconButton(onClick = { if (textZoom < 1.8f) textZoom += 0.1f }) {
                             Icon(Icons.Default.Add, i18n(R.string.groter), tint = Color.White)
                         }
+                    }
+                }
+            }
+
+            // Telegram private chat (chat id == user id, > 0): big Call and video buttons on their own row
+            // under the header (in the header row they squeezed the back button and hid the name).
+            val tgUserId = selectedAddress?.let { TelegramClient.chatIdOf(it) }?.takeIf { it > 0 }
+            if (activeView == MessageView.Chat && tgUserId != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                ) {
+                    Button(
+                        onClick = { TgCallManager.start(context, tgUserId, selectedName ?: TelegramClient.displayName(tgUserId)) },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38A169), contentColor = Color.White),
+                        shape = RoundedCornerShape(40.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 60.dp)
+                    ) {
+                        Icon(Icons.Default.Call, null, modifier = Modifier.size(30.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(i18n(R.string.tgc_call), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    }
+                    Button(
+                        onClick = { TgCallManager.start(context, tgUserId, selectedName ?: TelegramClient.displayName(tgUserId), video = true) },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB), contentColor = Color.White),
+                        shape = RoundedCornerShape(40.dp),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        modifier = Modifier.heightIn(min = 60.dp)
+                    ) {
+                        Icon(Icons.Default.Videocam, i18n(R.string.tgc_video), modifier = Modifier.size(32.dp))
                     }
                 }
             }

@@ -1,8 +1,22 @@
-# 📖 Handleiding voor Beheerders & Familie (v0.8.5)
+# 📖 Handleiding voor Beheerders & Familie (v1.3.0)
 
 **🌐 Taal:** [English](DOCS_ADMIN.md) · [Русский](DOCS_ADMIN_RU.md) · **Nederlands**
 
 Welkom bij de Senioren Launcher. Deze handleiding is bedoeld voor familieleden, mantelzorgers en beheerders. De launcher is volledig voorbereid op **Android 16 (Baklava)** en voldoet aan de strenge Europese privacywetgeving (**AVG/GDPR**).
+
+---
+
+## 🛠️ 0. Eerste installatie (installatiewizard)
+Stappen voor de beheerder: rechten (ook de microfoon, voor Telegram-oproepen), systeemrechten, **Opruimen**, standaard-apps (Start, Telefoon, SMS), hoofdcontacten, valdetectie, pincode en hulp op afstand. Daarna kiest de senior de lettergrootte en de kleuren.
+
+**Systeemrechten (stap 2)** — maak elke regel groen; tikken op een regel opent de juiste Android-pagina:
+- toegang tot meldingen, **Meldingen toestaan**, bovenop andere apps, schermvullende meldingen, wekkers, **onbekende apps installeren** (voor updates);
+- **Op de achtergrond draaien:** kies bij Batterijbesparing **"Geen beperkingen"**, zodat oproepen, SOS en wekkers werken als het scherm uit is;
+- **alleen Xiaomi / Redmi / POCO:** **Autostart** en bij *Overige rechten* **"Pop-upvensters weergeven tijdens uitvoering op achtergrond"** en **"Weergeven op vergrendelscherm"**. Zonder Autostart stopt Xiaomi de launcher en komen Telegram-oproepen alleen in de officiële Telegram-app binnen.
+
+> **Tip:** elk installatiescherm scrolt en past zich aan het scherm aan; de knop *Volgende* blijft onderaan, boven de navigatieknoppen.
+>
+> **Later controleren:** *Instellingen* → Systeem → **Geavanceerde Instellingen** toont dezelfde regels met hun huidige stand (groen = in orde), plus snelkoppelingen naar App-info van de launcher en de Android-instellingen. Een ontbrekend Xiaomi-recht staat ook bovenaan *Instellingen* → Bellen.
 
 ---
 
@@ -38,17 +52,20 @@ Telegram zit in de launcher ingebouwd, zodat de senior de Telegram-app niet hoef
 - Ontbreekt de knop, dan is deze versie van de app zonder Telegram gebouwd (zie [TELEGRAM.md](TELEGRAM.md)).
 
 **Bellen:**
-- Open een Telegram-chat en tik bovenaan op de grote groene knop **"Bellen"**, of op de blauwe **camera**-knop ernaast voor een **videogesprek**. De eerste keer vraagt Android om de microfoon (en camera): sta die toe, anders kan de ander de senior niet horen of zien.
+- Open een Telegram-chat en tik op de grote groene knop **"Bellen"** onder de naam, of op de blauwe **camera**-knop ernaast voor een **videogesprek**. Bellen vanuit het scherm **Contacten** gaat ook via Telegram als de instellingen dat kiezen (zie hieronder). De eerste keer vraagt Android om de microfoon (en camera): sta die toe, anders kan de ander de senior niet horen of zien.
 - Tijdens het gesprek: luidspreker, microfoon (dempen), **camera aanzetten** en ophangen. Het scherm gaat uit als de telefoon tegen het oor wordt gehouden.
 - **Videogesprekken:** de ander vult het scherm; het eigen beeld staat klein in een hoek en kan met de vinger worden verschoven. Knoppen: camera aan/uit, **andere camera** (voor/achter), luidspreker, microfoon, ophangen. Het knoppenpaneel klapt in met het handvat erboven (of door op het beeld te tikken); **Ophangen** blijft altijd zichtbaar. Videogesprekken beginnen op de luidspreker.
-- **Inkomende Telegram-oproepen** gaan over met de gewone beltoon en openen een schermvullend scherm met **Opnemen / Weigeren**, ook op het vergrendelscherm.
+- **Inkomende Telegram-oproepen** gaan over met de gewone beltoon en openen een schermvullend scherm met **Opnemen / Weigeren**, ook op het vergrendelscherm. De launcher houdt Telegram op de achtergrond verbonden (een kleine stille melding "Telegram is verbonden…"), zodat oproepen ook binnenkomen als het scherm uit is.
+- **Automatisch opnemen voor favorieten:** *Instellingen* → Bellen → **"Telegram-oproepen van favorieten automatisch opnemen"** (standaard uit). Belt een favoriet (ster in de Contacten-app van de telefoon) via Telegram, dan wordt na 5 seconden opgenomen op de luidspreker; het scherm telt af. Handig als de senior niet bij de telefoon kan.
+- **Oproepgeschiedenis:** Telegram-oproepen staan in de geschiedenis van het Telefoon-scherm naast gewone oproepen; een gemiste Telegram-oproep geeft de melding **"Gemiste Telegram-oproep"** met **TERUGBELLEN**.
+- Voor Android zijn Telegram-oproepen echte oproepen: een bluetooth-headset of carkit kan opnemen en ophangen, en muziek pauzeert.
 - Telegram versleutelt gesprekken end-to-end.
 
 **Telegram voor gewone oproepen:** *Instellingen* → **Bellen**: **"Bel buitenlandse nummers via Telegram"** (standaard aan) en **"Bel altijd via Telegram"**. Belt de senior een nummer vanuit het Telefoon-scherm, dan gaat dat via Telegram (in de launcher) als dat contact Telegram heeft; zo niet, dan wordt de officiële Telegram-app geprobeerd en anders wordt er gewoon gebeld. Alarmnummers en andere korte nummers gaan altijd via het telefoonnetwerk.
 
 **Geen simkaart:** oproepen vanuit het Telefoon-scherm gaan automatisch via Telegram. Heeft het contact geen Telegram, dan meldt de telefoon dat bellen niet lukt. Alarmnummers (112/911) werken ook zonder simkaart.
 
-**Nog niet ondersteund:** foto's, spraakberichten en bestanden verschijnen als tekstregel "[Foto of bestand]"; groepschats worden nog niet getoond.
+**Groepschats en foto's:** groepschats staan ook in Berichten. Foto's van familie verschijnen in de chat, en de senior kan een foto sturen met de camera of uit de galerij; zet dit uit in *Instellingen* → **"Foto's in Telegram-chats"**. Spraakberichten en bestanden verschijnen nog als "[Foto of bestand]".
 
 **Ontkoppelen:** Berichten → Telegram → **"Telegram loskoppelen"**. Dit logt uit en wist de Telegram-gegevens op de telefoon.
 
@@ -73,15 +90,20 @@ Als de senior op SOS drukt (of een val wordt gedetecteerd):
 - **"Alles wissen"** in het meldingenscherm markeert chats in Telegram, WhatsApp en vergelijkbare apps ook als gelezen, zodat de meldingen niet meteen terugkomen.
 - De **terugpijl** bovenaan elk scherm gaat direct naar het startscherm.
 
+### 🧹 Opruimen
+*Instellingen* → **Opruimen** (ook een stap in de wizard): als het scherm 10 minuten uit is, gaat de launcher terug naar het startscherm en sluit apps die de senior niet meer gebruikt. Apps die geluid afspelen, navigeren of in gesprek zijn blijven open, net als de meest gebruikte apps en de apps die u kiest bij **"Deze apps open laten"**.
+- Daarvoor is **"Sluiten van andere apps toestaan"** nodig: kies in de Toegankelijkheid-instellingen van Android **"Senior Launcher: opruimen"** (op Xiaomi onder *Gedownloade apps*) en zet het aan. Schakelaar grijs? App-info van de launcher → ⋮ → **"Beperkte instellingen toestaan"**, en probeer opnieuw.
+- Op telefoons met **Gemini Nano** beslist Nano op de telefoon zelf (er gaat niets naar internet); anders beslissen eenvoudige regels.
+
 ### 🔄 Telefoon overdragen aan een nieuwe eigenaar
-- *Instellingen* → Systeem → **"Installatie opnieuw starten na herstart"**. Na de volgende herstart begint de installatiewizard opnieuw (één keer). Het opgeslagen eigen nummer wordt gewist; contacten, medicijnen en wekkers blijven. Ontkoppel Telegram zo nodig zelf in Berichten.
+- *Instellingen* → Systeem → **"Installatie opnieuw starten na herstart"**. Meteen na de volgende herstart (zodra de launcher start) begint de installatiewizard opnieuw, en de instelling zet zichzelf uit, dus het gebeurt maar één keer. Het opgeslagen eigen nummer wordt gewist; contacten, medicijnen en wekkers blijven. Ontkoppel Telegram zo nodig zelf in Berichten.
 
 ---
 
 ## 📱 2. Privacy & Veiligheid (Android 16 Ready)
 De app gebruikt **Privacy by Design**. Dit betekent:
 *   **Privacy Labels:** Op schermen waar gevoelige data wordt gebruikt (zoals Locatie of Contacten), ziet de senior nu expliciet een blauw privacy-icoon met uitleg waarom deze data nodig is.
-*   **Veilige Updates:** de launcher kijkt één keer per dag of er een nieuwe versie is. Zo ja, dan verschijnt de melding **"Nieuwe versie … beschikbaar"** met een korte lijst van wat er nieuw is. Er wordt pas iets gedownload als je erop tikt; dan komt de update via HTTPS binnen en vraagt Android om te installeren.
+*   **Veilige Updates:** bij het starten en één keer per dag kijkt de launcher op GitHub, downloadt een nieuwe versie via HTTPS, controleert dat het dezelfde app met dezelfde handtekening is en installeert die (nooit tijdens een oproep of SOS). De eerste update vraagt één tik op **"Bijwerken"**; daarna installeren updates zich op Android 12 en nieuwer vanzelf. *Onbekende apps installeren* moet toegestaan zijn (stap 2 van de wizard). Zelf controleren: *Instellingen* → **Over & Privacy** toont de versie en de knop **CONTROLEER OP UPDATES**.
 *   **Scambescherming:** De launcher blokkeert automatisch bekende spam-nummers en waarschuwt bij verdachte SMS-berichten.
 
 ---
