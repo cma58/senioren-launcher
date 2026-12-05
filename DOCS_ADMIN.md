@@ -111,7 +111,7 @@ When the senior presses SOS (or a fall is detected):
 ## 📱 3. Privacy & Safety (Android 16 Ready)
 The app uses **Privacy by Design**. This means:
 *   **Privacy Labels:** on screens where sensitive data is used (such as Location or Contacts), the senior now sees a blue privacy icon with an explicit explanation of why the data is needed.
-*   **Secure Updates:** the launcher checks GitHub for a new version when it starts and once a day, downloads it over HTTPS, checks that it is the same app signed with the same key, and installs it (never during a call or an SOS). The first update asks for one tap on **"Update"**; after that, on Android 12 and newer, updates install by themselves. *Install unknown apps* must be allowed (setup step 2). To check by hand: *Settings* → **About & Privacy** shows the version and a **CHECK FOR UPDATES** button.
+*   **Secure Updates:** the launcher checks GitHub for a new version when it starts and once a day, downloads it over HTTPS, checks that it is the same app signed with the same key, and installs it (never during a call or an SOS). The first update asks for one tap on **"Update"**; after that, on Android 12 and newer, updates install by themselves. **Xiaomi/Redmi/POCO** phones always show their installer screen: tap **"Update"** each time (the screen opens by itself, or tap the notification). *Install unknown apps* must be allowed (setup step 2). To check by hand: *Settings* → **About & Privacy** shows the version and a **CHECK FOR UPDATES** button.
 *   **Scam Protection:** the launcher automatically blocks known spam numbers and warns about suspicious SMS messages.
 
 ---

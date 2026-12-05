@@ -27,6 +27,13 @@ class UpdateReceiver : BroadcastReceiver() {
                 confirm?.let { UpdateManager.askUser(context, it) }
             }
             PackageInstaller.STATUS_SUCCESS -> Log.i(TAG, "install: done")
+            // Refused by the phone (a maker's restriction such as Xiaomi's), not by the user (who gets
+            // "User rejected…"): try the phone's installer screen instead.
+            PackageInstaller.STATUS_FAILURE_BLOCKED,
+            PackageInstaller.STATUS_FAILURE_ABORTED.takeIf { intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)?.contains("Permission denied") == true } -> {
+                Log.w(TAG, "install failed ($status): ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}; trying the phone's installer")
+                UpdateManager.installWithSystemInstaller(context)
+            }
             else -> Log.w(TAG, "install failed ($status): ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
         }
     }

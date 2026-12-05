@@ -17,8 +17,8 @@ android {
         applicationId = "com.seniorenlauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.3.0"
+        versionCode = 20
+        versionName = "1.3.1"
     }
 
     // Telegram API credentials: read from telegram.properties (git-ignored). See TELEGRAM.md.

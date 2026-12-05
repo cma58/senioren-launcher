@@ -103,7 +103,7 @@ Als de senior op SOS drukt (of een val wordt gedetecteerd):
 ## 📱 2. Privacy & Veiligheid (Android 16 Ready)
 De app gebruikt **Privacy by Design**. Dit betekent:
 *   **Privacy Labels:** Op schermen waar gevoelige data wordt gebruikt (zoals Locatie of Contacten), ziet de senior nu expliciet een blauw privacy-icoon met uitleg waarom deze data nodig is.
-*   **Veilige Updates:** bij het starten en één keer per dag kijkt de launcher op GitHub, downloadt een nieuwe versie via HTTPS, controleert dat het dezelfde app met dezelfde handtekening is en installeert die (nooit tijdens een oproep of SOS). De eerste update vraagt één tik op **"Bijwerken"**; daarna installeren updates zich op Android 12 en nieuwer vanzelf. *Onbekende apps installeren* moet toegestaan zijn (stap 2 van de wizard). Zelf controleren: *Instellingen* → **Over & Privacy** toont de versie en de knop **CONTROLEER OP UPDATES**.
+*   **Veilige Updates:** bij het starten en één keer per dag kijkt de launcher op GitHub, downloadt een nieuwe versie via HTTPS, controleert dat het dezelfde app met dezelfde handtekening is en installeert die (nooit tijdens een oproep of SOS). De eerste update vraagt één tik op **"Bijwerken"**; daarna installeren updates zich op Android 12 en nieuwer vanzelf. **Xiaomi/Redmi/POCO**-telefoons tonen altijd hun installatiescherm: tik elke keer op **"Bijwerken"** (het scherm opent vanzelf, of tik op de melding). *Onbekende apps installeren* moet toegestaan zijn (stap 2 van de wizard). Zelf controleren: *Instellingen* → **Over & Privacy** toont de versie en de knop **CONTROLEER OP UPDATES**.
 *   **Scambescherming:** De launcher blokkeert automatisch bekende spam-nummers en waarschuwt bij verdachte SMS-berichten.
 
 ---

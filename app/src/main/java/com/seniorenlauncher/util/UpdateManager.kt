@@ -64,6 +64,8 @@ class UpdateManager(private val context: Context) {
             val local = BuildConfig.VERSION_NAME.removePrefix("v").trim()
             Log.i(TAG, "latest release $remote, installed $local")
             if (isNewer(remote, local) && latest.assets.any { it.name.endsWith(".apk") }) return@withContext latest
+            // Up to date (e.g. just updated): drop an old "new version" notification.
+            context.getSystemService(NotificationManager::class.java)?.cancel(UpdateCheckWorker.NOTIF_ID)
         } catch (e: Exception) {
             Log.w(TAG, "check for updates failed", e)
         }
@@ -77,9 +79,8 @@ class UpdateManager(private val context: Context) {
     suspend fun downloadAndInstall(release: GitHubRelease): Boolean = withContext(Dispatchers.IO) {
         val asset = release.assets.firstOrNull { it.name.endsWith(".apk") } ?: return@withContext false
         pendingVersion = release.tagName.removePrefix("v")
-        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
-        val apk = File(dir, "update.apk")
+        val apk = downloadedApk(context)
+        apk.parentFile?.apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         try {
             Log.i(TAG, "downloading ${asset.name} (${asset.size / 1024} KB)")
             val url = asset.downloadUrl.replaceFirst("http://", "https://")
@@ -91,7 +92,9 @@ class UpdateManager(private val context: Context) {
                 Log.w(TAG, "download incomplete: ${apk.length()} of ${asset.size} bytes"); return@withContext false
             }
             if (!isOurApp(apk)) return@withContext false
-            install(apk)
+            // Xiaomi refuses installs through the PackageInstaller API from normal apps ("Permission denied"
+            // in assertCallerAndPackage, after Play Protect already allowed it): use its installer screen.
+            if (Miui.isMiui(context)) installWithSystemInstaller(context) else install(apk)
             true
         } catch (e: Exception) {
             Log.w(TAG, "update failed", e)
@@ -159,6 +162,23 @@ class UpdateManager(private val context: Context) {
                 if (d != 0) return d > 0
             }
             return false
+        }
+
+        /** Where the downloaded update is kept until it is installed (a FileProvider "cache-path"). */
+        fun downloadedApk(context: Context) = File(File(context.cacheDir, "updates"), "update.apk")
+
+        /**
+         * Hands the downloaded APK to the phone's own installer screen ("Update" / "Install"). Used on Xiaomi
+         * and whenever the PackageInstaller session is refused.
+         */
+        fun installWithSystemInstaller(context: Context) {
+            val apk = downloadedApk(context)
+            if (!apk.exists()) { Log.w(TAG, "no downloaded update to install"); return }
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
+            Log.i(TAG, "install: opening the phone's installer")
+            askUser(context, Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         }
 
         /** Android wants a tap ("Update"): open the confirmation now, and leave a notification in case it can't show. */
