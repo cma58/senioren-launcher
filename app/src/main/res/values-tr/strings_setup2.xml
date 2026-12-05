@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">Arka planda çalışma</string>
+    <string name="setup_bg_desc">Pil tasarrufu altında “Kısıtlama yok”u seçin. Böylece başlatıcı ekran kapalıyken de çalışır: aramalar, SOS ve alarmlar.</string>
+    <string name="setup_notif_title">Bildirimlere izin ver</string>
+    <string name="setup_notif_desc">Senior Launcher için bildirimleri açın. Gelen aramalar, ilaç alarmları ve SOS için gerekli.</string>
+    <string name="adv_app_info">Senior Launcher uygulama bilgisi</string>
+    <string name="adv_android_settings">Android ayarlarını aç</string>
+    <string name="adv_back">Geri</string>
+</resources>

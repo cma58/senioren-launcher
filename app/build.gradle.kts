@@ -32,6 +32,20 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
+    // Optional Firebase push for Telegram: firebase.properties (git-ignored). See TELEGRAM.md.
+    // Without it the app builds normally and Telegram stays connected via TgKeepAliveService.
+    val firebaseProps = Properties().apply {
+        val f = rootProject.file("firebase.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    defaultConfig {
+        fun fb(key: String) = "\"" + (firebaseProps.getProperty(key) ?: "").trim() + "\""
+        buildConfigField("String", "FIREBASE_APP_ID", fb("appId"))
+        buildConfigField("String", "FIREBASE_API_KEY", fb("apiKey"))
+        buildConfigField("String", "FIREBASE_PROJECT_ID", fb("projectId"))
+        buildConfigField("String", "FIREBASE_SENDER_ID", fb("senderId"))
+    }
+
     sourceSets.getByName("main").jniLibs.srcDir(File(rootProject.projectDir, "app/build/tdlib/jniLibs"))
 
     // Release signing: reads keystore.properties (git-ignored) from the project root.
@@ -130,6 +144,10 @@ dependencies {
 
     // Telegram calls: media engine (WebRTC) for TDLib private calls. LGPL-3.0. See TELEGRAM.md.
     implementation("io.github.pytgcalls:ntgcalls:3.0.7")
+    // Optional Telegram push (only used when firebase.properties exists)
+    implementation("com.google.firebase:firebase-messaging:26.0.2")
+    // Gemini Nano on the phone (AICore) for "tidy up"; does nothing on phones without it
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
 
     // QR code for Telegram sign-in with a helper
     implementation("com.google.zxing:core:3.5.3")

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">Уборка</string>
+    <string name="tidy_toggle">Убирать, когда экран выключен</string>
+    <string name="tidy_hint">Через 10 минут после выключения экрана лаунчер возвращается на главный экран, а приложения, которыми больше не пользуются, закрываются. Приложения, которые играют звук, ведут навигацию или идёт звонок, остаются открытыми.</string>
+    <string name="tidy_allow">Разрешить закрывать другие приложения</string>
+    <string name="tidy_allow_hint">Откроются настройки Специальных возможностей Android: выберите «Senior Launcher: уборка» (на Xiaomi в разделе «Скачанные приложения») и включите.</string>
+    <string name="tidy_allowed">Закрывать другие приложения разрешено</string>
+    <string name="tidy_keep">Не закрывать приложения (%1$d)</string>
+    <string name="tidy_keep_title">Эти приложения не закрывать</string>
+    <string name="tidy_keep_hint">Самые используемые приложения тоже всегда остаются открытыми.</string>
+    <string name="tidy_done">Готово</string>
+    <string name="tidy_ai_nano">Решает Gemini Nano на этом телефоне (ничего не отправляется в интернет).</string>
+    <string name="tidy_ai_downloading">Gemini Nano загружается на телефон; пока решают простые правила.</string>
+    <string name="tidy_ai_rules">Решают простые правила (Gemini Nano на этом телефоне недоступен).</string>
+    <string name="tidy_chrome">Вкладки Chrome: в Chrome нажмите ⋮ → Настройки → Вкладки → «Перемещать в раздел неактивных» и выберите самый короткий срок.</string>
+    <string name="tidy_a11y_label">Senior Launcher: уборка</string>
+    <string name="tidy_a11y_description">Закрывает приложения, которыми больше не пользуются, через 10 минут после выключения экрана и возвращает на главный экран. Видит только, какое приложение открыто, но никогда не видит содержимое экрана.</string>
+    <string name="tidy_setup_title">Закрывать неиспользуемые приложения (необязательно)</string>
+    <string name="tidy_setup_desc">Выберите «Senior Launcher: уборка» (на Xiaomi в разделе «Скачанные приложения») и включите. Оставленные открытыми приложения закрываются через 10 минут после выключения экрана.</string>
+    <string name="tidy_setup_restricted">Переключатель серый? Откройте «О приложении» Senior Launcher → ⋮ → «Разрешить ограниченные настройки» и попробуйте снова.</string>
+</resources>

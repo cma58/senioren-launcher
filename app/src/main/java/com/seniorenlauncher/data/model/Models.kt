@@ -32,7 +32,15 @@ data class AppSettings(
     /** Place calls to foreign numbers through Telegram when the contact has it. */
     val telegramCallsInternational: Boolean = true,
     /** One-shot: on the next reboot, start the setup wizard again (handing the phone to a new owner). */
-    val restartSetupOnReboot: Boolean = false
+    val restartSetupOnReboot: Boolean = false,
+    /** Show photos in Telegram chats and allow sending photos. */
+    val telegramPhotos: Boolean = true,
+    /** Answer Telegram calls from starred Android contacts automatically (on the speaker, after a few seconds). */
+    val autoAnswerStarred: Boolean = false,
+    /** After the screen has been off for 10 minutes: launcher back to Home, idle apps closed. */
+    val tidyOnScreenOff: Boolean = true,
+    /** Apps the helper pinned: tidying never closes them. */
+    val keepOpenApps: Set<String> = emptySet()
 )
 
 @Entity(tableName = "contacts")

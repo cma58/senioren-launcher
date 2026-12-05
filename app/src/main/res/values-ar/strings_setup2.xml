@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">العمل في الخلفية</string>
+    <string name="setup_bg_desc">ضمن توفير البطارية اختر «بلا قيود». عندها يستمر المشغّل في العمل والشاشة مطفأة: المكالمات وSOS والمنبهات.</string>
+    <string name="setup_notif_title">السماح بالإشعارات</string>
+    <string name="setup_notif_desc">فعّل الإشعارات لـ Senior Launcher. مطلوبة للمكالمات الواردة وتذكيرات الدواء وSOS.</string>
+    <string name="adv_app_info">معلومات تطبيق Senior Launcher</string>
+    <string name="adv_android_settings">فتح إعدادات Android</string>
+    <string name="adv_back">رجوع</string>
+</resources>

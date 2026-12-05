@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">Xiaomi settings</string>
+    <string name="miui_autostart">Autostart</string>
+    <string name="miui_autostart_desc">Turn on “Autostart” for Senior Launcher. Otherwise Xiaomi can stop the launcher and Telegram calls only arrive in the Telegram app.</string>
+    <string name="miui_popups">Pop-ups and lock screen</string>
+    <string name="miui_popups_desc">Under “Other permissions”, allow “Display pop-up windows while running in the background” and “Show on Lock screen”. Needed to show the call screen and SOS straight away.</string>
+</resources>

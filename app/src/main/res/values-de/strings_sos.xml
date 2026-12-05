@@ -16,4 +16,8 @@
     <string name="cg_open_map">KARTE ÖFFNEN</string>
     <string name="cg_stop">ALARM STOPPEN</string>
     <string name="sos_contact_tip">Tipp für Ihre SOS-Kontakte: Auf dem iPhone für diese Nummer "Notfall-Umgehung" einschalten; auf Android als Favorit markieren und Favoriten sowie wiederholte Anrufe in "Bitte nicht stören" erlauben. Mit dieser App auf ihrem Telefon ertönt ein SOS als lauter Alarm.</string>
+    <string name="sos_ask_stop_title">Hilferuf beenden?</string>
+    <string name="sos_ask_stop_text">Sie haben aufgelegt, bevor jemand abgenommen hat. Ohne Auswahl wird in %1$d Sekunden weiter angerufen.</string>
+    <string name="sos_keep_calling">WEITER ANRUFEN</string>
+    <string name="sos_false_alarm_msg">Fehlalarm: Mir geht es gut, keine Hilfe nötig.</string>
 </resources>

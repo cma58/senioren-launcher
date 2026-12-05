@@ -65,6 +65,12 @@ class MainActivity : ComponentActivity() {
         controller.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Gemini Nano only runs for the app in front: let it decide now what may be closed later.
+        com.seniorenlauncher.util.TidyAi.maybeRun(this)
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // Dialogs, the keyboard or other apps can bring the bar back; hide it again when we regain focus.
@@ -123,6 +129,8 @@ class MainActivity : ComponentActivity() {
             // nothing is downloaded until it is tapped (NAV_INSTALL_UPDATE).
             LaunchedEffect(Unit) {
                 com.seniorenlauncher.util.UpdateCheckWorker.schedule(this@MainActivity)
+                // Keep Telegram connected for incoming calls (only when signed in and push isn't set up).
+                com.seniorenlauncher.service.TgKeepAliveService.startIfNeeded(this@MainActivity)
 
                 // Start stappenteller als we de permissie hebben
                 if (hasStepPermission()) {
@@ -152,7 +160,11 @@ class MainActivity : ComponentActivity() {
                     val sosFailed = sosStatus as? com.seniorenlauncher.service.SosStatus.Failed
                     val caregiverAlert by com.seniorenlauncher.util.CaregiverAlarm.alert.collectAsState()
                     val cgAlert = caregiverAlert
-                    if (cgAlert != null) {
+                    val askStop = sosStatus as? com.seniorenlauncher.service.SosStatus.AskStop
+                    if (askStop != null) {
+                        LaunchedEffect(Unit) { setupLockscreenBypass() }
+                        com.seniorenlauncher.ui.screens.SosAskStopScreen(askStop.deadlineMs)
+                    } else if (cgAlert != null) {
                         LaunchedEffect(Unit) { setupLockscreenBypass() }
                         com.seniorenlauncher.ui.screens.CaregiverSosScreen(cgAlert)
                     } else if (sosFailed != null) {
@@ -277,6 +289,10 @@ class MainActivity : ComponentActivity() {
                 navigateToSmsAddress.value = it.getStringExtra("SMS_ADDRESS")
             } else if (navigateTo == "incoming_call") {
                 navigateToIncomingCall.value = true
+            } else if (navigateTo == com.seniorenlauncher.data.telegram.TgCallLog.NAV_CALL_BACK) {
+                val uid = it.getLongExtra("TG_USER_ID", 0L)
+                it.removeExtra("NAVIGATE_TO")
+                if (uid != 0L) com.seniorenlauncher.data.telegram.TgCallManager.start(this, uid, it.getStringExtra("TG_NAME") ?: "")
             } else if (navigateTo == NAV_INSTALL_UPDATE) {
                 it.removeExtra("NAVIGATE_TO")
                 // Tapped the "new version" notification: download and install now.

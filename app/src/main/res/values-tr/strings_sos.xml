@@ -16,4 +16,8 @@
     <string name="cg_open_map">HARİTAYI AÇ</string>
     <string name="cg_stop">ALARMI DURDUR</string>
     <string name="sos_contact_tip">SOS kişileriniz için ipucu: iPhone\'da bu numara için "Acil Durum Atlatma"yı açın; Android\'de favorilere ekleyin ve Rahatsız Etmeyin\'de favorilere ve tekrar arayanlara izin verin. Bu uygulama telefonlarında yüklüyse SOS yüksek sesli alarm olarak çalar.</string>
+    <string name="sos_ask_stop_title">Yardım aramayı durdur?</string>
+    <string name="sos_ask_stop_text">Kimse açmadan kapattınız. Seçim yapmazsanız aramalar %1$d saniye içinde devam eder.</string>
+    <string name="sos_keep_calling">ARAMAYA DEVAM ET</string>
+    <string name="sos_false_alarm_msg">Yanlış alarm: İyiyim, yardıma gerek yok.</string>
 </resources>

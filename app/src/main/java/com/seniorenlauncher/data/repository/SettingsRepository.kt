@@ -41,6 +41,11 @@ class SettingsRepository(private val context: Context) {
         val TELEGRAM_CALLS_ALL = booleanPreferencesKey("telegram_calls_all")
         val TELEGRAM_CALLS_INTERNATIONAL = booleanPreferencesKey("telegram_calls_international")
         val RESTART_SETUP_ON_REBOOT = booleanPreferencesKey("restart_setup_on_reboot")
+        val LAST_BOOT_ID = androidx.datastore.preferences.core.stringPreferencesKey("last_boot_id")
+        val TELEGRAM_PHOTOS = booleanPreferencesKey("telegram_photos")
+        val AUTO_ANSWER_STARRED = booleanPreferencesKey("auto_answer_starred")
+        val TIDY_SCREEN_OFF = booleanPreferencesKey("tidy_screen_off")
+        val KEEP_OPEN_APPS = stringPreferencesKey("keep_open_apps")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -76,7 +81,11 @@ class SettingsRepository(private val context: Context) {
             stepsToday = if (currentDay == lastUpdateDay) (prefs[STEPS_TODAY] ?: 0) else 0,
             telegramCallsAll = prefs[TELEGRAM_CALLS_ALL] ?: false,
             telegramCallsInternational = prefs[TELEGRAM_CALLS_INTERNATIONAL] ?: true,
-            restartSetupOnReboot = prefs[RESTART_SETUP_ON_REBOOT] ?: false
+            restartSetupOnReboot = prefs[RESTART_SETUP_ON_REBOOT] ?: false,
+            telegramPhotos = prefs[TELEGRAM_PHOTOS] ?: true,
+            autoAnswerStarred = prefs[AUTO_ANSWER_STARRED] ?: false,
+            tidyOnScreenOff = prefs[TIDY_SCREEN_OFF] ?: true,
+            keepOpenApps = prefs[KEEP_OPEN_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
         )
     }
 
@@ -102,7 +111,27 @@ class SettingsRepository(private val context: Context) {
             prefs[TELEGRAM_CALLS_ALL] = updated.telegramCallsAll
             prefs[TELEGRAM_CALLS_INTERNATIONAL] = updated.telegramCallsInternational
             prefs[RESTART_SETUP_ON_REBOOT] = updated.restartSetupOnReboot
+            prefs[TELEGRAM_PHOTOS] = updated.telegramPhotos
+            prefs[AUTO_ANSWER_STARRED] = updated.autoAnswerStarred
+            prefs[TIDY_SCREEN_OFF] = updated.tidyOnScreenOff
+            prefs[KEEP_OPEN_APPS] = updated.keepOpenApps.joinToString(",")
         }
+    }
+
+    suspend fun setTelegramPhotos(enabled: Boolean) {
+        context.dataStore.edit { it[TELEGRAM_PHOTOS] = enabled }
+    }
+
+    suspend fun setTidyOnScreenOff(enabled: Boolean) {
+        context.dataStore.edit { it[TIDY_SCREEN_OFF] = enabled }
+    }
+
+    suspend fun setKeepOpenApps(apps: Set<String>) {
+        context.dataStore.edit { it[KEEP_OPEN_APPS] = apps.joinToString(",") }
+    }
+
+    suspend fun setAutoAnswerStarred(enabled: Boolean) {
+        context.dataStore.edit { it[AUTO_ANSWER_STARRED] = enabled }
     }
 
     suspend fun setTelegramCallsAll(enabled: Boolean) {
@@ -117,11 +146,20 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[RESTART_SETUP_ON_REBOOT] = enabled }
     }
 
-    /** Runs once at boot: if armed, clears the flag and sends the next start back into the setup wizard. */
+    /**
+     * Called when the app process starts. On the first start after a reboot, if "restart the setup after
+     * reboot" is armed: clears the flag and sends the launcher back into the setup wizard. Done at
+     * process start (not on BOOT_COMPLETED, which arrives up to a minute after the home screen shows).
+     */
     suspend fun consumeRestartSetupOnReboot(): Boolean {
+        val boot = currentBootId()
         var fired = false
         context.dataStore.edit { prefs ->
-            if (prefs[RESTART_SETUP_ON_REBOOT] == true) {
+            val last = prefs[LAST_BOOT_ID]
+            if (last == boot) return@edit
+            prefs[LAST_BOOT_ID] = boot
+            // First start of this version: only remember the boot (no way to tell whether it is new).
+            if (last != null && prefs[RESTART_SETUP_ON_REBOOT] == true) {
                 prefs[RESTART_SETUP_ON_REBOOT] = false
                 prefs[HAS_COMPLETED_SETUP] = false
                 prefs.remove(USER_PHONE_NUMBER)
@@ -129,6 +167,15 @@ class SettingsRepository(private val context: Context) {
             }
         }
         return fired
+    }
+
+    /** Identifies this boot: Android's boot counter, else the boot time to the minute. */
+    private fun currentBootId(): String {
+        val count = try {
+            android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
+        } catch (_: Exception) { -1 }
+        if (count >= 0) return "c$count"
+        return "t" + (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 60_000
     }
 
     val sosPhoneNumberFlow: Flow<String?> = context.dataStore.data.map { it[SOS_PHONE_NUMBER] }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_tg_photos">Fotos in Telegram-Chats</string>
+    <string name="set_tg_photos_hint">Fotos von der Familie anzeigen und Fotos aus Kamera oder Galerie senden.</string>
+    <string name="set_auto_answer">Telegram-Anrufe von Favoriten automatisch annehmen</string>
+    <string name="set_auto_answer_hint">Nach 5 Sekunden, über den Lautsprecher. Kontakt in der Kontakte-App mit Stern markieren.</string>
+    <string name="tgc_missed_title">Verpasster Telegram-Anruf</string>
+    <string name="tgc_missed_text">%1$s hat angerufen</string>
+    <string name="tgc_call_back">ZURÜCKRUFEN</string>
+    <string name="tgc_auto_answer">Automatische Annahme in %1$d…</string>
+    <string name="tg_keepalive_channel">Telegram-Verbindung</string>
+    <string name="tg_keepalive_text">Telegram ist verbunden, damit Anrufe und Nachrichten ankommen.</string>
+    <string name="tg_send_photo">Foto senden</string>
+    <string name="tg_photo_caption_none">Foto</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">Xiaomi-instellingen</string>
+    <string name="miui_autostart">Autostart</string>
+    <string name="miui_autostart_desc">Zet “Autostart” aan voor Senior Launcher. Anders kan Xiaomi de launcher stoppen en komen Telegram-oproepen alleen nog in de Telegram-app binnen.</string>
+    <string name="miui_popups">Pop-ups en vergrendelscherm</string>
+    <string name="miui_popups_desc">Zet bij “Overige rechten” aan: “Pop-upvensters weergeven tijdens uitvoering op achtergrond” en “Weergeven op vergrendelscherm”. Nodig om het belscherm en SOS meteen te tonen.</string>
+</resources>

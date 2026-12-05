@@ -54,12 +54,17 @@ data class TgCall(
     val video: Boolean,
     val phase: TgCallPhase,
     val muted: Boolean = false,
-    val speaker: Boolean = false,
+    /** Calls start on the speaker (easier for seniors); the button switches to the earpiece. */
+    val speaker: Boolean = true,
     /** We send our camera. */
     val cameraOn: Boolean = false,
     val frontCamera: Boolean = true,
     /** The other person's camera is on (their video is coming in). */
-    val remoteVideo: Boolean = false
+    val remoteVideo: Boolean = false,
+    /** We ended the call (hung up, declined, cancelled), not the other side. */
+    val endedLocally: Boolean = false,
+    /** The other person's phone number from Telegram (digits), or "" when hidden. */
+    val phone: String = ""
 )
 
 /**
@@ -110,12 +115,14 @@ object TgCallManager {
     // ---- public actions --------------------------------------------------------------
 
     /** Starts an outgoing voice or video call to a Telegram user and opens the call screen. */
-    fun start(context: Context, userId: Long, name: String, speaker: Boolean = false, video: Boolean = false) {
+    fun start(context: Context, userId: Long, name: String, speaker: Boolean = true, video: Boolean = false) {
         appContext = context.applicationContext
         if (_current.value?.let { it.phase !is TgCallPhase.Ended } == true) { openScreen(context); return }
         _current.value = TgCall(id = 0, userId = userId, name = name, outgoing = true, video = video,
             phase = TgCallPhase.Outgoing(ringing = false), speaker = speaker || video, cameraOn = video)
         openScreen(context)
+        lookUpUser(userId)
+        _current.value?.let { TgTelecom.reportOutgoing(context.applicationContext, it) }
         TelegramClient.request(
             obj("createCall").put("user_id", userId).put("protocol", protocol()).put("is_video", video)
         ) { r ->
@@ -145,6 +152,7 @@ object TgCallManager {
         val c = _current.value ?: return
         if (c.phase is TgCallPhase.Ended) return
         val duration = (c.phase as? TgCallPhase.Active)?.let { ((System.currentTimeMillis() - it.sinceMs) / 1000).toInt() } ?: 0
+        _current.value = c.copy(endedLocally = true)
         if (c.id != 0) {
             TelegramClient.request(
                 obj("discardCall").put("call_id", c.id).put("is_disconnected", false).put("invite_link", "")
@@ -175,9 +183,37 @@ object TgCallManager {
         if (!c.cameraOn && !hasCameraPermission()) return
         val on = !c.cameraOn
         _current.value = c.copy(cameraOn = on, speaker = if (on) true else c.speaker)
-        if (on) applySpeaker(true)
-        applyCapture()
-        syncCamera()
+        Log.i(TAG, "camera ${if (on) "on" else "off"}")
+        if (on) {
+            applySpeaker(true)
+            applyCapture()
+            syncCamera()
+        } else {
+            // 1. stop capturing, 2. send a few black frames so the other side never keeps a frozen
+            // picture (NTgCalls only signals "video off" when its data channel is open),
+            // 3. remove the camera source (queued after the black frames on the same executor).
+            syncCamera()
+            sendBlackFrames(c.userId)
+            applyCapture()
+        }
+    }
+
+    private fun sendBlackFrames(userId: Long) {
+        val n = ntg ?: return
+        val w = camW; val h = camH
+        media.execute {
+            val cw = (w + 1) / 2; val ch = (h + 1) / 2
+            val black = ByteArray(w * h + 2 * cw * ch)
+            java.util.Arrays.fill(black, 0, w * h, 16.toByte())                // Y: black
+            java.util.Arrays.fill(black, w * h, black.size, 128.toByte())       // U, V: no colour
+            repeat(6) {
+                try {
+                    n.sendExternalFrame(userId, StreamDevice.CAMERA, black,
+                        io.github.pytgcalls.models.FrameData(System.currentTimeMillis(), io.github.pytgcalls.VideoRotation.VIDEO_ROTATION_0, w, h))
+                } catch (e: Exception) { return@execute }
+                Thread.sleep(50)
+            }
+        }
     }
 
     /** Front <-> back camera. */
@@ -225,6 +261,7 @@ object TgCallManager {
     /** A frame from our camera: send it to the other side and show it in the self-view. */
     private fun onLocalFrame(data: ByteArray, w: Int, h: Int, rotation: Int) {
         val c = _current.value ?: return
+        if (!c.cameraOn) return
         val n = ntg ?: return
         if (w != camW || h != camH) {
             // First frame (or a new camera) has another size: tell NTgCalls before sending.
@@ -283,6 +320,18 @@ object TgCallManager {
         if (_current.value?.phase is TgCallPhase.Ended) _current.value = null
     }
 
+    /** Fills in the caller's name and phone number from Telegram. */
+    private fun lookUpUser(userId: Long) {
+        TelegramClient.request(obj("getUser").put("user_id", userId)) { u ->
+            if (u.optString("@type") != "user") return@request
+            val n = TelegramClient.nameOf(u)
+            val phone = u.optString("phone_number")
+            _current.value?.takeIf { it.userId == userId }?.let { c ->
+                _current.value = c.copy(name = if (c.name.isBlank() && n.isNotBlank()) n else c.name, phone = phone)
+            }
+        }
+    }
+
     // ---- TDLib updates (called on the TDLib receiver thread) --------------------------
 
     internal fun onUpdate(o: JSONObject) {
@@ -324,10 +373,7 @@ object TgCallManager {
                     appContext = appContext ?: TelegramClient.appContextOrNull()
                     _current.value = TgCall(id = id, userId = userId, name = TelegramClient.displayName(userId), outgoing = false,
                         video = call.optBoolean("is_video"), phase = TgCallPhase.Incoming)
-                    TelegramClient.request(obj("getUser").put("user_id", userId)) { u ->
-                        val n = TelegramClient.nameOf(u)
-                        if (n.isNotBlank()) _current.value?.takeIf { it.id == id }?.let { _current.value = it.copy(name = n) }
-                    }
+                    lookUpUser(userId)
                     ctx()?.let { onIncoming(it) }
                 }
             }
@@ -410,6 +456,9 @@ object TgCallManager {
                         else -> Unit
                     }
                 }
+                n.onUpgrade { _, st ->
+                    Log.i(TAG, "media state: muted=${st.muted} videoPaused=${st.video_paused} videoStopped=${st.video_stopped}")
+                }
                 n.onRemoteSourceChange { _, src ->
                     Log.i(TAG, "remote source: ${src.device} ${src.state}")
                     if (src.device == StreamDevice.CAMERA || src.device == StreamDevice.SCREEN) {
@@ -478,7 +527,10 @@ object TgCallManager {
     private fun end(reason: TgCallEnd) {
         stopRinging()
         val c = _current.value
-        if (c != null && c.phase !is TgCallPhase.Ended) _current.value = c.copy(phase = TgCallPhase.Ended(reason))
+        if (c != null && c.phase !is TgCallPhase.Ended) {
+            _current.value = c.copy(phase = TgCallPhase.Ended(reason))
+            logCall(c, reason)
+        }
         val n = ntg
         ntg = null
         mediaStarted = false
@@ -493,7 +545,28 @@ object TgCallManager {
         ctx()?.let { TgCallService.stop(it) }
     }
 
+    /** Puts the finished call in the phone's call log; a missed incoming call also gets a notification. */
+    private fun logCall(c: TgCall, reason: TgCallEnd) {
+        val context = ctx() ?: return
+        val active = c.phase as? TgCallPhase.Active
+        val duration = active?.let { (System.currentTimeMillis() - it.sinceMs) / 1000 } ?: 0
+        val answered = active != null || c.phase == TgCallPhase.Connecting
+        val type = when {
+            c.outgoing -> android.provider.CallLog.Calls.OUTGOING_TYPE
+            answered -> android.provider.CallLog.Calls.INCOMING_TYPE
+            c.endedLocally || reason == TgCallEnd.Declined -> android.provider.CallLog.Calls.REJECTED_TYPE
+            else -> android.provider.CallLog.Calls.MISSED_TYPE
+        }
+        Thread {
+            TgCallLog.add(context, c, type, duration)
+            if (type == android.provider.CallLog.Calls.MISSED_TYPE) TgCallLog.notifyMissed(context, c)
+        }.start()
+    }
+
     private fun onIncoming(context: Context) {
+        val c = _current.value ?: return
+        // Android's call system: if it won't take the call (e.g. an emergency call is on), decline as busy.
+        if (!TgTelecom.reportIncoming(context, c)) { hangUp(); return }
         com.seniorenlauncher.service.NotificationListener.hideTelegramCallBanners()
         startRinging(context)
         TgCallService.showIncoming(context)
@@ -512,6 +585,7 @@ object TgCallManager {
     }
 
     private fun applySpeaker(on: Boolean) {
+        TgTelecom.setSpeaker(on)
         val am = ctx()?.getSystemService(AudioManager::class.java) ?: return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

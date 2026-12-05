@@ -162,14 +162,16 @@ fun ContactsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel = viewModel
 }
 
 private fun makeCall(context: Context, phoneNumber: String) {
-    if (com.seniorenlauncher.util.TelegramCalls.callIfPreferred(context, phoneNumber)) return
-    try {
-        val intent = Intent(Intent.ACTION_DIAL).apply {
-            data = Uri.parse("tel:$phoneNumber")
+    // Same order as the Phone screen: Telegram in the launcher, then the Telegram app, then a normal call.
+    com.seniorenlauncher.util.TelegramCalls.placeCall(context, phoneNumber) {
+        try {
+            val intent = Intent(Intent.ACTION_DIAL).apply {
+                data = Uri.parse("tel:$phoneNumber")
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(context, i18n(R.string.kon_niet_bellen), Toast.LENGTH_SHORT).show()
         }
-        context.startActivity(intent)
-    } catch (e: Exception) {
-        Toast.makeText(context, i18n(R.string.kon_niet_bellen), Toast.LENGTH_SHORT).show()
     }
 }
 

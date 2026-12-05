@@ -27,6 +27,20 @@ class LauncherApp : Application() {
             .build()
         
         settingsRepository = SettingsRepository(this)
+        // First start after a reboot: run the setup wizard again if that was armed. Blocking on purpose
+        // (a few ms), so the first screen already shows the wizard instead of switching a minute later.
+        try {
+            kotlinx.coroutines.runBlocking { settingsRepository.consumeRestartSetupOnReboot() }
+                .let { if (it) android.util.Log.i("LauncherApp", "reboot: setup wizard restarts") }
+        } catch (e: Exception) { android.util.Log.w("LauncherApp", "restart setup check", e) }
+
+        // Tidy up when the screen has been off for a while
+        com.seniorenlauncher.util.Tidy.init(this)
+        if (com.seniorenlauncher.util.Miui.isMiui(this)) android.util.Log.i("Miui",
+            "autostart=${com.seniorenlauncher.util.Miui.autostartAllowed(this)} popups+lockscreen=${com.seniorenlauncher.util.Miui.popupsAllowed(this)}")
+
+        // Optional Firebase push for Telegram (no-op without firebase.properties)
+        com.seniorenlauncher.data.telegram.TgPush.init(this)
 
         // Keep Telegram connected in the background once the user has signed in
         if (com.seniorenlauncher.data.telegram.TelegramClient.hasSession(this)) com.seniorenlauncher.data.telegram.TelegramClient.start(this)
@@ -100,6 +114,14 @@ class LauncherApp : Application() {
             NotificationChannel(CH_BATTERY, i18n(R.string.batterij), NotificationManager.IMPORTANCE_DEFAULT),
             NotificationChannel(CH_GENERAL, i18n(R.string.algemeen), NotificationManager.IMPORTANCE_DEFAULT),
             NotificationChannel(CH_UPDATE, i18n(R.string.upd_channel), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_TG_KEEPALIVE, i18n(R.string.tg_keepalive_channel), NotificationManager.IMPORTANCE_MIN).apply {
+                setShowBadge(false)
+            },
+            // Telegram call in progress: low importance, so it never pops up over the call screen.
+            NotificationChannel(CH_TG_ONGOING, i18n(R.string.tgc_ongoing), NotificationManager.IMPORTANCE_LOW).apply {
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
             // Telegram calls: the call manager plays the ringtone itself, so the channel is silent.
             NotificationChannel(CH_TG_CALL, i18n(R.string.tgc_channel), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
@@ -120,6 +142,8 @@ class LauncherApp : Application() {
         const val CH_BATTERY = "battery_channel"
         const val CH_GENERAL = "general_channel"
         const val CH_TG_CALL = "tg_call_v1"
+        const val CH_TG_ONGOING = "tg_call_ongoing_v1"
         const val CH_UPDATE = "app_update_v1"
+        const val CH_TG_KEEPALIVE = "tg_keepalive_v1"
     }
 }

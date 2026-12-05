@@ -60,9 +60,12 @@ class TgCallService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val call = TgCallManager.current.value
         val name = call?.name.orEmpty()
-        val n = baseBuilder(this, name)
+        // Quiet channel: the call screen is already in front, so this must never pop up over it.
+        val n = baseBuilder(this, name, LauncherApp.CH_TG_ONGOING)
             .setContentText(i18n(R.string.tgc_ongoing))
             .setOngoing(true)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setStyle(NotificationCompat.CallStyle.forOngoingCall(person(name), hangUpIntent(this)))
             .build()
         var type = 0
@@ -132,7 +135,8 @@ class TgCallService : Service() {
             try { TgCallManager.openScreen(context) } catch (_: Exception) {}
         }
 
-        private fun baseBuilder(context: Context, name: String) = NotificationCompat.Builder(context, LauncherApp.CH_TG_CALL)
+        private fun baseBuilder(context: Context, name: String, channel: String = LauncherApp.CH_TG_CALL) =
+            NotificationCompat.Builder(context, channel)
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle(name.ifBlank { i18n(R.string.tgc_title) })
             .setContentIntent(screenPending(context))

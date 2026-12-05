@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">Réglages Xiaomi</string>
+    <string name="miui_autostart">Démarrage automatique</string>
+    <string name="miui_autostart_desc">Activez le « Démarrage automatique » pour Senior Launcher. Sinon Xiaomi peut arrêter le launcher et les appels Telegram n\'arrivent plus que dans l\'appli Telegram.</string>
+    <string name="miui_popups">Fenêtres pop-up et écran verrouillé</string>
+    <string name="miui_popups_desc">Dans « Autres autorisations », autorisez « Afficher des fenêtres pop-up en arrière-plan » et « Afficher sur l\'écran de verrouillage ». Nécessaire pour afficher tout de suite l\'écran d\'appel et le SOS.</string>
+</resources>

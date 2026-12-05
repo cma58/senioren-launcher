@@ -41,8 +41,47 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
 import com.seniorenlauncher.R
 
+/** Height the wizard screens were designed for; shorter screens get everything scaled down to fit. */
+private const val WIZARD_DESIGN_HEIGHT_DP = 800f
+
 @Composable
 fun SetupWizardScreen(
+    onFinished: () -> Unit,
+    settingsVm: SettingsViewModel
+) {
+    WizardFrame { SetupWizardContent(onFinished, settingsVm) }
+}
+
+/**
+ * Fits every wizard screen on any phone:
+ * - keeps clear of the navigation bar, camera cutout and keyboard (the app draws edge-to-edge, and
+ *   without this the bottom button sat under the 3-button navigation bar);
+ * - scales all sizes (dp and sp) with the available height, so small screens, a large "Display size"
+ *   or a large system font don't push the button off screen. Never scales up.
+ */
+@Composable
+private fun WizardFrame(content: @Composable () -> Unit) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0F172A))
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+    ) {
+        val d = androidx.compose.ui.platform.LocalDensity.current
+        val font = d.fontScale.coerceAtMost(1.15f)
+        // Big system fonts take extra height too: count them in.
+        val needed = WIZARD_DESIGN_HEIGHT_DP * (0.6f + 0.4f * font)
+        val scale = (maxHeight.value / needed).coerceIn(0.6f, 1f)
+        CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * scale, font)
+        ) {
+            Box(Modifier.fillMaxSize()) { content() }
+        }
+    }
+}
+
+@Composable
+private fun SetupWizardContent(
     onFinished: () -> Unit,
     settingsVm: SettingsViewModel
 ) {
@@ -83,11 +122,12 @@ fun SetupWizardScreen(
             when (caregiverStep) {
                 1 -> PermissionsSetupScreen(onNext = { caregiverStep = 2 }, isSenior = false)
                 2 -> SystemPermissionsSetupScreen(onNext = { caregiverStep = 3 }, isSenior = false)
-                3 -> DefaultAppsSetupScreen(onNext = { caregiverStep = 4 }, isSenior = false)
-                4 -> SosSetupScreen(onNext = { caregiverStep = 5 }, settingsVm = settingsVm)
-                5 -> FallDetectionSetupScreen(onNext = { caregiverStep = 6 }, settingsVm = settingsVm)
-                6 -> SecuritySetupScreen(onNext = { caregiverStep = 7 }, settingsVm = settingsVm)
-                7 -> HandoverScreen(onNext = { 
+                3 -> TidySetupScreen(onNext = { caregiverStep = 4 }, settingsVm = settingsVm)
+                4 -> DefaultAppsSetupScreen(onNext = { caregiverStep = 5 }, isSenior = false)
+                5 -> SosSetupScreen(onNext = { caregiverStep = 6 }, settingsVm = settingsVm)
+                6 -> FallDetectionSetupScreen(onNext = { caregiverStep = 7 }, settingsVm = settingsVm)
+                7 -> SecuritySetupScreen(onNext = { caregiverStep = 8 }, settingsVm = settingsVm)
+                8 -> HandoverScreen(onNext = {
                     flow = WizardSetupFlow.SENIOR
                     seniorStep = 1
                 })

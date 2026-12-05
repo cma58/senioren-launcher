@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">Xiaomi-Einstellungen</string>
+    <string name="miui_autostart">Autostart</string>
+    <string name="miui_autostart_desc">Schalten Sie „Autostart“ für Senior Launcher ein. Sonst kann Xiaomi den Launcher beenden und Telegram-Anrufe kommen nur noch in der Telegram-App an.</string>
+    <string name="miui_popups">Pop-ups und Sperrbildschirm</string>
+    <string name="miui_popups_desc">Erlauben Sie unter „Weitere Berechtigungen“: „Pop-up-Fenster bei Ausführung im Hintergrund anzeigen“ und „Auf Sperrbildschirm anzeigen“. Nötig, damit Anrufbildschirm und SOS sofort erscheinen.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">Работа в фоне</string>
+    <string name="setup_bg_desc">В разделе «Контроль активности» / «Экономия батареи» выберите «Нет ограничений». Тогда лаунчер работает и при выключенном экране: звонки, SOS и будильники.</string>
+    <string name="setup_notif_title">Разрешить уведомления</string>
+    <string name="setup_notif_desc">Включите уведомления для Senior Launcher. Нужно для входящих звонков, напоминаний о лекарствах и SOS.</string>
+    <string name="adv_app_info">О приложении Senior Launcher</string>
+    <string name="adv_android_settings">Открыть настройки Android</string>
+    <string name="adv_back">Назад</string>
+</resources>

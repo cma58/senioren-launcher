@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_tg_photos">Foto\'s in Telegram-chats</string>
+    <string name="set_tg_photos_hint">Foto\'s van familie tonen en foto\'s versturen vanuit camera of galerij.</string>
+    <string name="set_auto_answer">Telegram-oproepen van favorieten automatisch opnemen</string>
+    <string name="set_auto_answer_hint">Na 5 seconden, op de luidspreker. Markeer een contact met een ster in de Contacten-app.</string>
+    <string name="tgc_missed_title">Gemiste Telegram-oproep</string>
+    <string name="tgc_missed_text">%1$s heeft u gebeld</string>
+    <string name="tgc_call_back">TERUGBELLEN</string>
+    <string name="tgc_auto_answer">Wordt automatisch opgenomen over %1$d…</string>
+    <string name="tg_keepalive_channel">Telegram-verbinding</string>
+    <string name="tg_keepalive_text">Telegram is verbonden, zodat oproepen en berichten binnenkomen.</string>
+    <string name="tg_send_photo">Foto versturen</string>
+    <string name="tg_photo_caption_none">Foto</string>
+</resources>

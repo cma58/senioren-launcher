@@ -163,6 +163,22 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setTelegramCallsInternational(!settings.value.telegramCallsInternational) }
     }
 
+    fun toggleTelegramPhotos() {
+        viewModelScope.launch { repository.setTelegramPhotos(!settings.value.telegramPhotos) }
+    }
+
+    fun toggleTidy() {
+        viewModelScope.launch { repository.setTidyOnScreenOff(!settings.value.tidyOnScreenOff) }
+    }
+
+    fun setKeepOpenApps(apps: Set<String>) {
+        viewModelScope.launch { repository.setKeepOpenApps(apps) }
+    }
+
+    fun toggleAutoAnswerStarred() {
+        viewModelScope.launch { repository.setAutoAnswerStarred(!settings.value.autoAnswerStarred) }
+    }
+
     fun toggleRestartSetupOnReboot() {
         viewModelScope.launch { repository.setRestartSetupOnReboot(!settings.value.restartSetupOnReboot) }
     }

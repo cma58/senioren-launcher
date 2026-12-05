@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">Op de achtergrond draaien</string>
+    <string name="setup_bg_desc">Kies bij Batterijbesparing “Geen beperkingen”. Zo blijft de launcher werken als het scherm uit is: oproepen, SOS en wekkers.</string>
+    <string name="setup_notif_title">Meldingen toestaan</string>
+    <string name="setup_notif_desc">Zet meldingen aan voor Senior Launcher. Nodig voor inkomende oproepen, medicijnwekkers en SOS.</string>
+    <string name="adv_app_info">App-info van Senior Launcher</string>
+    <string name="adv_android_settings">Android-instellingen openen</string>
+    <string name="adv_back">Terug</string>
+</resources>

@@ -16,4 +16,8 @@
     <string name="cg_open_map">ОТКРЫТЬ КАРТУ</string>
     <string name="cg_stop">ВЫКЛЮЧИТЬ СИГНАЛ</string>
     <string name="sos_contact_tip">Совет для контактов SOS: на iPhone включите для этого номера «Обход в экстренных ситуациях»; на Android добавьте его в избранное и разрешите избранные контакты и повторные вызовы в режиме «Не беспокоить». Если на их телефоне установлено это приложение, SOS прозвучит как громкий сигнал.</string>
+    <string name="sos_ask_stop_title">Прекратить вызов помощи?</string>
+    <string name="sos_ask_stop_text">Вы положили трубку, пока никто не ответил. Если ничего не выбрать, звонки продолжатся через %1$d с.</string>
+    <string name="sos_keep_calling">ЗВОНИТЬ ДАЛЬШЕ</string>
+    <string name="sos_false_alarm_msg">Ложная тревога: со мной всё в порядке, помощь не нужна.</string>
 </resources>

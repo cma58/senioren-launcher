@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">Aufräumen</string>
+    <string name="tidy_toggle">Aufräumen, wenn der Bildschirm aus ist</string>
+    <string name="tidy_hint">Nach 10 Minuten mit ausgeschaltetem Bildschirm kehrt der Launcher zum Startbildschirm zurück und nicht mehr genutzte Apps werden geschlossen. Apps, die Ton abspielen, navigieren oder telefonieren, bleiben offen.</string>
+    <string name="tidy_allow">Schließen anderer Apps erlauben</string>
+    <string name="tidy_allow_hint">Öffnet die Android-Einstellungen für Bedienungshilfen: „Senior Launcher: aufräumen“ wählen (bei Xiaomi unter „Heruntergeladene Apps“) und einschalten.</string>
+    <string name="tidy_allowed">Schließen anderer Apps ist erlaubt</string>
+    <string name="tidy_keep">Apps, die offen bleiben (%1$d)</string>
+    <string name="tidy_keep_title">Diese Apps offen lassen</string>
+    <string name="tidy_keep_hint">Die meistgenutzten Apps bleiben ebenfalls immer offen.</string>
+    <string name="tidy_done">Fertig</string>
+    <string name="tidy_ai_nano">Entscheidet mit Gemini Nano auf diesem Telefon (nichts wird ins Internet gesendet).</string>
+    <string name="tidy_ai_downloading">Gemini Nano wird auf dieses Telefon geladen; bis dahin entscheiden einfache Regeln.</string>
+    <string name="tidy_ai_rules">Entscheidet mit einfachen Regeln (Gemini Nano ist auf diesem Telefon nicht verfügbar).</string>
+    <string name="tidy_chrome">Chrome-Tabs: in Chrome auf ⋮ → Einstellungen → Tabs → „In inaktiven Bereich verschieben“ tippen und die kürzeste Zeit wählen.</string>
+    <string name="tidy_a11y_label">Senior Launcher: aufräumen</string>
+    <string name="tidy_a11y_description">Schließt nicht mehr genutzte Apps, nachdem der Bildschirm 10 Minuten aus war, und kehrt zum Startbildschirm zurück. Es sieht nur, welche App offen ist, nie den Bildschirminhalt.</string>
+    <string name="tidy_setup_title">Ungenutzte Apps schließen (optional)</string>
+    <string name="tidy_setup_desc">„Senior Launcher: aufräumen“ wählen (bei Xiaomi unter „Heruntergeladene Apps“) und einschalten. Offen gelassene Apps werden geschlossen, wenn der Bildschirm 10 Minuten aus war.</string>
+    <string name="tidy_setup_restricted">Schalter ausgegraut? App-Info von Senior Launcher öffnen → ⋮ → „Eingeschränkte Einstellungen zulassen“ und erneut versuchen.</string>
+</resources>

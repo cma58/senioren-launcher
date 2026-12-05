@@ -16,4 +16,8 @@
     <string name="cg_open_map">KAART OPENEN</string>
     <string name="cg_stop">ALARM STOPPEN</string>
     <string name="sos_contact_tip">Tip voor uw SOS-contacten: zet op de iPhone bij dit nummer "Noodgevallen omzeilen" aan; zet het op Android bij de favorieten en sta favorieten en herhaalde bellers toe in Niet storen. Met deze app op hun telefoon klinkt een SOS als luid alarm.</string>
+    <string name="sos_ask_stop_title">Stoppen met hulp bellen?</string>
+    <string name="sos_ask_stop_text">U hebt opgehangen voordat iemand opnam. Als u niets kiest, wordt over %1$d seconden verder gebeld.</string>
+    <string name="sos_keep_calling">BLIJF BELLEN</string>
+    <string name="sos_false_alarm_msg">Vals alarm: het gaat goed met mij, er is geen hulp nodig.</string>
 </resources>

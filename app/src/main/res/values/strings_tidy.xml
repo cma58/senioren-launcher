@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">Opruimen</string>
+    <string name="tidy_toggle">Opruimen als het scherm uit is</string>
+    <string name="tidy_hint">Na 10 minuten met het scherm uit gaat de launcher terug naar het startscherm en worden apps die niet meer gebruikt worden gesloten. Apps die geluid afspelen, navigeren of in gesprek zijn blijven open.</string>
+    <string name="tidy_allow">Sluiten van andere apps toestaan</string>
+    <string name="tidy_allow_hint">Opent de Android-instellingen voor Toegankelijkheid: kies “Senior Launcher: opruimen” (op Xiaomi onder “Gedownloade apps”) en zet het aan.</string>
+    <string name="tidy_allowed">Sluiten van andere apps is toegestaan</string>
+    <string name="tidy_keep">Apps die open blijven (%1$d)</string>
+    <string name="tidy_keep_title">Deze apps open laten</string>
+    <string name="tidy_keep_hint">De meest gebruikte apps blijven ook altijd open.</string>
+    <string name="tidy_done">Klaar</string>
+    <string name="tidy_ai_nano">Beslist met Gemini Nano op deze telefoon (er gaat niets naar internet).</string>
+    <string name="tidy_ai_downloading">Gemini Nano wordt op deze telefoon gedownload; tot dan beslissen eenvoudige regels.</string>
+    <string name="tidy_ai_rules">Beslist met eenvoudige regels (Gemini Nano is niet beschikbaar op deze telefoon).</string>
+    <string name="tidy_chrome">Chrome-tabbladen: tik in Chrome op ⋮ → Instellingen → Tabbladen → “Verplaatsen naar inactief gedeelte” en kies de kortste tijd.</string>
+    <string name="tidy_a11y_label">Senior Launcher: opruimen</string>
+    <string name="tidy_a11y_description">Sluit apps die niet meer gebruikt worden nadat het scherm 10 minuten uit is geweest en gaat terug naar het startscherm. Het ziet alleen welke app open is, nooit wat er op het scherm staat.</string>
+    <string name="tidy_setup_title">Ongebruikte apps sluiten (optioneel)</string>
+    <string name="tidy_setup_desc">Kies “Senior Launcher: opruimen” (op Xiaomi onder “Gedownloade apps”) en zet het aan. Apps die open blijven staan worden gesloten als het scherm 10 minuten uit is.</string>
+    <string name="tidy_setup_restricted">Schakelaar grijs? Open App-info van Senior Launcher → ⋮ → “Beperkte instellingen toestaan” en probeer opnieuw.</string>
+</resources>

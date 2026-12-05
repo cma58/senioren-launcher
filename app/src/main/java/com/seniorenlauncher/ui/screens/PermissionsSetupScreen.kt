@@ -18,6 +18,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
@@ -76,8 +77,10 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
             if (isSenior) i18n(R.string.hiermee_kunt_u_direct_uw)
             else i18n(R.string.om_direct_vanuit_de_launcher), 
             i18n(R.string.privacy_de_app_belt_alleen),
-            Icons.Default.Phone, 
-            listOf(Manifest.permission.CALL_PHONE)
+            Icons.Default.Phone,
+            // Contacts + microphone too: Telegram calls (and auto-answer for starred contacts) need them,
+            // and asking in the middle of an incoming call is too late.
+            listOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS, Manifest.permission.RECORD_AUDIO)
         ))
 
         list.add(PermissionCategory(
@@ -217,9 +220,10 @@ fun PermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
                 label = "PermissionContent",
                 modifier = Modifier.weight(1f)
             ) { category ->
+                // Scrolls if the text is still too long for the screen; the buttons below always stay visible.
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
                 ) {
                     // Luminous Icon
                     Box(

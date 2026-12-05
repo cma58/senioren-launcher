@@ -50,6 +50,13 @@ fun AppNavigation(
     val goHome: () -> Unit = {
         if (!navController.popBackStack("home", inclusive = false)) navController.navigate("home")
     }
+    // Screen off for a while: back to the home screen (not during SOS or a ringing call).
+    LaunchedEffect(navController) {
+        com.seniorenlauncher.util.Tidy.goHome.collect {
+            val route = navController.currentDestination?.route
+            if (route != null && route !in com.seniorenlauncher.util.Tidy.KEEP_ROUTES) goHome()
+        }
+    }
     androidx.compose.runtime.CompositionLocalProvider(com.seniorenlauncher.ui.components.LocalGoHome provides goHome) {
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {
@@ -93,6 +100,10 @@ fun AppNavigation(
         composable("sos_settings") { SosContactSettingsScreen(onBack = { navController.popBackStack() }) }
         composable("remote_support") { RemoteSupportScreen(onBack = { navController.popBackStack() }) }
         composable("privacy") { PrivacyScreen(onBack = { navController.popBackStack() }) }
+        // Settings → Advanced: live status of the system permissions (same rows as setup step 2).
+        composable("advanced") {
+            SystemPermissionsSetupScreen(onNext = { navController.popBackStack() }, advanced = true)
+        }
         composable("all_apps") { AllAppsScreen(onBack = { navController.popBackStack() }) }
         composable("settings") { 
             SettingsScreen(

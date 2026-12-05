@@ -18,6 +18,7 @@ import com.seniorenlauncher.data.model.SmsMessage
 import com.seniorenlauncher.util.i18n
 import io.github.up9cloud.td.JsonClient
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -46,7 +47,9 @@ private data class TgChat(
     val title: String,
     val lastText: String,
     val lastDate: Long,
-    val unread: Int
+    val unread: Int,
+    /** Group or supergroup (not a channel): show who wrote each message. */
+    val isGroup: Boolean = false
 )
 
 /**
@@ -77,6 +80,10 @@ object TelegramClient {
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
     private val chats = ConcurrentHashMap<Long, TgChat>()
+    /** User id -> "First Last", filled from updateUser (for sender names in group chats). */
+    private val userNames = ConcurrentHashMap<Long, String>()
+    /** Settings switch "Photos in Telegram chats". */
+    @Volatile private var photosEnabled = true
     private val callbacks = ConcurrentHashMap<Long, (JSONObject) -> Unit>()
     private val extraCounter = AtomicLong(1)
     private val main = Handler(Looper.getMainLooper())
@@ -115,6 +122,9 @@ object TelegramClient {
                 }, "tdlib-receiver").apply { isDaemon = true; start() }
             }
             send(JSONObject().put("@type", "getOption").put("name", "version"))
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+                LauncherApp.instance.settingsRepository.settingsFlow.collect { photosEnabled = it.telegramPhotos }
+            }
         } catch (e: Throwable) {
             Log.e(TAG, "TDLib failed to start", e)
             started = false
@@ -292,6 +302,7 @@ object TelegramClient {
         when (o.optString("@type")) {
             "updateAuthorizationState" -> onAuth(o.getJSONObject("authorization_state"))
             "updateNewChat" -> upsertChat(o.getJSONObject("chat"))
+            "updateUser" -> o.optJSONObject("user")?.let { u -> userNames[u.optLong("id")] = nameOf(u) }
             "updateChatLastMessage" -> chats[o.getLong("chat_id")]?.let { c ->
                 val lm = o.optJSONObject("last_message")
                 chats[c.id] = c.copy(lastText = lm?.let { textOf(it) } ?: "", lastDate = (lm?.optLong("date") ?: 0L) * 1000)
@@ -355,6 +366,11 @@ object TelegramClient {
             "authorizationStateReady" -> {
                 _lastError.value = null
                 _auth.value = TgAuth.Ready
+                appContext?.let { ctx ->
+                    TgPush.register(ctx)
+                    // Just signed in (app in front): keep Telegram connected from now on.
+                    main.post { com.seniorenlauncher.service.TgKeepAliveService.startIfNeeded(ctx) }
+                }
                 val list = obj("chatListMain")
                 // loadChats may answer with an error once everything is loaded; getChats works either way.
                 send(obj("loadChats").put("chat_list", list).put("limit", 100)) {
@@ -372,14 +388,19 @@ object TelegramClient {
     }
 
     private fun upsertChat(c: JSONObject) {
-        if (c.optJSONObject("type")?.optString("@type") != "chatTypePrivate") return
+        val type = c.optJSONObject("type")
+        val t = type?.optString("@type")
+        // Private chats and groups; channels (broadcast) are left out.
+        val isGroup = t == "chatTypeBasicGroup" || (t == "chatTypeSupergroup" && type?.optBoolean("is_channel") == false)
+        if (t != "chatTypePrivate" && !isGroup) return
         val lm = c.optJSONObject("last_message")
         chats[c.getLong("id")] = TgChat(
             id = c.getLong("id"),
             title = c.optString("title"),
             lastText = lm?.let { textOf(it) } ?: "",
             lastDate = (lm?.optLong("date") ?: 0L) * 1000,
-            unread = c.optInt("unread_count")
+            unread = c.optInt("unread_count"),
+            isGroup = isGroup
         )
         publishChats()
     }
@@ -392,15 +413,71 @@ object TelegramClient {
 
     private fun textOf(m: JSONObject): String {
         val c = m.optJSONObject("content") ?: return ""
-        return if (c.optString("@type") == "messageText") c.optJSONObject("text")?.optString("text").orEmpty() else i18n(R.string.tg_media)
+        return when (c.optString("@type")) {
+            "messageText" -> c.optJSONObject("text")?.optString("text").orEmpty()
+            "messagePhoto" -> if (photosEnabled) c.optJSONObject("caption")?.optString("text").orEmpty().ifBlank { i18n(R.string.tg_photo_caption_none) }
+                else i18n(R.string.tg_media)
+            else -> i18n(R.string.tg_media)
+        }
+    }
+
+    /** "Anna: " before incoming group messages. */
+    private fun senderPrefix(m: JSONObject): String {
+        if (m.optBoolean("is_outgoing")) return ""
+        if (chats[m.optLong("chat_id")]?.isGroup != true) return ""
+        val sender = m.optJSONObject("sender_id") ?: return ""
+        if (sender.optString("@type") != "messageSenderUser") return ""
+        val uid = sender.optLong("user_id")
+        val name = userNames[uid]
+        if (name == null) send(obj("getUser").put("user_id", uid)) { u -> if (u.optString("@type") == "user") userNames[uid] = nameOf(u) }
+        return name?.takeIf { it.isNotBlank() }?.let { "$it: " } ?: ""
     }
 
     private fun toSms(m: JSONObject): SmsMessage? {
         val chatId = m.optLong("chat_id")
+        val content = m.optJSONObject("content")
+        val isPhoto = photosEnabled && content?.optString("@type") == "messagePhoto"
+        val body = if (isPhoto) content?.optJSONObject("caption")?.optString("text").orEmpty() else textOf(m)
         return SmsMessage(
-            id = m.optLong("id"), address = addressOf(chatId), body = textOf(m),
-            timestamp = m.optLong("date") * 1000, isSent = m.optBoolean("is_outgoing"), isRead = true
+            id = m.optLong("id"), address = addressOf(chatId), body = senderPrefix(m) + body,
+            timestamp = m.optLong("date") * 1000, isSent = m.optBoolean("is_outgoing"), isRead = true,
+            imagePath = if (isPhoto) photoFile(m) else null
         )
+    }
+
+    /**
+     * Local path of a message's photo (a size of about screen width), or null while it downloads;
+     * the message list is updated when the download is done.
+     */
+    private fun photoFile(m: JSONObject): String? {
+        val sizes = m.optJSONObject("content")?.optJSONObject("photo")?.optJSONArray("sizes") ?: return null
+        if (sizes.length() == 0) return null
+        var best = sizes.getJSONObject(sizes.length() - 1)
+        for (i in 0 until sizes.length()) {
+            val s = sizes.getJSONObject(i)
+            if (s.optInt("width") in 600..1600) { best = s; break }
+        }
+        val file = best.optJSONObject("photo") ?: return null
+        val local = file.optJSONObject("local")
+        if (local?.optBoolean("is_downloading_completed") == true) return local.optString("path").takeIf { it.isNotBlank() }
+        val msgId = m.optLong("id")
+        send(obj("downloadFile").put("file_id", file.optInt("id")).put("priority", 16).put("offset", 0).put("limit", 0).put("synchronous", true)) { f ->
+            val path = f.optJSONObject("local")?.takeIf { it.optBoolean("is_downloading_completed") }?.optString("path")
+            if (!path.isNullOrBlank()) {
+                _messages.value = _messages.value.map { if (it.id == msgId) it.copy(imagePath = path) else it }
+            }
+        }
+        return null
+    }
+
+    /** Sends a photo (a local file) to a chat. */
+    fun sendPhoto(chatId: Long, path: String) {
+        send(obj("sendMessage").put("chat_id", chatId).put(
+            "input_message_content", obj("inputMessagePhoto")
+                .put("photo", obj("inputFileLocal").put("path", path))
+                .put("width", 0).put("height", 0)
+                .put("caption", obj("formattedText").put("text", ""))
+        ), errorHandler())
     }
 
     private fun onNewMessage(m: JSONObject) {

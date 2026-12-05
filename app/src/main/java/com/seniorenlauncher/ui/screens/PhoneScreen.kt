@@ -78,7 +78,9 @@ data class CallLogEntry(
     val name: String?,
     val type: Int,
     val date: Long,
-    val duration: Long
+    val duration: Long,
+    /** Telegram user id when this was a Telegram call (call back over Telegram). */
+    val tgUserId: Long? = null
 )
 
 @Composable
@@ -99,7 +101,8 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
     val requiredPermissions = arrayOf(
         Manifest.permission.CALL_PHONE,
         Manifest.permission.READ_CONTACTS,
-        Manifest.permission.READ_CALL_LOG
+        Manifest.permission.READ_CALL_LOG,
+        Manifest.permission.WRITE_CALL_LOG
     )
 
     var permissionsGranted by remember {
@@ -603,7 +606,11 @@ fun RecentsList(onCall: (String) -> Unit) {
     } else {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(recents) { entry ->
-                CallLogItem(entry, onClick = { onCall(entry.number) })
+                CallLogItem(entry, onClick = {
+                    val tg = entry.tgUserId
+                    if (tg != null) com.seniorenlauncher.data.telegram.TgCallManager.start(context, tg, entry.name ?: "")
+                    else onCall(entry.number)
+                })
             }
         }
     }
@@ -643,13 +650,17 @@ fun CallLogItem(entry: CallLogEntry, onClick: () -> Unit) {
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = entry.name ?: entry.number,
+                    text = entry.name?.takeIf { it.isNotBlank() } ?: entry.number,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${formatCallTime(entry.date)} • ${entry.number}",
+                    text = formatCallTime(entry.date) + " • " + when {
+                        entry.tgUserId == null -> entry.number
+                        entry.number.startsWith("tg:") -> "Telegram"
+                        else -> "Telegram • ${entry.number}"
+                    },
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -837,8 +848,10 @@ fun fetchCallLog(context: Context): List<CallLogEntry> {
             val nameIdx = it.getColumnIndex(CallLog.Calls.CACHED_NAME)
             val typeIdx = it.getColumnIndex(CallLog.Calls.TYPE)
             val dateIdx = it.getColumnIndex(CallLog.Calls.DATE)
+            val accIdx = it.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
             while (it.moveToNext() && list.size < 50) {
-                list.add(CallLogEntry(it.getString(numIdx) ?: "", it.getString(nameIdx), it.getInt(typeIdx), it.getLong(dateIdx), 0))
+                val tg = if (accIdx >= 0) com.seniorenlauncher.data.telegram.TgCallLog.userIdFromAccount(it.getString(accIdx)) else null
+                list.add(CallLogEntry(it.getString(numIdx) ?: "", it.getString(nameIdx), it.getInt(typeIdx), it.getLong(dateIdx), 0, tg))
             }
         }
     } catch (e: Exception) {}
@@ -860,7 +873,9 @@ fun fetchCallCounts(context: Context): Map<String, Int> {
         )?.use {
             var n = 0
             while (it.moveToNext() && n++ < 1000) {
-                val key = callKey(it.getString(0) ?: continue)
+                val num = it.getString(0) ?: continue
+                if (num.startsWith("tg:")) continue
+                val key = callKey(num)
                 if (key.isNotEmpty()) counts[key] = (counts[key] ?: 0) + 1
             }
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">Xiaomi ayarları</string>
+    <string name="miui_autostart">Otomatik başlatma</string>
+    <string name="miui_autostart_desc">Senior Launcher için “Otomatik başlatma”yı açın. Aksi halde Xiaomi başlatıcıyı durdurabilir ve Telegram aramaları yalnızca Telegram uygulamasına gelir.</string>
+    <string name="miui_popups">Açılır pencereler ve kilit ekranı</string>
+    <string name="miui_popups_desc">“Diğer izinler” altında “Arka planda çalışırken açılır pencereleri göster” ve “Kilit ekranında göster” izinlerini verin. Arama ekranının ve SOS\'un hemen görünmesi için gerekli.</string>
+</resources>

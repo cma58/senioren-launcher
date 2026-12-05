@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">Run in the background</string>
+    <string name="setup_bg_desc">Under Battery saver choose “No restrictions”. The launcher then keeps working with the screen off: calls, SOS and alarms.</string>
+    <string name="setup_notif_title">Allow notifications</string>
+    <string name="setup_notif_desc">Turn on notifications for Senior Launcher. Needed for incoming calls, medicine alarms and SOS.</string>
+    <string name="adv_app_info">App info of Senior Launcher</string>
+    <string name="adv_android_settings">Open Android settings</string>
+    <string name="adv_back">Back</string>
+</resources>

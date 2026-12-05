@@ -35,7 +35,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
-fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) {
+fun SystemPermissionsSetupScreen(
+    onNext: () -> Unit,
+    isSenior: Boolean = false,
+    /** Settings → Advanced: same live status rows, a Back button that is always enabled, App info shortcuts. */
+    advanced: Boolean = false
+) {
     val context = LocalContext.current
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -63,6 +68,8 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
         )
     }
     var hasNotificationAccess by remember { mutableStateOf(false) }
+    var notificationsOn by remember { mutableStateOf(androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) }
+    var bgRestricted by remember { mutableStateOf(com.seniorenlauncher.util.Miui.backgroundRestricted(context)) }
 
     var isIgnoringBatteryOptimizations by remember {
         mutableStateOf(
@@ -89,6 +96,8 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
                     .isIgnoringBatteryOptimizations(context.packageName)
                 
                 hasNotificationAccess = isNotificationServiceEnabled(context)
+                notificationsOn = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+                bgRestricted = com.seniorenlauncher.util.Miui.backgroundRestricted(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -97,19 +106,30 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
         }
     }
 
-    val allGranted = canDrawOverlays && canUseFullScreenIntent && canScheduleExactAlarms && 
-                     hasNotificationAccess && isIgnoringBatteryOptimizations && canRequestPackageInstalls
+    val miui = rememberMiuiState()
+    val runsInBackground = isIgnoringBatteryOptimizations && !bgRestricted
+    val allGranted = canDrawOverlays && canUseFullScreenIntent && canScheduleExactAlarms &&
+                     hasNotificationAccess && isIgnoringBatteryOptimizations && canRequestPackageInstalls && miui.ok &&
+                     notificationsOn && runsInBackground
 
+    // The rows scroll; the button stays at the bottom, always visible.
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState()),
+            .padding(horizontal = 24.dp)
+    ) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = if (isSenior) i18n(R.string.de_telefoon_slim_maken) else i18n(R.string.wekker_sos_rechten),
+            text = if (advanced) i18n(R.string.geavanceerde_instellingen)
+                else if (isSenior) i18n(R.string.de_telefoon_slim_maken) else i18n(R.string.wekker_sos_rechten),
             fontSize = if (isSenior) 36.sp else 32.sp,
             fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center,
@@ -157,6 +177,24 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
                 )
             }
         }
+
+        Spacer(Modifier.height(16.dp))
+
+        PermissionRow(
+            title = i18n(R.string.setup_notif_title),
+            description = i18n(R.string.setup_notif_desc),
+            isGranted = notificationsOn,
+            icon = Icons.Default.NotificationsActive,
+            isSenior = isSenior,
+            onClick = {
+                try {
+                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                } catch (_: Exception) {
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                }
+            }
+        )
 
         Spacer(Modifier.height(16.dp))
 
@@ -243,8 +281,39 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
             }
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(16.dp))
+
+        PermissionRow(
+            title = i18n(R.string.setup_bg_title),
+            description = i18n(R.string.setup_bg_desc),
+            isGranted = runsInBackground,
+            icon = Icons.Default.BatteryChargingFull,
+            isSenior = isSenior,
+            onClick = { com.seniorenlauncher.util.Miui.openBackgroundSettings(context) }
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        // Xiaomi only: Autostart + pop-ups/lock screen. Without Autostart, MIUI stops the launcher and
+        // Telegram calls only reach the official Telegram app.
+        MiuiPermissionRows(miui, isSenior)
+        // (Tidy up has its own wizard step: TidySetupScreen.)
+
+        if (advanced) {
+            // Settings → Advanced: shortcuts to Android's own pages for this app.
+            SettRow(i18n(R.string.adv_app_info)) {
+                try {
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                } catch (_: Exception) {}
+            }
+            SettRow(i18n(R.string.adv_android_settings)) {
+                try { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+    }
+        Spacer(Modifier.height(12.dp))
 
         Button(
             onClick = onNext,
@@ -252,19 +321,20 @@ fun SystemPermissionsSetupScreen(onNext: () -> Unit, isSenior: Boolean = false) 
                 .fillMaxWidth()
                 .height(if (isSenior) 100.dp else 80.dp),
             shape = RoundedCornerShape(24.dp),
-            enabled = allGranted,
+            enabled = allGranted || advanced,
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (allGranted) Color(0xFF10B981) else Color.Gray
+                containerColor = if (allGranted || advanced) Color(0xFF10B981) else Color.Gray
             )
         ) {
             Text(
-                text = if (allGranted) (if (isSenior) i18n(R.string.het_is_gelukt_ga_verder) else i18n(R.string.volgende_2)) 
+                text = if (advanced) i18n(R.string.adv_back) else if (allGranted) (if (isSenior) i18n(R.string.het_is_gelukt_ga_verder) else i18n(R.string.volgende_2)) 
                        else (if (isSenior) i18n(R.string.zet_de_6_knoppen_aan) else i18n(R.string.stel_alles_in_om_verder)),
                 fontSize = if (isSenior) 24.sp else 20.sp,
                 fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center
             )
         }
+        Spacer(Modifier.height(16.dp))
     }
 }
 

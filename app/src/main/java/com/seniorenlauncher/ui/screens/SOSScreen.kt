@@ -429,9 +429,7 @@ fun SOSActiveUI(onBack: () -> Unit) {
         val safeContext = LocalContext.current
         Surface(
             onClick = {
-                com.seniorenlauncher.util.EmergencyAudio.restore(safeContext)
-                SOSService.stopCalling()
-                SOSService.clearStatus()
+                SOSService.imSafe(safeContext)
                 onBack()
             },
             modifier = Modifier.fillMaxWidth().height(90.dp),

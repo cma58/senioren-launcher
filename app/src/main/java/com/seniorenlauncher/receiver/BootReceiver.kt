@@ -24,10 +24,11 @@ class BootReceiver : BroadcastReceiver() {
                 try {
                     val app = LauncherApp.instance
                     val db = app.database
-                    // Phone handed to a new owner: run the setup wizard again on this boot (one-shot).
-                    app.settingsRepository.consumeRestartSetupOnReboot()
-
+                    // (Restart-setup-after-reboot is handled when the app process starts: LauncherApp.)
                     val settings = app.settingsRepository.settingsFlow.first()
+
+                    // Telegram: stay reachable for calls after a reboot.
+                    com.seniorenlauncher.service.TgKeepAliveService.startIfNeeded(ctx)
 
                     // 0. Start Fall Detection if enabled and permissions granted
                     if (settings.fallDetectionEnabled && hasFallDetectionPermissions(ctx)) {

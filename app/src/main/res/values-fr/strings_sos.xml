@@ -16,4 +16,8 @@
     <string name="cg_open_map">OUVRIR LA CARTE</string>
     <string name="cg_stop">ARRÊTER L\'ALARME</string>
     <string name="sos_contact_tip">Conseil pour vos contacts SOS : sur iPhone, activez « Contournement en cas d\'urgence » pour ce numéro ; sur Android, ajoutez-le aux favoris et autorisez les favoris et les appels répétés dans Ne pas déranger. Avec cette appli sur leur téléphone, un SOS sonne comme une alarme forte.</string>
+    <string name="sos_ask_stop_title">Arrêter d\'appeler à l\'aide ?</string>
+    <string name="sos_ask_stop_text">Vous avez raccroché avant qu\'on réponde. Sans choix de votre part, les appels reprennent dans %1$d secondes.</string>
+    <string name="sos_keep_calling">CONTINUER D\'APPELER</string>
+    <string name="sos_false_alarm_msg">Fausse alerte : je vais bien, pas besoin d\'aide.</string>
 </resources>

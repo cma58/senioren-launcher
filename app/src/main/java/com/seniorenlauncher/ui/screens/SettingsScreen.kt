@@ -58,7 +58,11 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onLockSettings = { vm.lockSettings() },
         onToggleTelegramCallsAll = { vm.toggleTelegramCallsAll() },
         onToggleTelegramCallsInternational = { vm.toggleTelegramCallsInternational() },
-        onToggleRestartSetupOnReboot = { vm.toggleRestartSetupOnReboot() }
+        onToggleRestartSetupOnReboot = { vm.toggleRestartSetupOnReboot() },
+        onToggleTelegramPhotos = { vm.toggleTelegramPhotos() },
+        onToggleAutoAnswerStarred = { vm.toggleAutoAnswerStarred() },
+        onToggleTidy = { vm.toggleTidy() },
+        onSetKeepOpenApps = { vm.setKeepOpenApps(it) }
     )
 }
 
@@ -82,7 +86,11 @@ fun SettingsScreenContent(
     onLockSettings: () -> Unit,
     onToggleTelegramCallsAll: () -> Unit = {},
     onToggleTelegramCallsInternational: () -> Unit = {},
-    onToggleRestartSetupOnReboot: () -> Unit = {}
+    onToggleRestartSetupOnReboot: () -> Unit = {},
+    onToggleTelegramPhotos: () -> Unit = {},
+    onToggleAutoAnswerStarred: () -> Unit = {},
+    onToggleTidy: () -> Unit = {},
+    onSetKeepOpenApps: (Set<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -289,6 +297,8 @@ fun SettingsScreenContent(
 
             // --- GROEP 3b: BELLEN ---
             SettingsGroup(title = i18n(R.string.calls_title), icon = Icons.Default.Call) {
+                // Xiaomi: only the permissions that are still off (they stop Telegram calls reaching the launcher).
+                MiuiPermissionRows(rememberMiuiState(), isSenior = false, onlyMissing = true)
                 SettToggle(i18n(R.string.calls_telegram_all), settings.telegramCallsAll) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleTelegramCallsAll()
@@ -303,7 +313,38 @@ fun SettingsScreenContent(
                     lineHeight = 18.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                SettToggle(i18n(R.string.set_auto_answer), settings.autoAnswerStarred) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleAutoAnswerStarred()
+                }
+                Text(
+                    i18n(R.string.set_auto_answer_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+
+            // --- GROEP 3c: TELEGRAM ---
+            SettingsGroup(title = "Telegram", icon = Icons.Default.Image) {
+                SettToggle(i18n(R.string.set_tg_photos), settings.telegramPhotos) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleTelegramPhotos()
+                }
+                Text(
+                    i18n(R.string.set_tg_photos_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            // --- GROEP 3d: OPRUIMEN (close idle apps when the screen is off) ---
+            TidySettingsGroup(
+                settings = settings,
+                onToggleTidy = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onToggleTidy() },
+                onSetKeepOpenApps = onSetKeepOpenApps
+            )
 
             // --- GROEP 4: SYSTEEM & BEHEER ---
             SettingsGroup(title = i18n(R.string.systeem_beheer), icon = Icons.Default.Build) {
@@ -351,7 +392,8 @@ fun SettingsScreenContent(
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
 
                 SettRow(i18n(R.string.geavanceerde_instellingen)) {
-                    // Placeholder voor toekomstige systeem-integraties
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onNavigate("advanced")
                 }
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)

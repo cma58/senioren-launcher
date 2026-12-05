@@ -85,17 +85,6 @@ object TelegramCalls {
     } catch (e: Exception) { null }
 
     /**
-     * Calls through Telegram if the settings prefer it for this number and the contact has Telegram.
-     * Returns false when the caller should place a normal phone call instead.
-     */
-    fun callIfPreferred(context: Context, number: String): Boolean {
-        val settings = runBlocking {
-            withTimeoutOrNull(500) { LauncherApp.instance.settingsRepository.settingsFlow.first() }
-        } ?: return false
-        return shouldUseTelegram(context, number, settings) && tryCall(context, number)
-    }
-
-    /**
      * Starts a Telegram call to [number] if the contact has Telegram.
      * Returns false when that isn't possible, so the caller can fall back to a normal call.
      */

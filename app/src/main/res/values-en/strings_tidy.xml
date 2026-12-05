@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">Tidy up</string>
+    <string name="tidy_toggle">Tidy up when the screen is off</string>
+    <string name="tidy_hint">After 10 minutes with the screen off, the launcher goes back to the home screen and apps that are no longer used are closed. Apps that play sound, navigate or are in a call stay open.</string>
+    <string name="tidy_allow">Allow closing other apps</string>
+    <string name="tidy_allow_hint">Opens Android\'s Accessibility settings: choose “Senior Launcher: tidy up” (on Xiaomi under “Downloaded apps”) and turn it on.</string>
+    <string name="tidy_allowed">Closing other apps is allowed</string>
+    <string name="tidy_keep">Apps to keep open (%1$d)</string>
+    <string name="tidy_keep_title">Keep these apps open</string>
+    <string name="tidy_keep_hint">The most-used apps always stay open too.</string>
+    <string name="tidy_done">Done</string>
+    <string name="tidy_ai_nano">Decides with Gemini Nano on this phone (nothing is sent to the internet).</string>
+    <string name="tidy_ai_downloading">Gemini Nano is being downloaded to this phone; until then simple rules decide.</string>
+    <string name="tidy_ai_rules">Decides with simple rules (Gemini Nano is not available on this phone).</string>
+    <string name="tidy_chrome">Chrome tabs: in Chrome tap ⋮ → Settings → Tabs → “Move to inactive section” and choose the shortest time.</string>
+    <string name="tidy_a11y_label">Senior Launcher: tidy up</string>
+    <string name="tidy_a11y_description">Closes apps that are no longer used after the screen has been off for 10 minutes and returns to the home screen. It only notes which app is open, never what is on the screen.</string>
+    <string name="tidy_setup_title">Close unused apps (optional)</string>
+    <string name="tidy_setup_desc">Choose “Senior Launcher: tidy up” (on Xiaomi under “Downloaded apps”) and turn it on. Apps left open are closed after the screen has been off for 10 minutes.</string>
+    <string name="tidy_setup_restricted">Switch greyed out? Open App info of Senior Launcher → ⋮ → “Allow restricted settings”, then try again.</string>
+</resources>

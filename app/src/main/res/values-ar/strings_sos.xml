@@ -16,4 +16,8 @@
     <string name="cg_open_map">فتح الخريطة</string>
     <string name="cg_stop">إيقاف الإنذار</string>
     <string name="sos_contact_tip">نصيحة لجهات اتصال الطوارئ: على iPhone فعّلوا "تجاوز الطوارئ" لهذا الرقم؛ وعلى Android أضيفوه إلى المفضلة واسمحوا للمفضلة وللمتصلين المتكررين في وضع عدم الإزعاج. إذا كان هذا التطبيق على هاتفهم فسيُسمع نداء الطوارئ كإنذار عالٍ.</string>
+    <string name="sos_ask_stop_title">إيقاف طلب المساعدة؟</string>
+    <string name="sos_ask_stop_text">أغلقت الخط قبل أن يرد أحد. إذا لم تختر شيئًا، ستستمر المكالمات بعد %1$d ثانية.</string>
+    <string name="sos_keep_calling">استمر في الاتصال</string>
+    <string name="sos_false_alarm_msg">إنذار كاذب: أنا بخير، لا حاجة للمساعدة.</string>
 </resources>

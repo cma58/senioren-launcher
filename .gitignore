@@ -23,3 +23,4 @@ keystore.properties
 
 # Telegram API credentials
 telegram.properties
+firebase.properties

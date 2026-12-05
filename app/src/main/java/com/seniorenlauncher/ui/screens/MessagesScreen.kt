@@ -47,6 +47,7 @@ import com.seniorenlauncher.data.telegram.TgAuth
 import com.seniorenlauncher.data.telegram.TgCallManager
 import com.seniorenlauncher.ui.components.ScreenHeader
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.*
@@ -331,6 +332,66 @@ fun ChatScreen(address: String, messagesVm: MessagesViewModel, zoom: Float) {
     val messages by messagesVm.messages.collectAsState()
     var newMessageBody by remember { mutableStateOf("") }
     val scrollState = rememberLazyListState()
+    val context = LocalContext.current
+    val appSettings by com.seniorenlauncher.LauncherApp.instance.settingsRepository.settingsFlow
+        .collectAsState(initial = com.seniorenlauncher.data.model.AppSettings())
+    val tgChatId = TelegramClient.chatIdOf(address)
+    val canSendPhotos = tgChatId != null && appSettings.telegramPhotos
+    var showPhotoChoice by remember { mutableStateOf(false) }
+    var cameraFile by remember { mutableStateOf<java.io.File?>(null) }
+    val scope = rememberCoroutineScope()
+
+    // Copy a picked image into our cache (TDLib needs a file path), then send it.
+    fun sendUri(uri: android.net.Uri) {
+        val id = tgChatId ?: return
+        scope.launch(Dispatchers.IO) {
+            try {
+                val out = java.io.File(context.cacheDir, "tg_send_${System.currentTimeMillis()}.jpg")
+                context.contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
+                TelegramClient.sendPhoto(id, out.absolutePath)
+            } catch (e: Exception) { android.util.Log.w("ChatScreen", "send photo", e) }
+        }
+    }
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { sendUri(it) } }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = cameraFile
+        if (ok && f != null && tgChatId != null) TelegramClient.sendPhoto(tgChatId, f.absolutePath)
+    }
+    if (showPhotoChoice) {
+        AlertDialog(
+            onDismissRequest = { showPhotoChoice = false },
+            containerColor = Color(0xFF1E293B),
+            title = { Text(i18n(R.string.tg_send_photo), color = Color.White, fontWeight = FontWeight.Black, fontSize = 24.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Button(
+                        onClick = {
+                            showPhotoChoice = false
+                            val f = java.io.File(context.cacheDir, "tg_camera_${System.currentTimeMillis()}.jpg")
+                            cameraFile = f
+                            cameraLauncher.launch(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f))
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp), shape = RoundedCornerShape(40.dp)
+                    ) {
+                        Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(32.dp)); Spacer(Modifier.width(12.dp))
+                        Text(i18n(R.string.camera), fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    }
+                    Button(
+                        onClick = {
+                            showPhotoChoice = false
+                            galleryLauncher.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp), shape = RoundedCornerShape(40.dp)
+                    ) {
+                        Icon(Icons.Default.PhotoLibrary, null, modifier = Modifier.size(32.dp)); Spacer(Modifier.width(12.dp))
+                        Text(i18n(R.string.foto_albums), fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showPhotoChoice = false }) { Text(i18n(R.string.annuleren), color = Color.White, fontSize = 18.sp) } }
+        )
+    }
 
     LaunchedEffect(address) { messagesVm.loadChat(address) }
 
@@ -354,6 +415,11 @@ fun ChatScreen(address: String, messagesVm: MessagesViewModel, zoom: Float) {
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
         ) {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (canSendPhotos) {
+                    IconButton(onClick = { showPhotoChoice = true }, modifier = Modifier.size(56.dp)) {
+                        Icon(Icons.Default.AddAPhoto, i18n(R.string.tg_send_photo), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+                    }
+                }
                 TextField(
                     value = newMessageBody,
                     onValueChange = { newMessageBody = it },
@@ -413,14 +479,37 @@ fun MessageBubble(message: SmsMessage, zoom: Float) {
             border = BorderStroke(1.dp, borderColor),
             modifier = Modifier.widthIn(max = 280.dp)
         ) {
-            Text(
-                text = message.body,
-                modifier = Modifier.padding(18.dp),
-                fontSize = (20 * zoom).sp,
-                fontWeight = FontWeight.Black,
-                color = textColor,
-                lineHeight = (26 * zoom).sp
-            )
+            Column {
+                message.imagePath?.let { path ->
+                    var fullScreen by remember { mutableStateOf(false) }
+                    coil.compose.AsyncImage(
+                        model = java.io.File(path), contentDescription = i18n(R.string.tg_photo_caption_none),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).clickable { fullScreen = true }
+                    )
+                    if (fullScreen) {
+                        androidx.compose.ui.window.Dialog(
+                            onDismissRequest = { fullScreen = false },
+                            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                        ) {
+                            Box(Modifier.fillMaxSize().background(Color.Black).clickable { fullScreen = false }, contentAlignment = Alignment.Center) {
+                                coil.compose.AsyncImage(model = java.io.File(path), contentDescription = null,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                            }
+                        }
+                    }
+                }
+                if (message.body.isNotBlank()) {
+                    Text(
+                        text = message.body,
+                        modifier = Modifier.padding(18.dp),
+                        fontSize = (20 * zoom).sp,
+                        fontWeight = FontWeight.Black,
+                        color = textColor,
+                        lineHeight = (26 * zoom).sp
+                    )
+                }
+            }
         }
         Text(
             text = formatTime(message.timestamp),
