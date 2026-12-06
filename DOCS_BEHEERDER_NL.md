@@ -7,6 +7,8 @@ Welkom bij de Senioren Launcher. Deze handleiding is bedoeld voor familieleden, 
 ---
 
 ## 🛠️ 0. Eerste installatie (installatiewizard)
+De knoppen *IK BEN DE MANTELZORGER* en *IK BEN DE GEBRUIKER* richten allebei dezelfde launcher in; voor uw eigen telefoon is er de aparte app [Senioren Launcher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny).
+
 Stappen voor de beheerder: rechten (ook de microfoon, voor Telegram-oproepen), systeemrechten, **Opruimen**, standaard-apps (Start, Telefoon, SMS), hoofdcontacten, valdetectie, pincode en hulp op afstand. Daarna kiest de senior de lettergrootte en de kleuren.
 
 **Systeemrechten (stap 2)** — maak elke regel groen; tikken op een regel opent de juiste Android-pagina:

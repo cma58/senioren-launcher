@@ -7,4 +7,5 @@
     <string name="adv_app_info">Infos sur l\'appli Senior Launcher</string>
     <string name="adv_android_settings">Ouvrir les paramètres Android</string>
     <string name="adv_back">Retour</string>
+    <string name="setup_same_app_note">Les deux boutons configurent la même application sur ce téléphone ; seules les étapes changent. Pour le téléphone de l\'aidant, il existe une application à part : Senioren Launcher Nanny.</string>
 </resources>

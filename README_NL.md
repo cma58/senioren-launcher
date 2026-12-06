@@ -1,144 +1,143 @@
-# 📱 Senioren Launcher 🛡️ (v1.3.1)
+# 📱 Senioren Launcher 🛡️ (v1.4.0)
+
+**🌐** [English](README.md) · [Русский](README_RU.md) · **Nederlands** · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Türkçe](README_TR.md) · [العربية](README_AR.md)
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/cma58/senioren-launcher)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25-brightgreen.svg)](PRIVACY.md)
-**🌐 Taal / Язык / Language:** [English](README.md) · [Русский](README_RU.md) · **Nederlands**
+[![Android 8+](https://img.shields.io/badge/Android-8%2B-green.svg)](https://developer.android.com)
 
-[![Android 14+](https://img.shields.io/badge/Android-14%2B-green.svg)](https://developer.android.com)
+**De eerlijke, open-source Android-launcher voor onze ouderen. Gemaakt om technologie weer toegankelijk, veilig en menselijk te maken.**
 
-**De eerlijke, open-source Android launcher voor onze ouderen. Gemaakt om technologie weer toegankelijk, veilig en menselijk te maken.**
-
-100% Gratis & Open Source – Geen trackers, geen cloud, gewoon digitale vrijheid. Geoptimaliseerd voor stadsbrede distributie (Project Gent).
+100% gratis en open source: geen trackers, geen reclame, geen eigen cloud.
 
 ---
 
-## 🔗 Het Ecosysteem: Hoe het werkt
-De **Senioren Launcher** is onderdeel van een ecosysteem van twee apps die naadloos samenwerken voor maximale veiligheid en rust.
+## 🔗 Twee apps die samenwerken
+1. **Senioren Launcher** (deze app) komt op de **telefoon van de senior**. Hij vervangt het startscherm door een eenvoudig, veilig scherm en voert opdrachten van familieleden uit.
+2. **[Senioren Launcher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny)** komt op de **eigen telefoon van de mantelzorger**. Die stuurt de opdrachten en toont de antwoorden: batterij, locatie, agenda en meer.
 
-1.  **Senioren Launcher** (deze app): Wordt geïnstalleerd op de **telefoon van de senior**. Het biedt een veilige interface en voert commando's op afstand uit via beveiligde SMS.
-2.  **[Seniorenlauncher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny)**: Wordt geïnstalleerd op de **telefoon van de mantelzorger**. Dit dient als een afstandsbediening om status, locatie en instellingen te monitoren via versleutelde SMS-commando's.
+In de installatiewizard van de launcher richten beide knoppen (*IK BEN DE MANTELZORGER* / *IK BEN DE GEBRUIKER*) dezelfde launcher in op die telefoon; alleen de stappen verschillen.
+
+---
+
+## 📥 Installatie
+- Download de APK van de [nieuwste release](https://github.com/yhurynovich/senioren-launcher-ru/releases/latest) en open hem op de telefoon.
+- Daarna werkt de launcher zichzelf bij vanaf GitHub. Op Xiaomi-telefoons toont Android een scherm "Bijwerken" waarop bij elke update één keer getikt moet worden.
+- De wizard vraagt eerst de taal, dan de privacy-toestemming, en loopt daarna de toestemmingen, SOS-contacten en de PIN van de instellingen door.
 
 ---
 
 ## 🌟 Waarom de Senioren Launcher?
-De meeste smartphones zijn ontworpen voor "digital natives". Wij draaien dat om. De Senioren Launcher is gebouwd volgens strikte UX-regels voor ouderen:
-- **Zero-Learning Curve:** Geen ingewikkelde veeg-bewegingen of verborgen menu's. Alles is direct zichtbaar.
-- **Visuele Duidelijkheid:** Extra grote touch-targets (90dp+), thema's met hoog contrast en aanpasbare lettergroottes tot 36sp.
-- **Audio-Visuele Feedback:** Geïntegreerde Text-to-Speech (TTS) die wekkers en weerberichten voorleest, plus haptische feedback bij elke actie.
-- **Digitale Rust:** Geen onnodige meldingen, advertenties of verwarrende pop-ups. Alleen de essentie telt.
+De meeste smartphones zijn gemaakt voor mensen die ermee opgegroeid zijn. Deze launcher volgt strikte regels voor ouderen:
+- **Niets te leren:** geen veegbewegingen of verborgen menu's; alles is zichtbaar.
+- **Goed te zien:** heel grote knoppen, thema's met veel contrast en tekstgroottes tot 36.
+- **Geluid en gevoel:** wekkers en weer worden voorgelezen, elke tik trilt.
+- **Rust:** geen reclame, geen overbodige meldingen of pop-ups.
 
 ---
 
-## ✨ Uitgebreide Functies & Innovaties
+## ✨ Belangrijkste functies
 
-### 🏠 Intelligent Startscherm
-- **Flexibele Lay-outs:** Kies het perfecte raster: 1x1 (Enorm), 2x3 (Groot) of 3x4 (Compact).
-- **Adaptieve Rijen:** Het aantal rijen wordt berekend uit de vrije schermhoogte (resolutie, kop, SOS-knop en gekozen tekstgrootte), zodat tegels nooit worden afgesneden. Tegels die niet passen staan op veegbare pagina's, met paginapuntjes onder het raster.
-- **Seniorvriendelijk Tegels Verplaatsen:** Houd een tegel ingedrukt en gebruik de twee grote knoppen **"◀ Eerder"** en **"Later ▶"**. Geen slepen; elke stap is direct zichtbaar en ongedaan te maken met de andere knop. Een app vervangen of verwijderen zit achter een kleinere knop, dus per ongeluk lang drukken verwijdert niets meer. De vaste tegels (Instellingen, Wifi, Bluetooth) kunnen worden verplaatst maar niet verwijderd. De volgorde wordt bewaard.
-- **Veilig bij Elke Tekstgrootte:** De hele interface schaalt mee. Installatiestappen scrollen terwijl *Volgende* vastzit, de bovenbalk gebruikt twee rijen en tegellabels worden automatisch kleiner in plaats van afgekapt.
-- **Slimme Status Badges:** Zie in één oogopslag hoeveel onbeantwoorde oproepen of berichten er zijn.
-- **Nachtlamp Modus:** Houd het wekkerscherm lang ingedrukt om het scherm te veranderen in een zacht oranje nachtlampje.
-- **PIN-Beveiliging:** Instellingen zijn vergrendeld om te voorkomen dat de configuratie per ongeluk wordt gewijzigd. **Standaard pincode: `1234`** (wijzigen in de installatiewizard of met het SMS-commando `#PIN`).
+### 🏠 Startscherm
+- **Rasters van 1×1, 2×3 of 3×4 tegels.** Het aantal rijen volgt de vrije schermhoogte en de tekstgrootte, zodat tegels nooit worden afgesneden; extra tegels gaan naar pagina's om te vegen.
+- **Tegels verplaatsen zonder slepen:** houd een tegel lang ingedrukt en gebruik de grote knoppen **"◀ Eerder"** en **"Later ▶"**. Elke stap is terug te draaien.
+- **Badges** voor gemiste oproepen en ongelezen berichten; **nachtlamp** op het wekkerscherm.
+- **Instellingen achter een PIN** die de mantelzorger in de wizard kiest. Hij wordt als hash bewaard en blokkeert een tijdje na 5 foute pogingen.
+- **Opruimen:** na 10 minuten met het scherm uit gaat de launcher terug naar het startscherm en sluit apps die niet meer gebruikt worden.
 
-### 🆘 Noodhulp & Actieve Veiligheid
-- **Eén-Klik SOS:** Een grote knop start een aftelmechanisme, waarna direct hulpdiensten worden gebeld en GPS-coördinaten worden verzonden.
-- **Valdetectie:** De app detecteert zware vallen via de sensoren van de telefoon en waarschuwt automatisch de mantelzorger.
-- **Intercom Modus:** Bij een SOS-oproep wordt de luidspreker automatisch geforceerd, zodat communicatie mogelijk is zonder de telefoon vast te houden.
-- **Batterij Bewaking:** De mantelzorger krijgt automatisch een SMS wanneer de batterij van de senior onder de 15% zakt.
+### 💬 Telegram ingebouwd
+- Telegram-chats (privé en groepen, desgewenst met foto's) staan naast de sms'jes; de senior heeft de Telegram-app niet nodig.
+- **Spraak- en videogesprekken** in de launcher, met een groot belscherm, ook over het vergrendelscherm.
+- **Automatisch opnemen** voor contacten met een ster, op de luidspreker; videogesprekken die zo worden opgenomen beginnen met de camera uit.
 
-### 💊 Gezondheid & Activiteit
-- **Medicijn herinneringen met Foto:** Wekkers tonen een echte foto van het medicijn (bijv. "het blauwe pilletje") om fouten te voorkomen.
-- **Mantelzorger Alerts:** Als een medicijn niet binnen 5 minuten wordt bevestigd, krijgt de mantelzorger direct een waarschuwing via SMS.
-- **Ingebouwde Stappenteller:** Volg dagelijkse beweging direct op het startscherm zonder dat er een extra horloge of wearable nodig is.
-- **Voorraadbeheer:** De app houdt bij hoeveel pillen er nog zijn en geeft een seintje wanneer er nieuwe besteld moeten worden.
+### 🆘 Nood en veiligheid
+- **SOS-knop:** na een aftelling gaat een sms met de GPS-locatie naar alle SOS-contacten (via Telegram als er geen simkaart is of de sms mislukt). Daarna worden de contacten om de beurt gebeld tot iemand opneemt. Stille modus en Niet storen worden hiervoor uitgezet.
+- **Hulp moet aankomen:** lukte het versturen niet, dan zegt een rood scherm dat duidelijk en biedt een grote knop voor het alarmnummer (112, of 911 in Noord-Amerika).
+- **Valdetectie** start dezelfde SOS-keten.
+- **Alarm bij de mantelzorger:** draait deze launcher ook op de telefoon van de mantelzorger, dan klinkt daar een luid alarm over het hele scherm zodra een SOS-bericht van een bekend nummer binnenkomt.
 
-### 🌤️ Hyper-Lokaal Weer & Leefadvies
-- **Veiligheid-Stoplicht:** Kleurcodes (Groen/Oranje/Rood) geven direct aan of het weer veilig is om naar buiten te gaan.
-- **Persoonlijk Advies:** Specifieke tips over kleding (bijv. "neem een sjaal mee"), tuinonderhoud, ramen sluiten en UV-bescherming.
-- **Dagdeel Voorspelling:** Een eenvoudige blik op wat de ochtend, middag, avond en nacht gaan brengen.
+### 💊 Gezondheid en beweging
+- **Medicijnherinneringen met een foto** van de pil; SOS-contacten krijgen een sms als een dosis niet binnen 5 minuten is bevestigd; de pillenvoorraad wordt bijgehouden.
+- **Stappenteller** op het startscherm, zonder smartwatch.
 
----
-
-## 🌍 Talen & Lokalisatie
-- **Russisch (standaard), Nederlands, Engels, Frans, Duits, Turks en Arabisch** zijn volledig vertaald (circa 570 interfaceteksten, meldingen, alarmen, SOS-berichten en TTS-stem inbegrepen).
-- **Taalkeuze bij installatie:** het eerste scherm van de installatiewizard vraagt om de taal, vóór de privacytoestemming. Later aan te passen in *Instellingen*.
-- Frans, Duits, Turks en Arabisch zijn met machinehulp vertaald; controle door moedertaalsprekers is welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md). Arabisch wordt van rechts naar links getoond.
-- Weer-plaatszoekopdrachten en tekst-naar-spraak volgen de gekozen taal.
-- De **SMS-commando's blijven Nederlands** (`#WAAR`, `#PING`, ...) in elke taal. Het is een protocol tussen de twee apps, geen interfacetekst.
+### 🌤️ Weer met advies
+- Een verkeerslicht (groen/oranje/rood) zegt of het veilig is om naar buiten te gaan, met tips voor kleding, tuin en uv, voor ochtend, middag, avond en nacht.
 
 ---
 
-## 🎮 Beheer op Afstand (SMS Commando's)
-Mantelzorgers kunnen de telefoon overal vandaan beheren, zelfs zonder internetverbinding:
-- **Bericht op Afstand:** Stuur een dringend tekstbericht dat het volledige scherm overneemt en zichzelf hardop voorleest aan de senior.
-- **Telefoon Zoeken:** Activeer een luid alarm om een kwijtgeraakte telefoon terug te vinden, zelfs als deze op stil staat.
-- **Real-time Locatie:** Vraag direct de GPS-locatie op met het `#LOCATIE` commando.
-- **Systeem Status:** Krijg een gedetailleerd rapport over de batterij, het bereik en of de telefoon op stil staat.
+## 🎮 Hulp op afstand door familie (sms en Telegram)
+SOS-contacten kunnen op afstand helpen, ook zonder internet, met korte commando's die allemaal met `#` beginnen (volledige lijst: [COMMANDS_NL.md](COMMANDS_NL.md)):
+- **Opvragen:** `#WAAR` (locatie), `#STATUS` (batterij, volume), `#AGENDA_VANDAAG`, `#ZOEK` (de telefoon gaat hard rinkelen om hem te vinden) en meer. Die werken zonder PIN.
+- **Wijzigen:** volume, wifi, tekstgrootte, wekkers, medicijnen, een bericht over het hele scherm, `#UPGRADE` (nieuwste versie installeren) en meer. Daarvoor is de PIN van de beheerder vooraan nodig: `#1234 #VEILIG AAN`.
+- Commando's werken per **sms** en als **Telegram-bericht** van een SOS-contact. Alleen SOS-contacten worden gehoorzaamd, vergeleken op het volledige telefoonnummer.
+- Antwoorden komen in de **taal van de telefoon van de senior**; de commando's zelf zijn in elke taal hetzelfde.
+- De senior krijgt altijd een melding als er op afstand iets is gewijzigd, en door wie.
 
 ---
 
-## 🛡️ Privacy & Rechten (Permissions)
-Omdat de veiligheid van de senior centraal staat, heeft de app toegang nodig tot essentiële systeemfuncties. **Niets van deze data verlaat het toestel naar een server; alles verloopt via SMS.**
-- **SMS:** Voor het ontvangen van beheercommando's en het versturen van noodmeldingen.
-- **Locatie:** Om de senior terug te vinden bij een noodgeval of dwaalgedrag.
-- **Telefoon:** Om direct de SOS-contacten te bellen bij nood.
-- **Camera:** Voor het maken van foto's van medicijnen.
-- **Fysieke Activiteit:** Voor de ingebouwde stappenteller.
+## 🌍 Talen
+- **Russisch (standaard), Nederlands, Engels, Frans, Duits, Turks en Arabisch**; de taal wordt gekozen op het eerste scherm van de wizard (later te wijzigen in *Instellingen*). Arabisch wordt van rechts naar links getoond.
+- Frans, Duits, Turks en Arabisch zijn machinaal ondersteunde vertalingen; verbeteringen door moedertaalsprekers zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md).
+- Het zoeken van een plaats voor het weer en de voorleesstem volgen de gekozen taal.
 
 ---
 
-## 🛠️ Technische Details
-- **UI Framework:** Volledig gebouwd met **Jetpack Compose** voor een moderne en vloeiende ervaring.
-- **Lokale Opslag:** Gebruikt **Room Database** voor offline opslag van contacten, medicatie en logs.
-- **Achtergrondtaken:** Maakt gebruik van **Foreground Services** en **WorkManager** om ervoor te zorgen dat noodfuncties altijd actief blijven.
-- **Architectuur:** Volgt de **MVVM (Model-View-ViewModel)** patronen voor schone en onderhoudbare code.
-- **Lokalisatie:** Teksten staan in `res/values/` (Nederlands, standaard) en `res/values-ru/` (Russisch), in `strings_ui.xml` en `strings_tiles.xml`. De code gebruikt de helper `i18n(R.string.key, args)`, die ook in services en receivers werkt.
-- **Vereisten:** `minSdk 26`, `compileSdk 36`, JDK 17, Gradle wrapper inbegrepen.
+## 🛡️ Privacy en toestemmingen
+De launcher heeft geen eigen server en stuurt geen gegevens naar ons. Berichten gaan rechtstreeks per sms of via Telegram; updates komen van GitHub; het weer komt van Open-Meteo. Details: [PRIVACY.md](PRIVACY.md).
+- **Sms en telefoon:** commando's op afstand, SOS-berichten en oproepen.
+- **Locatie:** voor SOS en `#WAAR`.
+- **Camera:** foto's van medicijnen; Telegram-videogesprekken.
+- **Microfoon:** gesprekken.
+- **Fysieke activiteit:** stappenteller.
 
-### 🔧 Bouwen vanuit de broncode
+---
+
+## 🛠️ Technische details
+- UI in **Jetpack Compose**, **Room**-database, **WorkManager** en foreground services voor 24/7 betrouwbaarheid, MVVM.
+- **Telegram:** TDLib (berichten, signalering van gesprekken) en NTgCalls (WebRTC-media); zie [TELEGRAM.md](TELEGRAM.md).
+- **Teksten:** `res/values*/` (Nederlands is de standaard van de resources) in 7 talen; de code gebruikt `i18n(R.string.key, args)`, dat ook in services en receivers werkt.
+- **Vereisten:** `minSdk 26`, `compileSdk 37`, JDK 17; de Gradle-wrapper zit erbij.
+
+### 🔧 Zelf bouwen
 ```bash
-# JDK 17 vereist (stel JAVA_HOME in)
+# JDK 17 nodig (zet JAVA_HOME)
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
-Sommige telefoons (bv. Xiaomi/MIUI zonder simkaart) blokkeren `adb install`. Kopieer de APK dan naar de telefoon en open hem met de Bestanden-app.
+Voor Telegram is een eigen `telegram.properties` nodig (zie [TELEGRAM.md](TELEGRAM.md)); zonder dat bestand bouwt de app wel, maar is de Telegram-knop verborgen. Sommige telefoons (bijvoorbeeld Xiaomi zonder simkaart) blokkeren `adb install`: kopieer de APK naar de telefoon en open hem met de app Bestanden.
 
 ---
 
-## 📸 Screenshots & Visuele Gids
-*Omdat de app volledig is vernieuwd, zijn de onderstaande screenshots essentieel voor een goed beeld:*
-
+## 📸 Schermafbeeldingen
 <p align="center">
-  <img src="screenshots/home_v8.png" width="250" title="Startscherm: Het hart van de app met grote knoppen en stappenteller.">
-  <img src="screenshots/weather_advice.png" width="250" title="Veilig Weerbericht: Het stoplichtsysteem en kledingadvies.">
-  <img src="screenshots/medication_photo.png" width="250" title="Medicijn Alarm: De visuele herinnering met foto.">
+  <img src="screenshots/screenshot_homescreenshot_home.jpeg" width="250" title="Startscherm">
+  <img src="screenshots/screenshot_sos.jpeg" width="250" title="SOS">
+  <img src="screenshots/screenshot_medication.jpeg" width="250" title="Medicijnherinnering">
 </p>
 <p align="center">
-  <img src="screenshots/steps_counter.png" width="250" title="Stappenteller: Duidelijk overzicht van de dagelijkse beweging.">
-  <img src="screenshots/settings_locked.png" width="250" title="Beveiligde Instellingen: Het menu dat vraagt om een pincode.">
-  <img src="screenshots/remote_message.png" width="250" title="Bericht op Afstand: Hoe een bericht van de mantelzorger eruit ziet.">
+  <img src="screenshots/screenshot_weather.jpeg" width="250" title="Weer met advies">
+  <img src="screenshots/screenshot_phone.jpeg" width="250" title="Telefoon">
+  <img src="screenshots/screenshot_remote_support..jpeg" width="250" title="Hulp op afstand">
 </p>
 
 ---
-
-## 🌐 Andere talen
-- 🇬🇧 **[README.md](README.md)** — English version
-- 🇷🇺 **[README_RU.md](README_RU.md)** — Русская версия
 
 ## 📚 Meer documentatie
-| Document | Nederlands | English | Русский |
+De uitgebreide handleidingen zijn er in het Engels, Russisch en Nederlands.
+
+| Document | English | Русский | Nederlands |
 |:---|:---|:---|:---|
-| Handleiding beheerder | [DOCS_BEHEERDER_NL.md](DOCS_BEHEERDER_NL.md) | [DOCS_ADMIN.md](DOCS_ADMIN.md) | [DOCS_ADMIN_RU.md](DOCS_ADMIN_RU.md) |
-| SMS-commando's | [COMMANDS_NL.md](COMMANDS_NL.md) | [COMMANDS.md](COMMANDS.md) | [COMMANDS_RU.md](COMMANDS_RU.md) |
-| Privacybeleid | [PRIVACY.md](PRIVACY.md) | [PRIVACY_EN.md](PRIVACY_EN.md) | [PRIVACY_RU.md](PRIVACY_RU.md) |
-| Bijdragen | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) |
-| Gedragscode | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) |
+| Handleiding mantelzorger | [DOCS_ADMIN.md](DOCS_ADMIN.md) | [DOCS_ADMIN_RU.md](DOCS_ADMIN_RU.md) | [DOCS_BEHEERDER_NL.md](DOCS_BEHEERDER_NL.md) |
+| Commando's op afstand | [COMMANDS.md](COMMANDS.md) | [COMMANDS_RU.md](COMMANDS_RU.md) | [COMMANDS_NL.md](COMMANDS_NL.md) |
+| Privacybeleid | [PRIVACY_EN.md](PRIVACY_EN.md) | [PRIVACY_RU.md](PRIVACY_RU.md) | [PRIVACY.md](PRIVACY.md) |
+| Bijdragen | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Gedragscode | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
-## ❤️ Waardering & Toekomst
-Senioren Launcher is en blijft gratis en open-source. Digitale inclusie voor ouderen is een recht, geen luxe.
+## ❤️ Steun
+De Senioren Launcher is en blijft gratis en open source. Digitale inclusie voor ouderen is een recht, geen luxe.
 
-[![Steun via PayPal](https://img.shields.io/badge/Steun-PayPal-blue.svg?style=for-the-badge&logo=paypal)](https://www.paypal.com/ncp/payment/U42MC9YY623QA)
+[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-blue.svg?style=for-the-badge&logo=paypal)](https://www.paypal.com/ncp/payment/U42MC9YY623QA)
 
 ---
-*Gemaakt met zorg om generaties te verbinden en mantelzorgers rust te geven.*
+*Met liefde gemaakt om generaties te verbinden en gemoedsrust te geven.*

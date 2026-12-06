@@ -7,4 +7,5 @@
     <string name="adv_app_info">معلومات تطبيق Senior Launcher</string>
     <string name="adv_android_settings">فتح إعدادات Android</string>
     <string name="adv_back">رجوع</string>
+    <string name="setup_same_app_note">كلا الزرين يُعدّان التطبيق نفسه على هذا الهاتف؛ تختلف الخطوات فقط. لهاتف مقدّم الرعاية نفسه يوجد تطبيق منفصل: Senioren Launcher Nanny.</string>
 </resources>

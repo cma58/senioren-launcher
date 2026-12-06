@@ -7,4 +7,5 @@
     <string name="adv_app_info">App info of Senior Launcher</string>
     <string name="adv_android_settings">Open Android settings</string>
     <string name="adv_back">Back</string>
+    <string name="setup_same_app_note">Both buttons set up the same app on this phone; only the steps differ. For the caregiver\'s own phone there is a separate app: Senioren Launcher Nanny.</string>
 </resources>

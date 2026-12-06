@@ -1,100 +1,103 @@
-# 📱 Senioren Launcher 🛡️ (v1.3.1)
+# 📱 Senioren Launcher 🛡️ (v1.4.0)
+
+**🌐** **English** · [Русский](README_RU.md) · [Nederlands](README_NL.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Türkçe](README_TR.md) · [العربية](README_AR.md)
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/cma58/senioren-launcher)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25-brightgreen.svg)](PRIVACY.md)
-**🌐 Language / Язык / Taal:** **English** · [Русский](README_RU.md) · [Nederlands](README_NL.md)
+[![Privacy](https://img.shields.io/badge/Privacy-100%25-brightgreen.svg)](PRIVACY_EN.md)
+[![Android 8+](https://img.shields.io/badge/Android-8%2B-green.svg)](https://developer.android.com)
 
-[![Android 14+](https://img.shields.io/badge/Android-14%2B-green.svg)](https://developer.android.com)
+**The honest, open-source Android launcher for our elders. Made to make technology accessible, safe and human again.**
 
-**The honest, open-source Android launcher for our elders. Created to make technology accessible, safe, and human again.**
-
-100% Free & Open Source – No trackers, no clouds, just digital freedom. Optimized for city-wide distribution (Project Ghent).
+100% free and open source: no trackers, no ads, no cloud of our own.
 
 ---
 
-## 🔗 The Ecosystem: How it works
-The **Senioren Launcher** is part of a 2-app ecosystem designed for maximum safety and peace of mind.
+## 🔗 Two apps that work together
+1. **Senioren Launcher** (this app) goes on the **senior's phone**. It replaces the home screen with a simple, safe one and carries out commands from family members.
+2. **[Senioren Launcher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny)** goes on the **caregiver's own phone**. It sends those commands and shows the answers: battery, location, agenda and more.
 
-1.  **Senioren Launcher** (this app): Installed on the **senior's phone**. It provides a simple, safe interface and executes remote commands via secure SMS.
-2.  **[Seniorenlauncher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny)**: Installed on the **caregiver's phone**. It acts as a remote dashboard to monitor status, location, and settings via encrypted SMS commands.
+In the launcher's setup wizard, both buttons (*I AM THE CAREGIVER* / *I AM THE USER*) set up the same launcher on that phone; only the steps differ.
+
+---
+
+## 📥 Installation
+- Download the APK from the [latest release](https://github.com/yhurynovich/senioren-launcher-ru/releases/latest) and open it on the phone.
+- After that the launcher updates itself from GitHub. On Xiaomi phones Android shows an "Update" screen that has to be tapped once per update.
+- The setup wizard asks for the language first, then the privacy consent, then guides through permissions, SOS contacts and the settings PIN.
 
 ---
 
 ## 🌟 Why the Senioren Launcher?
-Most smartphones are designed for digital natives. We turn that around. The Senioren Launcher is built following strict UX rules for the elderly:
-- **Zero-Learning Curve:** No complicated swipe gestures or hidden menus. Everything is immediately visible.
-- **Visual Clarity:** Extra-large touch targets (90dp+), high-contrast themes, and customizable font sizes up to 36sp.
-- **Audio-Visual Feedback:** Integrated Text-to-Speech (TTS) for alarms and weather, plus haptic feedback for every interaction.
-- **Digital Peace:** Zero unnecessary notifications, ads, or confusing pop-ups. Only the essentials.
+Most smartphones are made for people who grew up with them. This launcher follows strict rules for older users:
+- **Nothing to learn:** no swipe gestures or hidden menus; everything is visible.
+- **Clear to see:** very large buttons, high-contrast themes and text sizes up to 36.
+- **Sound and touch:** spoken alarms and weather, vibration on every tap.
+- **Peace and quiet:** no ads, no unnecessary notifications or pop-ups.
 
 ---
 
-## ✨ Key Features & Innovations
+## ✨ Main features
 
-### 🏠 Intelligent Home Screen
-- **Flexible Layouts:** Choose between 1x1 (Massive), 2x3 (Large), or 3x4 (Compact) grids.
-- **Adaptive Rows:** The number of tile rows is calculated from the free screen height (screen resolution, header, SOS button and the chosen text size), so tiles are never cut off. Tiles that do not fit move to swipeable pages, with page dots below the grid.
-- **Senior-Proof Tile Reordering:** Long-press a tile and use the two big buttons **"◀ Earlier"** and **"Later ▶"**. No drag-and-drop, every step is visible immediately and can be undone with the opposite button. Replacing or removing an app is a smaller secondary button, so an accidental long-press can no longer remove anything. The fixed tiles (Settings, Wi-Fi, Bluetooth) can be moved but not removed. The order is saved.
-- **Safe at Any Text Size:** The whole UI scales with the chosen text size. Setup steps scroll while the *Next* button stays pinned, the top bar uses two rows, and tile labels shrink automatically instead of being cut off.
-- **Smart Status Badges:** Visual feedback for missed calls and unread messages.
-- **Night Lamp Mode:** Long-press the alarm screen to transform the display into a soft orange night light.
-- **PIN-Protected Settings:** The management menu is locked to prevent accidental configuration changes. **Default PIN: `1234`** (change it in the setup wizard or with the `#PIN` SMS command).
+### 🏠 Home screen
+- **Grids of 1×1, 2×3 or 3×4 tiles.** The number of rows follows the free screen height and the text size, so tiles are never cut off; extra tiles go to swipeable pages.
+- **Moving tiles without dragging:** long-press a tile and use the big **"◀ Earlier"** and **"Later ▶"** buttons. Every step can be undone.
+- **Badges** for missed calls and unread messages; **night lamp** on the alarm screen.
+- **Settings behind a PIN** that the caregiver chooses in the setup wizard. It is stored hashed and locks for a while after 5 wrong tries.
+- **Tidy up:** after 10 minutes with the screen off, the launcher goes back home and closes apps that are no longer in use.
 
-### 🆘 Emergency & Active Safety
-- **One-Tap SOS:** A large, prominent button triggers a countdown before calling emergency services and sharing GPS coordinates via SMS.
-- **Fall Detection:** Automatically detects heavy impacts using device sensors and notifies family members immediately.
-- **Intercom Mode:** During an SOS call, the speakerphone is automatically forced on, allowing communication without holding the phone.
-- **Battery Monitoring:** Automated SMS alerts are sent to caregivers when the phone drops below 15% charge.
+### 💬 Telegram built in
+- Telegram chats (private and group, with photos if wanted) appear next to SMS; the senior never needs the Telegram app.
+- **Voice and video calls** inside the launcher, with a large call screen, also over the lock screen.
+- **Auto-answer** for starred contacts, on the loudspeaker; video calls answered this way start with the camera off.
 
-### 💊 Health & Activity Suite
-- **Visual Medication Reminders:** Alarms show actual photos of the medication (e.g., "the blue pill") to prevent errors.
-- **Caregiver Medication Alerts:** Automatically sends an SMS to SOS contacts if a dose is not confirmed within 5 minutes.
-- **Integrated Step Counter:** Tracks daily movement directly on the home screen without requiring a wearable device.
-- **Stock Tracking:** Automatically logs usage and counts pills to ensure refills are ordered on time.
+### 🆘 Emergency and safety
+- **SOS button:** after a countdown, an SMS with the GPS location goes to every SOS contact (by Telegram when there is no SIM or the SMS fails). Then the contacts are called in turn until someone answers. Silent mode and Do Not Disturb are switched off for this.
+- **Help must get through:** if nothing could be sent, a red screen says so clearly and offers a big button for the emergency number (112, or 911 in North America).
+- **Fall detection** starts the same SOS chain.
+- **Caregiver alarm:** a caregiver whose phone also runs this launcher gets a loud full-screen alarm when an SOS message arrives from a known number.
 
-### 🌤️ Hyper-Local Weather & Safety Advice
-- **Safety Traffic Light:** Color codes (Green/Orange/Red) indicate whether it's safe to go outside based on weather extremes.
-- **Personalized Tips:** Contextual advice for clothing ("wear a scarf"), garden care, window safety, and UV protection.
-- **Day-Part Forecast:** A simplified view of conditions for Morning, Afternoon, Evening, and Night.
+### 💊 Health and activity
+- **Medication reminders with a photo** of the pill; SOS contacts get an SMS when a dose is not confirmed within 5 minutes; pill stock is counted.
+- **Step counter** on the home screen, no smartwatch needed.
 
----
-
-## 🌍 Languages & Localization
-- **Russian (default), Dutch, English, French, German, Turkish and Arabic** are fully translated (about 570 UI strings, notifications, alarms, SOS messages and TTS voice included).
-- **Language picker at install:** the first screen of the setup wizard asks for the language, before the privacy consent. It can be changed later in *Settings*.
-- French, German, Turkish and Arabic are machine-assisted translations; native-speaker review is welcome, see [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md). Arabic is shown right-to-left.
-- Weather place search and text-to-speech follow the selected language.
-- The **SMS remote commands stay in Dutch** (`#WAAR`, `#PING`, ...) in every language. They are a protocol between the two apps, not UI text. See [COMMANDS.md](COMMANDS.md).
+### 🌤️ Weather with advice
+- A traffic light (green/orange/red) says whether it is safe to go out, with clothing, garden and UV tips, for morning, afternoon, evening and night.
 
 ---
 
-## 🎮 Remote Management (via SMS Commands)
-Caregivers can manage the phone from anywhere, even without an internet connection:
-- **Remote Message Overlay:** Send urgent text messages that take over the full screen and read themselves out loud to the senior.
-- **Find My Phone:** Trigger a "Loud Alarm" to find a lost device, even if it is set to silent.
-- **Real-Time Location:** Request instant GPS coordinates using the secure `#LOCATION` command.
-- **System Status Reports:** Receive detailed reports on battery levels, signal strength, and silent mode status.
+## 🎮 Remote help from family (SMS and Telegram)
+SOS contacts can help from a distance, even without internet, with short commands that all start with `#` (full list: [COMMANDS.md](COMMANDS.md)):
+- **Asking:** `#WAAR` (location), `#STATUS` (battery, volume), `#AGENDA_VANDAAG`, `#ZOEK` (the phone rings loudly to be found) and more. These work without a PIN.
+- **Changing:** volume, Wi-Fi, text size, alarms, medication, a full-screen message, `#UPGRADE` (install the newest version) and more. These need the helper's PIN in front: `#1234 #VEILIG ON`.
+- Commands work by **SMS** and as a **Telegram message** from an SOS contact. Only SOS contacts are obeyed, matched on the full phone number.
+- Replies come in the **language of the senior's phone**; the commands themselves are the same in every language.
+- The senior always gets a notification when something was changed remotely, and by whom.
 
 ---
 
-## 🛡️ Privacy & Permissions
-Senior safety is our priority. The app requires access to essential system functions, but **none of this data ever leaves the device to a server; everything happens via peer-to-peer SMS.**
-- **SMS:** To receive remote commands and send emergency alerts.
-- **Location:** To find the senior in case of emergency or wandering.
-- **Phone:** To call SOS contacts directly during an emergency.
-- **Camera:** To take photos of medication for visual reminders.
-- **Physical Activity:** For the built-in step counter.
+## 🌍 Languages
+- **Russian (default), Dutch, English, French, German, Turkish and Arabic**, with the language chosen on the first screen of the setup wizard (changeable later in *Settings*). Arabic is shown right to left.
+- French, German, Turkish and Arabic are machine-assisted translations; corrections by native speakers are welcome, see [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md).
+- Weather search and spoken text follow the chosen language.
 
 ---
 
-## 🛠️ Technical Details
-- **UI Framework:** Fully built with **Jetpack Compose** for a modern and fluid experience.
-- **Local Storage:** Uses **Room Database** for offline storage of contacts, medication, and logs.
-- **Background Reliability:** Utilizes **Foreground Services** and **WorkManager** to ensure emergency functions remain active 24/7.
-- **Architecture:** Follows **MVVM (Model-View-ViewModel)** patterns for clean and maintainable code.
-- **Localization:** Strings live in `res/values/` (Dutch, default) and `res/values-ru/` (Russian), in `strings_ui.xml` and `strings_tiles.xml`. Code uses the `i18n(R.string.key, args)` helper, which also works in services and receivers. The language is stored in SharedPreferences and applied in `MainActivity.attachBaseContext`.
-- **Requirements:** `minSdk 26`, `compileSdk 36`, JDK 17, Gradle wrapper included.
+## 🛡️ Privacy and permissions
+The launcher has no server of its own and sends no data to us. Messages go directly by SMS or through Telegram; updates come from GitHub; weather comes from Open-Meteo. Details: [PRIVACY_EN.md](PRIVACY_EN.md).
+- **SMS and phone:** remote commands, SOS messages and calls.
+- **Location:** for SOS and `#WAAR`.
+- **Camera:** photos of medication; Telegram video calls.
+- **Microphone:** calls.
+- **Physical activity:** step counter.
+
+---
+
+## 🛠️ Technical details
+- **Jetpack Compose** UI, **Room** database, **WorkManager** and foreground services for 24/7 reliability, MVVM.
+- **Telegram:** TDLib (messages, call signalling) and NTgCalls (WebRTC media); see [TELEGRAM.md](TELEGRAM.md).
+- **Strings:** `res/values*/` (Dutch is the resource default) in 7 locales; code uses `i18n(R.string.key, args)`, which also works in services and receivers.
+- **Requirements:** `minSdk 26`, `compileSdk 37`, JDK 17; the Gradle wrapper is included.
 
 ### 🔧 Building from source
 ```bash
@@ -102,43 +105,39 @@ Senior safety is our priority. The app requires access to essential system funct
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
-Some phones (e.g. Xiaomi/MIUI without a SIM card) block `adb install`. In that case copy the APK to the phone and open it with the Files app.
+Telegram needs your own `telegram.properties` (see [TELEGRAM.md](TELEGRAM.md)); without it the app builds and the Telegram button is hidden. Some phones (for example Xiaomi without a SIM card) block `adb install`: copy the APK to the phone and open it with the Files app.
 
 ---
 
-## 📸 Screenshots & Visual Guide
-*The UI has been completely revamped. Below are the key screens that require updated visuals:*
-
+## 📸 Screenshots
 <p align="center">
-  <img src="screenshots/home_v8.png" width="250" title="Home Screen: The heart of the app with large buttons and step counter.">
-  <img src="screenshots/weather_advice.png" width="250" title="Weather Safety: The traffic light system and clothing advice.">
-  <img src="screenshots/medication_photo.png" width="250" title="Medication Alarm: Visual reminder with actual pill photo.">
+  <img src="screenshots/screenshot_homescreenshot_home.jpeg" width="250" title="Home screen">
+  <img src="screenshots/screenshot_sos.jpeg" width="250" title="SOS">
+  <img src="screenshots/screenshot_medication.jpeg" width="250" title="Medication reminder">
 </p>
 <p align="center">
-  <img src="screenshots/steps_counter.png" width="250" title="Step Counter: Clear overview of daily physical activity.">
-  <img src="screenshots/settings_locked.png" width="250" title="Protected Settings: The PIN-entry screen for management.">
-  <img src="screenshots/remote_message.png" width="250" title="Remote Message: How an urgent caregiver message appears.">
+  <img src="screenshots/screenshot_weather.jpeg" width="250" title="Weather advice">
+  <img src="screenshots/screenshot_phone.jpeg" width="250" title="Phone">
+  <img src="screenshots/screenshot_remote_support..jpeg" width="250" title="Remote support">
 </p>
 
 ---
-
-## 🌐 Other languages
-- 🇷🇺 **[README_RU.md](README_RU.md)** — Русская версия
-- 🇳🇱 **[README_NL.md](README_NL.md)** — Nederlandse versie
 
 ## 📚 More documentation
+The detailed guides exist in English, Russian and Dutch.
+
 | Document | English | Русский | Nederlands |
 |:---|:---|:---|:---|
 | Caregiver guide | [DOCS_ADMIN.md](DOCS_ADMIN.md) | [DOCS_ADMIN_RU.md](DOCS_ADMIN_RU.md) | [DOCS_BEHEERDER_NL.md](DOCS_BEHEERDER_NL.md) |
-| SMS commands | [COMMANDS.md](COMMANDS.md) | [COMMANDS_RU.md](COMMANDS_RU.md) | [COMMANDS_NL.md](COMMANDS_NL.md) |
+| Remote commands | [COMMANDS.md](COMMANDS.md) | [COMMANDS_RU.md](COMMANDS_RU.md) | [COMMANDS_NL.md](COMMANDS_NL.md) |
 | Privacy policy | [PRIVACY_EN.md](PRIVACY_EN.md) | [PRIVACY_RU.md](PRIVACY_RU.md) | [PRIVACY.md](PRIVACY.md) |
 | Contributing | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Code of conduct | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
-## ❤️ Support & Future
-Senior Launcher is and will always remain free and open-source. Digital inclusion for seniors is a right, not a luxury.
+## ❤️ Support
+The Senioren Launcher is and will stay free and open source. Digital inclusion for older people is a right, not a luxury.
 
 [![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-blue.svg?style=for-the-badge&logo=paypal)](https://www.paypal.com/ncp/payment/U42MC9YY623QA)
 
 ---
-*Created with love to connect generations and provide peace of mind.*
+*Made with love to connect generations and give peace of mind.*

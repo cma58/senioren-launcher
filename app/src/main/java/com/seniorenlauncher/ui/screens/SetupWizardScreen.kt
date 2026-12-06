@@ -322,14 +322,23 @@ fun FlowSelectionScreen(onFlowSelected: (WizardSetupFlow) -> Unit) {
             shape = RoundedCornerShape(40.dp),
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
         ) {
-            Text(
-                i18n(R.string.de_setup_bestaat_uit_twee),
-                modifier = Modifier.padding(24.dp),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = Color.White
-            )
+            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    i18n(R.string.de_setup_bestaat_uit_twee),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    color = Color.White
+                )
+                // People read "caregiver" as "the caregiver's app": both buttons set up this same launcher.
+                Text(
+                    i18n(R.string.setup_same_app_note),
+                    modifier = Modifier.padding(top = 12.dp),
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center,
+                    color = Color(0xFF60A5FA)
+                )
+            }
         }
 
         SetupOptionCard(

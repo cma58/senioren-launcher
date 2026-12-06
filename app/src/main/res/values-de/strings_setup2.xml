@@ -7,4 +7,5 @@
     <string name="adv_app_info">App-Info von Senior Launcher</string>
     <string name="adv_android_settings">Android-Einstellungen öffnen</string>
     <string name="adv_back">Zurück</string>
+    <string name="setup_same_app_note">Beide Tasten richten dieselbe App auf diesem Telefon ein; nur die Schritte sind anders. Für das eigene Telefon der Betreuungsperson gibt es eine eigene App: Senioren Launcher Nanny.</string>
 </resources>

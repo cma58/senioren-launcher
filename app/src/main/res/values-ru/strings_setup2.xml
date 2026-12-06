@@ -7,4 +7,5 @@
     <string name="adv_app_info">О приложении Senior Launcher</string>
     <string name="adv_android_settings">Открыть настройки Android</string>
     <string name="adv_back">Назад</string>
+    <string name="setup_same_app_note">Обе кнопки настраивают одно и то же приложение на этом телефоне; отличаются только шаги. Для телефона самого опекуна есть отдельное приложение: Senioren Launcher Nanny.</string>
 </resources>

@@ -9,7 +9,7 @@ Welcome to the Senioren Launcher. This guide is meant for family members, caregi
 ## 🛠️ 0. First installation (setup wizard)
 1.  **Choose the language:** the very first screen asks for the language (Русский, Nederlands, ...). Russian is the default. You can change it later in *Settings*.
 2.  **Accept the privacy statement.**
-3.  **Choose a role:** *I am the caregiver* (technical setup) or *I am the user* (the senior's personal choices).
+3.  **Choose a role:** *I am the caregiver* (technical setup) or *I am the user* (the senior's personal choices). Both buttons set up this same launcher; your own phone needs the separate [Senioren Launcher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny) app.
 4.  **Caregiver steps:** permissions (including the microphone, for Telegram calls), system permissions, **Tidy up**, default apps (Home, Phone, SMS), main contacts (up to 4, they become favourites and SOS contacts), fall detection, PIN code and remote support.
 5.  **Hand the phone to the senior,** who chooses the text size and the colours.
 

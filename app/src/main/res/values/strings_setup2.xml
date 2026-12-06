@@ -7,4 +7,5 @@
     <string name="adv_app_info">App-info van Senior Launcher</string>
     <string name="adv_android_settings">Android-instellingen openen</string>
     <string name="adv_back">Terug</string>
+    <string name="setup_same_app_note">Beide knoppen richten dezelfde app in op deze telefoon; alleen de stappen verschillen. Voor de telefoon van de mantelzorger zelf is er een aparte app: Senioren Launcher Nanny.</string>
 </resources>

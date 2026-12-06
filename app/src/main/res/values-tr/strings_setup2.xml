@@ -7,4 +7,5 @@
     <string name="adv_app_info">Senior Launcher uygulama bilgisi</string>
     <string name="adv_android_settings">Android ayarlarını aç</string>
     <string name="adv_back">Geri</string>
+    <string name="setup_same_app_note">İki düğme de bu telefona aynı uygulamayı kurar; yalnızca adımlar farklıdır. Bakıcının kendi telefonu için ayrı bir uygulama var: Senioren Launcher Nanny.</string>
 </resources>
