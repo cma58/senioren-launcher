@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">Im Hintergrund ausführen</string>
+    <string name="setup_bg_desc">Wählen Sie beim Akkusparmodus „Keine Einschränkungen“. Dann arbeitet der Launcher auch bei ausgeschaltetem Bildschirm: Anrufe, SOS und Wecker.</string>
+    <string name="setup_notif_title">Benachrichtigungen erlauben</string>
+    <string name="setup_notif_desc">Schalten Sie Benachrichtigungen für Senior Launcher ein. Nötig für eingehende Anrufe, Medikamentenwecker und SOS.</string>
+    <string name="adv_app_info">App-Info von Senior Launcher</string>
+    <string name="adv_android_settings">Android-Einstellungen öffnen</string>
+    <string name="adv_back">Zurück</string>
+</resources>

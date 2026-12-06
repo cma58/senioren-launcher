@@ -30,6 +30,7 @@ class SettingsRepository(private val context: Context) {
         val SETTINGS_LOCKED = booleanPreferencesKey("settings_locked")
         val VISIBLE_APPS = stringPreferencesKey("visible_apps")
         val APP_MAPPINGS = stringPreferencesKey("app_mappings")
+        val APP_ORDER = stringPreferencesKey("app_order")
         val HAS_COMPLETED_SETUP = booleanPreferencesKey("has_completed_setup")
         val PRIVACY_ACCEPTED = booleanPreferencesKey("privacy_accepted")
         val USER_PHONE_NUMBER = stringPreferencesKey("user_phone_number")
@@ -37,6 +38,14 @@ class SettingsRepository(private val context: Context) {
         val STEPS_TODAY = intPreferencesKey("steps_today")
         val LAST_SENSOR_VALUE = floatPreferencesKey("last_sensor_value")
         val LAST_STEPS_UPDATE_DAY = intPreferencesKey("last_steps_update_day")
+        val TELEGRAM_CALLS_ALL = booleanPreferencesKey("telegram_calls_all")
+        val TELEGRAM_CALLS_INTERNATIONAL = booleanPreferencesKey("telegram_calls_international")
+        val RESTART_SETUP_ON_REBOOT = booleanPreferencesKey("restart_setup_on_reboot")
+        val LAST_BOOT_ID = androidx.datastore.preferences.core.stringPreferencesKey("last_boot_id")
+        val TELEGRAM_PHOTOS = booleanPreferencesKey("telegram_photos")
+        val AUTO_ANSWER_STARRED = booleanPreferencesKey("auto_answer_starred")
+        val TIDY_SCREEN_OFF = booleanPreferencesKey("tidy_screen_off")
+        val KEEP_OPEN_APPS = stringPreferencesKey("keep_open_apps")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -48,7 +57,7 @@ class SettingsRepository(private val context: Context) {
             theme = try { AppTheme.valueOf(prefs[THEME] ?: AppTheme.CLASSIC.name) } catch(e: Exception) { AppTheme.CLASSIC },
             layout = try { LayoutType.valueOf(prefs[LAYOUT] ?: LayoutType.GRID_2x3.name) } catch(e: Exception) { LayoutType.GRID_2x3 },
             fontSize = prefs[FONT_SIZE] ?: 18,
-            language = prefs[LANGUAGE] ?: "nl",
+            language = prefs[LANGUAGE] ?: "ru",
             nightModeAuto = prefs[NIGHT_MODE_AUTO] ?: true,
             fallDetectionEnabled = prefs[FALL_DETECTION] ?: false,
             batteryAlertEnabled = prefs[BATTERY_ALERT] ?: true,
@@ -56,6 +65,7 @@ class SettingsRepository(private val context: Context) {
             scamProtectionEnabled = prefs[SCAM_PROTECTION] ?: false,
             pinCode = prefs[PIN_CODE] ?: "1234",
             settingsLocked = prefs[SETTINGS_LOCKED] ?: false,
+            appOrder = prefs[APP_ORDER]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
             visibleApps = prefs[VISIBLE_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: AppSettings().visibleApps,
             appMappings = prefs[APP_MAPPINGS]?.let { jsonStr ->
                 try {
@@ -68,7 +78,14 @@ class SettingsRepository(private val context: Context) {
             hasCompletedSetup = prefs[HAS_COMPLETED_SETUP] ?: false,
             privacyAccepted = prefs[PRIVACY_ACCEPTED] ?: false,
             userPhoneNumber = prefs[USER_PHONE_NUMBER],
-            stepsToday = if (currentDay == lastUpdateDay) (prefs[STEPS_TODAY] ?: 0) else 0
+            stepsToday = if (currentDay == lastUpdateDay) (prefs[STEPS_TODAY] ?: 0) else 0,
+            telegramCallsAll = prefs[TELEGRAM_CALLS_ALL] ?: false,
+            telegramCallsInternational = prefs[TELEGRAM_CALLS_INTERNATIONAL] ?: true,
+            restartSetupOnReboot = prefs[RESTART_SETUP_ON_REBOOT] ?: false,
+            telegramPhotos = prefs[TELEGRAM_PHOTOS] ?: true,
+            autoAnswerStarred = prefs[AUTO_ANSWER_STARRED] ?: false,
+            tidyOnScreenOff = prefs[TIDY_SCREEN_OFF] ?: true,
+            keepOpenApps = prefs[KEEP_OPEN_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
         )
     }
 
@@ -91,7 +108,74 @@ class SettingsRepository(private val context: Context) {
             prefs[HAS_COMPLETED_SETUP] = updated.hasCompletedSetup
             prefs[PRIVACY_ACCEPTED] = updated.privacyAccepted
             if (updated.userPhoneNumber != null) prefs[USER_PHONE_NUMBER] = updated.userPhoneNumber
+            prefs[TELEGRAM_CALLS_ALL] = updated.telegramCallsAll
+            prefs[TELEGRAM_CALLS_INTERNATIONAL] = updated.telegramCallsInternational
+            prefs[RESTART_SETUP_ON_REBOOT] = updated.restartSetupOnReboot
+            prefs[TELEGRAM_PHOTOS] = updated.telegramPhotos
+            prefs[AUTO_ANSWER_STARRED] = updated.autoAnswerStarred
+            prefs[TIDY_SCREEN_OFF] = updated.tidyOnScreenOff
+            prefs[KEEP_OPEN_APPS] = updated.keepOpenApps.joinToString(",")
         }
+    }
+
+    suspend fun setTelegramPhotos(enabled: Boolean) {
+        context.dataStore.edit { it[TELEGRAM_PHOTOS] = enabled }
+    }
+
+    suspend fun setTidyOnScreenOff(enabled: Boolean) {
+        context.dataStore.edit { it[TIDY_SCREEN_OFF] = enabled }
+    }
+
+    suspend fun setKeepOpenApps(apps: Set<String>) {
+        context.dataStore.edit { it[KEEP_OPEN_APPS] = apps.joinToString(",") }
+    }
+
+    suspend fun setAutoAnswerStarred(enabled: Boolean) {
+        context.dataStore.edit { it[AUTO_ANSWER_STARRED] = enabled }
+    }
+
+    suspend fun setTelegramCallsAll(enabled: Boolean) {
+        context.dataStore.edit { it[TELEGRAM_CALLS_ALL] = enabled }
+    }
+
+    suspend fun setTelegramCallsInternational(enabled: Boolean) {
+        context.dataStore.edit { it[TELEGRAM_CALLS_INTERNATIONAL] = enabled }
+    }
+
+    suspend fun setRestartSetupOnReboot(enabled: Boolean) {
+        context.dataStore.edit { it[RESTART_SETUP_ON_REBOOT] = enabled }
+    }
+
+    /**
+     * Called when the app process starts. On the first start after a reboot, if "restart the setup after
+     * reboot" is armed: clears the flag and sends the launcher back into the setup wizard. Done at
+     * process start (not on BOOT_COMPLETED, which arrives up to a minute after the home screen shows).
+     */
+    suspend fun consumeRestartSetupOnReboot(): Boolean {
+        val boot = currentBootId()
+        var fired = false
+        context.dataStore.edit { prefs ->
+            val last = prefs[LAST_BOOT_ID]
+            if (last == boot) return@edit
+            prefs[LAST_BOOT_ID] = boot
+            // First start of this version: only remember the boot (no way to tell whether it is new).
+            if (last != null && prefs[RESTART_SETUP_ON_REBOOT] == true) {
+                prefs[RESTART_SETUP_ON_REBOOT] = false
+                prefs[HAS_COMPLETED_SETUP] = false
+                prefs.remove(USER_PHONE_NUMBER)
+                fired = true
+            }
+        }
+        return fired
+    }
+
+    /** Identifies this boot: Android's boot counter, else the boot time to the minute. */
+    private fun currentBootId(): String {
+        val count = try {
+            android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
+        } catch (_: Exception) { -1 }
+        if (count >= 0) return "c$count"
+        return "t" + (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 60_000
     }
 
     val sosPhoneNumberFlow: Flow<String?> = context.dataStore.data.map { it[SOS_PHONE_NUMBER] }
@@ -149,6 +233,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setVisibleApps(apps: Set<String>) {
         context.dataStore.edit { it[VISIBLE_APPS] = apps.joinToString(",") }
+    }
+
+    suspend fun setAppOrder(order: List<String>) {
+        context.dataStore.edit { it[APP_ORDER] = order.joinToString(",") }
     }
 
     suspend fun setAppMappings(mappings: Map<String, String>) {

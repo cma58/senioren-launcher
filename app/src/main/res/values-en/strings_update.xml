@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_channel">App updates</string>
+    <string name="upd_title">New version %1$s available</string>
+    <string name="upd_text">Tap to install.</string>
+    <string name="upd_failed">The update did not work. Please try again later.</string>
+</resources>

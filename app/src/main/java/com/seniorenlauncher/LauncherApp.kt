@@ -1,4 +1,6 @@
 package com.seniorenlauncher
+import com.seniorenlauncher.R
+import com.seniorenlauncher.util.i18n
 
 import android.app.Application
 import android.app.Notification
@@ -25,12 +27,29 @@ class LauncherApp : Application() {
             .build()
         
         settingsRepository = SettingsRepository(this)
+        // First start after a reboot: run the setup wizard again if that was armed. Blocking on purpose
+        // (a few ms), so the first screen already shows the wizard instead of switching a minute later.
+        try {
+            kotlinx.coroutines.runBlocking { settingsRepository.consumeRestartSetupOnReboot() }
+                .let { if (it) android.util.Log.i("LauncherApp", "reboot: setup wizard restarts") }
+        } catch (e: Exception) { android.util.Log.w("LauncherApp", "restart setup check", e) }
+
+        // Tidy up when the screen has been off for a while
+        com.seniorenlauncher.util.Tidy.init(this)
+        if (com.seniorenlauncher.util.Miui.isMiui(this)) android.util.Log.i("Miui",
+            "autostart=${com.seniorenlauncher.util.Miui.autostartAllowed(this)} popups+lockscreen=${com.seniorenlauncher.util.Miui.popupsAllowed(this)}")
+
+        // Optional Firebase push for Telegram (no-op without firebase.properties)
+        com.seniorenlauncher.data.telegram.TgPush.init(this)
+
+        // Keep Telegram connected in the background once the user has signed in
+        if (com.seniorenlauncher.data.telegram.TelegramClient.hasSession(this)) com.seniorenlauncher.data.telegram.TelegramClient.start(this)
         
         val mgr = getSystemService(NotificationManager::class.java)
         
         // SMS Channel
-        val smsChannel = NotificationChannel(CH_SMS, "SMS Berichten", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Meldingen voor nieuwe SMS-berichten"
+        val smsChannel = NotificationChannel(CH_SMS, i18n(R.string.sms_berichten), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = i18n(R.string.meldingen_voor_nieuwe_sms_berichten)
             enableLights(true)
             enableVibration(true)
             setShowBadge(true)
@@ -43,8 +62,8 @@ class LauncherApp : Application() {
         }
 
         // Medicijnen Channel
-        val medsChannel = NotificationChannel(CH_MEDS, "Medicijnen", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Herinneringen voor inname van medicatie"
+        val medsChannel = NotificationChannel(CH_MEDS, i18n(R.string.medicijnen_2), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = i18n(R.string.herinneringen_voor_inname_van_medicatie)
             enableLights(true)
             enableVibration(true)
             setShowBadge(true)
@@ -58,8 +77,8 @@ class LauncherApp : Application() {
         }
 
         // Wekker Channel
-        val alarmChannel = NotificationChannel(CH_ALARM, "Wekkers", NotificationManager.IMPORTANCE_MAX).apply {
-            description = "Kanaal voor wekker die moet blijven afgaan"
+        val alarmChannel = NotificationChannel(CH_ALARM, i18n(R.string.wekkers), NotificationManager.IMPORTANCE_MAX).apply {
+            description = i18n(R.string.kanaal_voor_wekker_die_moet)
             enableLights(true)
             enableVibration(true)
             setBypassDnd(true)
@@ -72,8 +91,8 @@ class LauncherApp : Application() {
         }
 
         // Agenda Wekker Channel
-        val calendarChannel = NotificationChannel(CH_CALENDAR, "Agenda Wekkers", NotificationManager.IMPORTANCE_MAX).apply {
-            description = "Grote meldingen voor agenda afspraken"
+        val calendarChannel = NotificationChannel(CH_CALENDAR, i18n(R.string.agenda_wekkers), NotificationManager.IMPORTANCE_MAX).apply {
+            description = i18n(R.string.grote_meldingen_voor_agenda_afspraken)
             enableLights(true)
             enableVibration(true)
             setBypassDnd(true)
@@ -86,14 +105,29 @@ class LauncherApp : Application() {
         }
 
         mgr.createNotificationChannels(listOf(
-            NotificationChannel(CH_SOS, "SOS Noodgeval", NotificationManager.IMPORTANCE_HIGH),
+            NotificationChannel(CH_SOS, i18n(R.string.sos_noodgeval), NotificationManager.IMPORTANCE_HIGH),
             medsChannel,
             smsChannel,
             alarmChannel,
             calendarChannel,
-            NotificationChannel(CH_RADIO, "Radio Speler", NotificationManager.IMPORTANCE_LOW),
-            NotificationChannel(CH_BATTERY, "Batterij", NotificationManager.IMPORTANCE_DEFAULT),
-            NotificationChannel(CH_GENERAL, "Algemeen", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CH_RADIO, i18n(R.string.radio_speler), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CH_BATTERY, i18n(R.string.batterij), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_GENERAL, i18n(R.string.algemeen), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_UPDATE, i18n(R.string.upd_channel), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_TG_KEEPALIVE, i18n(R.string.tg_keepalive_channel), NotificationManager.IMPORTANCE_MIN).apply {
+                setShowBadge(false)
+            },
+            // Telegram call in progress: low importance, so it never pops up over the call screen.
+            NotificationChannel(CH_TG_ONGOING, i18n(R.string.tgc_ongoing), NotificationManager.IMPORTANCE_LOW).apply {
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
+            // Telegram calls: the call manager plays the ringtone itself, so the channel is silent.
+            NotificationChannel(CH_TG_CALL, i18n(R.string.tgc_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
         ))
     }
 
@@ -107,5 +141,9 @@ class LauncherApp : Application() {
         const val CH_RADIO = "radio_channel"
         const val CH_BATTERY = "battery_channel"
         const val CH_GENERAL = "general_channel"
+        const val CH_TG_CALL = "tg_call_v1"
+        const val CH_TG_ONGOING = "tg_call_ongoing_v1"
+        const val CH_UPDATE = "app_update_v1"
+        const val CH_TG_KEEPALIVE = "tg_keepalive_v1"
     }
 }

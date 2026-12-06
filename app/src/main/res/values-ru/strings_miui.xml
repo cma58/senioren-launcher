@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">Настройки Xiaomi</string>
+    <string name="miui_autostart">Автозапуск</string>
+    <string name="miui_autostart_desc">Включите «Автозапуск» для Senior Launcher. Иначе Xiaomi может остановить лаунчер, и звонки Telegram будут приходить только в приложение Telegram.</string>
+    <string name="miui_popups">Всплывающие окна и экран блокировки</string>
+    <string name="miui_popups_desc">В разделе «Другие разрешения» разрешите «Отображать всплывающие окна, когда запущено в фоновом режиме» и «Показывать на экране блокировки». Нужно, чтобы сразу показывать экран звонка и SOS.</string>
+</resources>

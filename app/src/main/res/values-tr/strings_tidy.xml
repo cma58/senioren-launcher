@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">Toparlama</string>
+    <string name="tidy_toggle">Ekran kapalıyken toparla</string>
+    <string name="tidy_hint">Ekran 10 dakika kapalı kaldıktan sonra başlatıcı ana ekrana döner ve artık kullanılmayan uygulamalar kapatılır. Ses çalan, yol tarifi veren veya aramada olan uygulamalar açık kalır.</string>
+    <string name="tidy_allow">Diğer uygulamaları kapatmaya izin ver</string>
+    <string name="tidy_allow_hint">Android Erişilebilirlik ayarlarını açar: “Senior Launcher: toparlama” öğesini seçin (Xiaomi\'de “İndirilen uygulamalar” altında) ve açın.</string>
+    <string name="tidy_allowed">Diğer uygulamaları kapatmaya izin verildi</string>
+    <string name="tidy_keep">Açık kalacak uygulamalar (%1$d)</string>
+    <string name="tidy_keep_title">Bu uygulamaları açık tut</string>
+    <string name="tidy_keep_hint">En çok kullanılan uygulamalar da her zaman açık kalır.</string>
+    <string name="tidy_done">Tamam</string>
+    <string name="tidy_ai_nano">Bu telefondaki Gemini Nano ile karar verir (internete hiçbir şey gönderilmez).</string>
+    <string name="tidy_ai_downloading">Gemini Nano bu telefona indiriliyor; o zamana kadar basit kurallar karar verir.</string>
+    <string name="tidy_ai_rules">Basit kurallarla karar verir (Gemini Nano bu telefonda kullanılamıyor).</string>
+    <string name="tidy_chrome">Chrome sekmeleri: Chrome\'da ⋮ → Ayarlar → Sekmeler → “Etkin olmayan bölüme taşı” seçeneğine dokunun ve en kısa süreyi seçin.</string>
+    <string name="tidy_a11y_label">Senior Launcher: toparlama</string>
+    <string name="tidy_a11y_description">Ekran 10 dakika kapalı kaldıktan sonra artık kullanılmayan uygulamaları kapatır ve ana ekrana döner. Yalnızca hangi uygulamanın açık olduğunu görür, ekrandaki içeriği asla görmez.</string>
+    <string name="tidy_setup_title">Kullanılmayan uygulamaları kapat (isteğe bağlı)</string>
+    <string name="tidy_setup_desc">“Senior Launcher: toparlama” öğesini seçin (Xiaomi\'de “İndirilen uygulamalar” altında) ve açın. Açık bırakılan uygulamalar ekran 10 dakika kapalı kaldıktan sonra kapatılır.</string>
+    <string name="tidy_setup_restricted">Anahtar gri mi? Senior Launcher\'ın Uygulama bilgisini açın → ⋮ → “Kısıtlanmış ayarlara izin ver” ve tekrar deneyin.</string>
+</resources>

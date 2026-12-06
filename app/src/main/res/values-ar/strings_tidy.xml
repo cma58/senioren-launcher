@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">الترتيب</string>
+    <string name="tidy_toggle">الترتيب عند إطفاء الشاشة</string>
+    <string name="tidy_hint">بعد 10 دقائق من إطفاء الشاشة يعود المشغّل إلى الشاشة الرئيسية وتُغلق التطبيقات التي لم تعد مستخدمة. التطبيقات التي تشغّل صوتًا أو ترشد في الطريق أو في مكالمة تبقى مفتوحة.</string>
+    <string name="tidy_allow">السماح بإغلاق التطبيقات الأخرى</string>
+    <string name="tidy_allow_hint">يفتح إعدادات إمكانية الوصول في أندرويد: اختر «Senior Launcher: الترتيب» (في شاومي ضمن «التطبيقات التي تم تنزيلها») وفعّله.</string>
+    <string name="tidy_allowed">إغلاق التطبيقات الأخرى مسموح</string>
+    <string name="tidy_keep">تطبيقات تبقى مفتوحة (%1$d)</string>
+    <string name="tidy_keep_title">إبقاء هذه التطبيقات مفتوحة</string>
+    <string name="tidy_keep_hint">التطبيقات الأكثر استخدامًا تبقى مفتوحة دائمًا أيضًا.</string>
+    <string name="tidy_done">تم</string>
+    <string name="tidy_ai_nano">يقرّر باستخدام Gemini Nano على هذا الهاتف (لا يُرسل شيء إلى الإنترنت).</string>
+    <string name="tidy_ai_downloading">يتم تنزيل Gemini Nano على هذا الهاتف؛ حتى ذلك الحين تقرّر قواعد بسيطة.</string>
+    <string name="tidy_ai_rules">يقرّر باستخدام قواعد بسيطة (Gemini Nano غير متوفر على هذا الهاتف).</string>
+    <string name="tidy_chrome">علامات تبويب Chrome: في Chrome اضغط ⋮ ← الإعدادات ← علامات التبويب ← «النقل إلى القسم غير النشط» واختر أقصر مدة.</string>
+    <string name="tidy_a11y_label">Senior Launcher: الترتيب</string>
+    <string name="tidy_a11y_description">يغلق التطبيقات التي لم تعد مستخدمة بعد 10 دقائق من إطفاء الشاشة ويعود إلى الشاشة الرئيسية. يرى فقط أي تطبيق مفتوح، ولا يرى أبدًا محتوى الشاشة.</string>
+    <string name="tidy_setup_title">إغلاق التطبيقات غير المستخدمة (اختياري)</string>
+    <string name="tidy_setup_desc">اختر «Senior Launcher: الترتيب» (في شاومي ضمن «التطبيقات التي تم تنزيلها») وفعّله. تُغلق التطبيقات المتروكة مفتوحة بعد 10 دقائق من إطفاء الشاشة.</string>
+    <string name="tidy_setup_restricted">المفتاح رمادي؟ افتح معلومات تطبيق Senior Launcher ← ⋮ ← «السماح بالإعدادات المقيّدة» ثم حاول مجددًا.</string>
+</resources>

@@ -31,6 +31,15 @@ class SeniorInCallService : InCallService() {
         
         private var instance: SeniorInCallService? = null
 
+        /** How a phone call ended: answered or not, talk time, and Telecom's DisconnectCause code (LOCAL = we hung up). */
+        data class CallEnd(val answered: Boolean, val activeMs: Long, val cause: Int, val endedAt: Long)
+
+        private val _lastCallEnd = MutableStateFlow<CallEnd?>(null)
+        /** Used by SOS to decide whether someone answered and who hung up. */
+        val lastCallEnd: StateFlow<CallEnd?> = _lastCallEnd
+
+        @Volatile private var activeSince = 0L
+
         private var forceSpeakerOnNextCall = false
 
         fun setForceSpeaker(enabled: Boolean) {
@@ -71,6 +80,14 @@ class SeniorInCallService : InCallService() {
         override fun onStateChanged(call: Call?, state: Int) {
             Log.d(TAG, "Call state changed: $state")
             _callState.value = state
+            if (state == Call.STATE_ACTIVE && activeSince == 0L) activeSince = System.currentTimeMillis()
+            if (state == Call.STATE_DISCONNECTED) {
+                val now = System.currentTimeMillis()
+                val cause = call?.details?.disconnectCause?.code ?: android.telecom.DisconnectCause.UNKNOWN
+                _lastCallEnd.value = CallEnd(activeSince > 0, if (activeSince > 0) now - activeSince else 0, cause, now)
+                Log.d(TAG, "Call ended: answered=${activeSince > 0} cause=$cause")
+                activeSince = 0L
+            }
             
             if (state == Call.STATE_ACTIVE && forceSpeakerOnNextCall) {
                 Log.d(TAG, "Call active, forcing speaker route")
@@ -88,6 +105,7 @@ class SeniorInCallService : InCallService() {
         super.onCallAdded(call)
         val handle = call.details.handle?.schemeSpecificPart ?: ""
         Log.d(TAG, "Call added from: $handle")
+        activeSince = 0L
 
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {

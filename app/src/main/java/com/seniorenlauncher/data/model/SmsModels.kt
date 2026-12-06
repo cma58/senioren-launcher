@@ -6,7 +6,9 @@ data class SmsMessage(
     val body: String,
     val timestamp: Long,
     val isSent: Boolean,
-    val isRead: Boolean
+    val isRead: Boolean,
+    /** Local file of a Telegram photo in this message (downloaded), or null. */
+    val imagePath: String? = null
 )
 
 data class Conversation(

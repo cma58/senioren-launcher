@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miui_title">إعدادات Xiaomi</string>
+    <string name="miui_autostart">التشغيل التلقائي</string>
+    <string name="miui_autostart_desc">فعّل «التشغيل التلقائي» لـ Senior Launcher. وإلا قد يوقف Xiaomi المشغّل وتصل مكالمات Telegram إلى تطبيق Telegram فقط.</string>
+    <string name="miui_popups">النوافذ المنبثقة وشاشة القفل</string>
+    <string name="miui_popups_desc">ضمن «أذونات أخرى» اسمح بـ «عرض النوافذ المنبثقة أثناء العمل في الخلفية» و«العرض على شاشة القفل». مطلوب لإظهار شاشة المكالمة وSOS فورًا.</string>
+</resources>

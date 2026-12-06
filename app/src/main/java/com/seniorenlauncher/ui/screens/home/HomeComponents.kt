@@ -1,4 +1,6 @@
 package com.seniorenlauncher.ui.screens.home
+import com.seniorenlauncher.R
+import com.seniorenlauncher.util.i18n
 
 import android.content.Context
 import android.content.Intent
@@ -40,13 +42,15 @@ fun HomeTopBar(notificationCount: Int, onNotificationsClick: () -> Unit) {
     var batteryLevel by remember { mutableIntStateOf(100) }
     var isCharging by remember { mutableStateOf(false) }
     var isWifiConnected by remember { mutableStateOf(false) }
+    // 0..1, null = onbekend
+    var wifiQuality by remember { mutableStateOf<Float?>(null) }
 
     LaunchedEffect(Unit) {
         while (true) {
             val now = Date()
             currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
             currentDate = SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(now)
-            
+
             val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { filter ->
                 context.registerReceiver(null, filter)
             }
@@ -58,123 +62,302 @@ fun HomeTopBar(notificationCount: Int, onNotificationsClick: () -> Unit) {
             val network = connectivityManager.activeNetwork
             val capabilities = connectivityManager.getNetworkCapabilities(network)
             isWifiConnected = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+            wifiQuality = if (isWifiConnected) wifiSignalQuality(context, capabilities) else null
 
-            kotlinx.coroutines.delay(60000)
+            // Every 10 s so the clock and Wi-Fi strength stay current.
+            kotlinx.coroutines.delay(10_000)
         }
     }
 
-    Surface(
-        color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    val statusCapsule: @Composable () -> Unit = {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF1E293B).copy(alpha = 0.6f),
+            modifier = Modifier.height(44.dp),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
         ) {
-            // Links: Status Capsule (Glass Effect)
-            Surface(
-                shape = RoundedCornerShape(30.dp),
-                color = Color(0xFF1E293B).copy(alpha = 0.6f),
-                modifier = Modifier.height(76.dp),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            Row(
+                Modifier.padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(
-                    Modifier.padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isCharging) Icons.Default.BatteryChargingFull else if (batteryLevel < 20) Icons.Default.BatteryAlert else Icons.Default.BatteryFull,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = if (batteryLevel < 20 && !isCharging) Color(0xFFEF4444) else Color(0xFF10B981)
-                    )
-                    Text(
-                        text = "$batteryLevel%",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White
-                    )
-                    Box(Modifier.width(1.dp).height(24.dp).background(Color.White.copy(alpha = 0.2f)))
-                    Icon(
-                        imageVector = if (isWifiConnected) Icons.Default.Wifi else Icons.Default.SignalCellularAlt,
-                        contentDescription = null,
-                        modifier = Modifier.size(26.dp),
-                        tint = Color.White.copy(alpha = 0.6f)
-                    )
-                }
-            }
-
-            // Midden: Elegante Klok (Hyper-Refined)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    currentTime, 
-                    fontSize = 62.sp, 
-                    fontWeight = FontWeight.W900,
-                    color = Color.White,
-                    letterSpacing = (-2).sp
-                )
-                Text(
-                    currentDate.uppercase(), 
-                    fontSize = 13.sp, 
-                    fontWeight = FontWeight.Black,
-                    color = Color(0xFF6366F1), // Modern Indigo
-                    letterSpacing = 2.5.sp
+                BatteryGauge(level = batteryLevel, charging = isCharging)
+                val q = wifiQuality
+                Icon(
+                    imageVector = when {
+                        !isWifiConnected -> Icons.Default.SignalCellularAlt
+                        q == null || q >= 0.67f -> Icons.Default.Wifi
+                        q >= 0.34f -> Icons.Default.Wifi2Bar
+                        else -> Icons.Default.Wifi1Bar
+                    },
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = if (q != null) signalColor(q) else Color.White.copy(alpha = 0.6f)
                 )
             }
+        }
+    }
 
-            // Rechts: Notification Avatar (Glass Effect)
-            Surface(
-                onClick = onNotificationsClick,
-                modifier = Modifier.size(76.dp),
-                shape = CircleShape,
-                color = Color(0xFF1E293B).copy(alpha = 0.6f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Default.Notifications, 
-                        contentDescription = "Meldingen",
-                        modifier = Modifier.size(34.dp),
-                        tint = if (notificationCount > 0) Color(0xFF6366F1) else Color.White.copy(alpha = 0.4f)
-                    )
-                    if (notificationCount > 0) {
-                        Surface(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(4.dp)
-                                .size(24.dp),
-                            shape = CircleShape,
-                            color = Color(0xFFEF4444),
-                            border = BorderStroke(2.dp, Color(0xFF0F172A))
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    "$notificationCount",
-                                    color = Color.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Black
-                                )
-                            }
+    val bell: @Composable () -> Unit = {
+        Surface(
+            onClick = onNotificationsClick,
+            modifier = Modifier.size(60.dp),
+            shape = CircleShape,
+            color = Color(0xFF1E293B).copy(alpha = 0.6f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Default.Notifications,
+                    contentDescription = i18n(R.string.meldingen_2),
+                    modifier = Modifier.size(32.dp),
+                    tint = if (notificationCount > 0) Color(0xFF60A5FA) else Color.White.copy(alpha = 0.4f)
+                )
+                if (notificationCount > 0) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(2.dp)
+                            .size(22.dp),
+                        shape = CircleShape,
+                        color = Color(0xFFEF4444),
+                        border = BorderStroke(1.5.dp, Color(0xFF0F172A))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                "$notificationCount",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black
+                            )
                         }
                     }
                 }
             }
         }
     }
+
+    // Tapping the clock or date shows them in very large type (read-only; any tap closes it).
+    var showBigClock by remember { mutableStateOf(false) }
+    if (showBigClock) BigClockDialog(onDismiss = { showBigClock = false })
+    val openBigClock = Modifier.clickable(
+        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+        indication = null
+    ) { showBigClock = true }
+
+    val clock: @Composable () -> Unit = {
+        Text(
+            currentTime,
+            maxLines = 1,
+            softWrap = false,
+            fontSize = 44.sp,
+            lineHeight = 46.sp,
+            fontWeight = FontWeight.W900,
+            color = Color.White,
+            letterSpacing = (-2).sp,
+            modifier = openBigClock
+        )
+    }
+
+    val date: @Composable () -> Unit = {
+        Text(
+            currentDate.uppercase(),
+            maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            fontSize = 12.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Black,
+            color = Color(0xFF60A5FA), // Blue
+            letterSpacing = 1.sp,
+            modifier = openBigClock
+        )
+    }
+
+    // Het hele scherm schaalt mee met de tekstgrootte (Theme.kt). Bij normale grootte past
+    // alles op één rij (status · klok+datum · meldingen); bij grote tekst gaat de datum
+    // tussen status en meldingen en komt de klok eronder.
+    // The status bar is hidden, so the header starts at the very top. Step the side items
+    // clear of a camera hole in a top corner; a hole in the middle pushes the whole header down.
+    val cutout = com.seniorenlauncher.ui.components.rememberTopCutout()
+    val outer = 16.dp
+    val gap = 6.dp
+    val cutoutPadding = Modifier.padding(
+        start = if (cutout.left > 0.dp) (cutout.left - outer + gap).coerceAtLeast(0.dp) else 0.dp,
+        end = if (cutout.right > 0.dp) (cutout.right - outer + gap).coerceAtLeast(0.dp) else 0.dp,
+        top = cutout.center
+    )
+
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = outer, vertical = 6.dp)
+            .then(cutoutPadding)
+    ) {
+        // oval (~80dp) + clock (~120dp) + bell (60dp) + spacing
+        if (maxWidth >= 300.dp) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                statusCapsule()
+                Column(Modifier.weight(1f).then(openBigClock), horizontalAlignment = Alignment.CenterHorizontally) {
+                    clock()
+                    date()
+                }
+                bell()
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    statusCapsule()
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { date() }
+                    bell()
+                }
+                clock()
+            }
+        }
+    }
 }
+
+/**
+ * Full-screen, read-only view of the time and date in very large type. Any tap closes it.
+ * Font sizes follow the screen width so the time always fits on one line, also at the largest text size.
+ */
+@Composable
+fun BigClockDialog(onDismiss: () -> Unit) {
+    var now by remember { mutableStateOf(Date()) }
+    LaunchedEffect(Unit) {
+        while (true) { now = Date(); kotlinx.coroutines.delay(1_000) }
+    }
+    val locale = Locale.getDefault()
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xFF0F172A))
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss
+                )
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            // "HH:mm" in heavy digits is about 3 em wide.
+            val timeSize = with(density) { (maxWidth / 3.1f).toSp() }
+            val daySize = with(density) { (maxWidth / 9f).toSp() }
+            val dateSize = with(density) { (maxWidth / 12f).toSp() }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    SimpleDateFormat("HH:mm", locale).format(now),
+                    fontSize = timeSize, lineHeight = timeSize, maxLines = 1, softWrap = false,
+                    fontWeight = FontWeight.W900, color = Color.White, letterSpacing = (-2).sp
+                )
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    SimpleDateFormat("EEEE", locale).format(now).replaceFirstChar { it.titlecase(locale) },
+                    fontSize = daySize, lineHeight = daySize * 1.15f, fontWeight = FontWeight.Black,
+                    color = Color(0xFF60A5FA), textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    SimpleDateFormat("d MMMM yyyy", locale).format(now),
+                    fontSize = dateSize, lineHeight = dateSize * 1.15f, fontWeight = FontWeight.Bold,
+                    color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Horizontal battery whose fill length shows the charge. The fill is one solid colour that
+ * moves from red (empty) through yellow to green (full).
+ */
+@Composable
+private fun BatteryGauge(level: Int, charging: Boolean) {
+    val fraction = level.coerceIn(0, 100) / 100f
+    Box(contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(width = 30.dp, height = 16.dp)) {
+            val stroke = 1.5.dp.toPx()
+            val capW = 2.5.dp.toPx()
+            val bodyW = size.width - capW
+            val r = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+            // outline
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.8f),
+                size = androidx.compose.ui.geometry.Size(bodyW, size.height),
+                cornerRadius = r,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)
+            )
+            // terminal cap
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.8f),
+                topLeft = androidx.compose.ui.geometry.Offset(bodyW, size.height * 0.3f),
+                size = androidx.compose.ui.geometry.Size(capW, size.height * 0.4f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx())
+            )
+            // fill
+            val inset = stroke + 1.dp.toPx()
+            val innerW = bodyW - inset * 2
+            val fillW = (innerW * fraction).coerceAtLeast(if (level > 0) 2.dp.toPx() else 0f)
+            if (fillW > 0f) {
+                drawRoundRect(
+                    color = signalColor(fraction),
+                    topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                    size = androidx.compose.ui.geometry.Size(fillW, size.height - inset * 2),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx())
+                )
+            }
+        }
+        if (charging) {
+            Icon(
+                Icons.Default.Bolt,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp).offset(x = (-1).dp),
+                tint = Color.White
+            )
+        }
+    }
+}
+
+/** Wi-Fi signal quality from 0 (unusable, about -90 dBm) to 1 (excellent, about -55 dBm), or null if unknown. */
+@Suppress("DEPRECATION")
+private fun wifiSignalQuality(context: Context, caps: NetworkCapabilities?): Float? {
+    var rssi = Int.MIN_VALUE
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        caps?.signalStrength?.let { if (it != NetworkCapabilities.SIGNAL_STRENGTH_UNSPECIFIED) rssi = it }
+    }
+    if (rssi == Int.MIN_VALUE) {
+        try {
+            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+            val r = wm.connectionInfo?.rssi ?: Int.MIN_VALUE
+            // -127 is what Android reports when the value is unavailable
+            if (r > -127 && r < 0) rssi = r
+        } catch (_: Exception) { }
+    }
+    if (rssi == Int.MIN_VALUE) return null
+    return ((rssi + 90f) / 35f).coerceIn(0f, 1f)
+}
+
+/** Red (0) → amber → green (1), via the HSV hue so the middle stays a clean yellow instead of brown. */
+private fun signalColor(quality: Float): Color =
+    Color.hsv(hue = 120f * quality.coerceIn(0f, 1f), saturation = 0.85f, value = 0.95f)
 
 @Composable
 fun HomeSOSButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(110.dp)
             .fillMaxWidth(),
         shape = RoundedCornerShape(40.dp),
         color = Color(0xFFEF4444),
@@ -182,7 +365,9 @@ fun HomeSOSButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .padding(vertical = 8.dp)
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(Color(0xFFEF4444), Color(0xFF991B1B))
@@ -198,16 +383,18 @@ fun HomeSOSButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 Icon(
                     Icons.Default.HealthAndSafety,
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(36.dp),
                     tint = Color.White
                 )
-                Spacer(Modifier.width(24.dp))
+                Spacer(Modifier.width(12.dp))
                 Text(
-                    "SOS HULP NODIG",
-                    fontSize = 28.sp,
+                    i18n(R.string.sos_hulp_nodig),
+                    fontSize = 22.sp,
+                    lineHeight = 26.sp,
                     fontWeight = FontWeight.W900,
                     color = Color.White,
-                    letterSpacing = 1.2.sp
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    letterSpacing = 0.5.sp
                 )
             }
         }
@@ -241,14 +428,14 @@ fun HomeStatusCard(
             Spacer(Modifier.width(24.dp))
             Column {
                 Text(
-                    "HERINNERING",
+                    i18n(R.string.herinnering_2),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 1.5.sp,
                     color = Color(0xFF10B981)
                 )
                 Text(
-                    "Nog $pendingMedsCount medicijnen", 
+                    i18n(R.string.nog_medicijnen, pendingMedsCount), 
                     fontSize = 22.sp, 
                     fontWeight = FontWeight.Black,
                     color = Color.White

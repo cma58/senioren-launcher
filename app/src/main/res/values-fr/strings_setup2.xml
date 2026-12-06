@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_bg_title">Fonctionner en arrière-plan</string>
+    <string name="setup_bg_desc">Dans l\'économiseur de batterie, choisissez « Aucune restriction ». Le launcher continue alors de fonctionner écran éteint : appels, SOS et alarmes.</string>
+    <string name="setup_notif_title">Autoriser les notifications</string>
+    <string name="setup_notif_desc">Activez les notifications pour Senior Launcher. Nécessaire pour les appels entrants, les rappels de médicaments et le SOS.</string>
+    <string name="adv_app_info">Infos sur l\'appli Senior Launcher</string>
+    <string name="adv_android_settings">Ouvrir les paramètres Android</string>
+    <string name="adv_back">Retour</string>
+</resources>

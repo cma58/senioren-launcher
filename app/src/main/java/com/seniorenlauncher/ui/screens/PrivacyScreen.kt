@@ -1,4 +1,5 @@
 package com.seniorenlauncher.ui.screens
+import com.seniorenlauncher.util.i18n
 
 import android.content.Intent
 import android.net.Uri
@@ -67,7 +68,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
 
             Button(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/cma58/SeniorenLauncher/blob/main/PRIVACY.md"))
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${com.seniorenlauncher.data.api.GitHubService.REPO}/blob/main/PRIVACY.md"))
                     context.startActivity(intent)
                 },
                 modifier = Modifier.fillMaxWidth().height(70.dp),
@@ -76,11 +77,11 @@ fun PrivacyScreen(onBack: () -> Unit) {
             ) {
                 Icon(Icons.Default.OpenInNew, null)
                 Spacer(Modifier.width(12.dp))
-                Text("VOLLEDIGE POLICY OP GITHUB", fontWeight = FontWeight.Bold)
+                Text(i18n(R.string.volledige_policy_op_github), fontWeight = FontWeight.Bold)
             }
 
             Text(
-                stringResource(R.string.privacy_version_label),
+                i18n(R.string.versie, com.seniorenlauncher.BuildConfig.VERSION_NAME),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 fontSize = 12.sp,

@@ -15,3 +15,12 @@
 .cxx
 local.properties
 .kotlin
+
+# Release signing secrets
+keystore.properties
+*.jks
+*.keystore
+
+# Telegram API credentials
+telegram.properties
+firebase.properties

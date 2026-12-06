@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_tg_photos">الصور في محادثات تيليجرام</string>
+    <string name="set_tg_photos_hint">عرض الصور التي ترسلها العائلة والسماح بإرسال الصور من الكاميرا أو المعرض.</string>
+    <string name="set_auto_answer">الرد التلقائي على مكالمات تيليجرام من المفضلة</string>
+    <string name="set_auto_answer_hint">بعد 5 ثوانٍ، على مكبر الصوت. ضع نجمة على جهة الاتصال في تطبيق جهات الاتصال.</string>
+    <string name="tgc_missed_title">مكالمة تيليجرام فائتة</string>
+    <string name="tgc_missed_text">%1$s حاول الاتصال بك</string>
+    <string name="tgc_call_back">معاودة الاتصال</string>
+    <string name="tgc_auto_answer">الرد تلقائيًا خلال %1$d…</string>
+    <string name="tg_keepalive_channel">اتصال تيليجرام</string>
+    <string name="tg_keepalive_text">تيليجرام متصل، لتصل المكالمات والرسائل.</string>
+    <string name="tg_send_photo">إرسال صورة</string>
+    <string name="tg_photo_caption_none">صورة</string>
+</resources>

@@ -1,4 +1,6 @@
 package com.seniorenlauncher.ui.screens
+import com.seniorenlauncher.R
+import com.seniorenlauncher.util.i18n
 
 import androidx.compose.ui.tooling.preview.Preview
 import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
@@ -53,7 +55,14 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onToggleFallDetection = { vm.toggleFallDetection() },
         onToggleBatteryAlert = { vm.toggleBatteryAlert() },
         onToggleChargingReminder = { vm.toggleChargingReminder() },
-        onLockSettings = { vm.lockSettings() }
+        onLockSettings = { vm.lockSettings() },
+        onToggleTelegramCallsAll = { vm.toggleTelegramCallsAll() },
+        onToggleTelegramCallsInternational = { vm.toggleTelegramCallsInternational() },
+        onToggleRestartSetupOnReboot = { vm.toggleRestartSetupOnReboot() },
+        onToggleTelegramPhotos = { vm.toggleTelegramPhotos() },
+        onToggleAutoAnswerStarred = { vm.toggleAutoAnswerStarred() },
+        onToggleTidy = { vm.toggleTidy() },
+        onSetKeepOpenApps = { vm.setKeepOpenApps(it) }
     )
 }
 
@@ -74,7 +83,14 @@ fun SettingsScreenContent(
     onToggleFallDetection: () -> Unit,
     onToggleBatteryAlert: () -> Unit,
     onToggleChargingReminder: () -> Unit,
-    onLockSettings: () -> Unit
+    onLockSettings: () -> Unit,
+    onToggleTelegramCallsAll: () -> Unit = {},
+    onToggleTelegramCallsInternational: () -> Unit = {},
+    onToggleRestartSetupOnReboot: () -> Unit = {},
+    onToggleTelegramPhotos: () -> Unit = {},
+    onToggleAutoAnswerStarred: () -> Unit = {},
+    onToggleTidy: () -> Unit = {},
+    onSetKeepOpenApps: (Set<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -127,15 +143,15 @@ fun SettingsScreenContent(
     }
 
     Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 16.dp, vertical = 8.dp)) {
-        ScreenHeader(title = "Beheer & Instellingen", onBack = onBack)
+        ScreenHeader(title = i18n(R.string.beheer_instellingen), onBack = onBack)
         
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()), 
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // --- GROEP 1: SCHERM & STIJL ---
-            SettingsGroup(title = "📺 Scherm & Stijl", icon = Icons.Default.Palette) {
-                Text("Kleurthema", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+            SettingsGroup(title = i18n(R.string.scherm_stijl), icon = Icons.Default.Palette) {
+                Text(i18n(R.string.kleurthema), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppTheme.entries.forEach { t ->
                         val selected = settings.theme == t
@@ -143,12 +159,12 @@ fun SettingsScreenContent(
                             modifier = Modifier
                                 .weight(1f)
                                 .background(
-                                    if (selected) Color(0xFF6366F1).copy(alpha = 0.2f) else Color(0xFF1E293B),
+                                    if (selected) Color(0xFF60A5FA).copy(alpha = 0.2f) else Color(0xFF1E293B),
                                     RoundedCornerShape(20.dp)
                                 )
                                 .border(
                                     1.dp, 
-                                    if (selected) Color(0xFF6366F1) else Color.White.copy(alpha = 0.1f),
+                                    if (selected) Color(0xFF60A5FA) else Color.White.copy(alpha = 0.1f),
                                     RoundedCornerShape(20.dp)
                                 )
                                 .clickable { 
@@ -161,9 +177,9 @@ fun SettingsScreenContent(
                             Box(Modifier.size(24.dp).background(if (t == AppTheme.LIGHT) Color.Black else Color.White, CircleShape))
                             Text(
                                 text = when(t){ 
-                                    AppTheme.CLASSIC -> "Klassiek"
-                                    AppTheme.HIGH_CONTRAST -> "Contrast"
-                                    AppTheme.LIGHT -> "Licht" 
+                                    AppTheme.CLASSIC -> i18n(R.string.klassiek)
+                                    AppTheme.HIGH_CONTRAST -> i18n(R.string.contrast)
+                                    AppTheme.LIGHT -> i18n(R.string.licht) 
                                 },
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -175,9 +191,9 @@ fun SettingsScreenContent(
                 
                 Spacer(Modifier.height(16.dp))
 
-                Text("Knoppen indeling", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                Text(i18n(R.string.knoppen_indeling), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(LayoutType.GRID_2x3 to "Groot", LayoutType.GRID_3x4 to "Compact", LayoutType.GRID_1x1 to "Enorm").forEach { (type, label) ->
+                    listOf(LayoutType.GRID_2x3 to i18n(R.string.groot), LayoutType.GRID_3x4 to i18n(R.string.compact), LayoutType.GRID_1x1 to i18n(R.string.enorm)).forEach { (type, label) ->
                         val selected = settings.layout == type
                         Button(
                             onClick = { 
@@ -195,7 +211,7 @@ fun SettingsScreenContent(
 
                 Spacer(Modifier.height(16.dp))
 
-                Text("Tekstgrootte", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(i18n(R.string.tekstgrootte), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("A", fontSize = 16.sp)
                     Slider(
@@ -207,23 +223,26 @@ fun SettingsScreenContent(
                     Text("A", fontSize = 32.sp, fontWeight = FontWeight.Bold)
                 }
                 
-                SettToggle("Automatische Nachtmodus", settings.nightModeAuto) { 
+                SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleNightMode() 
                 }
             }
 
             // --- GROEP 2: APPS & TAAL ---
-            SettingsGroup(title = "🌍 Apps & Taal", icon = Icons.Default.Language) {
-                Text("Taal", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-                val languages = listOf("nl" to "Nederlands", "en" to "English", "fr" to "Français", "de" to "Deutsch")
+            SettingsGroup(title = i18n(R.string.apps_taal), icon = Icons.Default.Language) {
+                Text(i18n(R.string.taal), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                val languages = listOf("nl" to "Nederlands", "en" to "English", "fr" to "Français", "de" to "Deutsch", "ru" to "Русский")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     languages.forEach { (code, name) ->
                         val selected = settings.language == code
                         Button(
                             onClick = { 
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onUpdateLanguage(code) 
+                                com.seniorenlauncher.util.LocaleHelper.save(context, code)
+                                com.seniorenlauncher.util.Str.refresh(context)
+                                onUpdateLanguage(code)
+                                (context as? android.app.Activity)?.recreate()
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(20.dp),
@@ -237,7 +256,7 @@ fun SettingsScreenContent(
 
                 Spacer(Modifier.height(16.dp))
 
-                Text("Zichtbare Apps", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                Text(i18n(R.string.zichtbare_apps), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
                 ALL_APPS.filter { it.id != "settings" && it.id != "all_apps" }.forEach { app ->
                     SettToggle("${app.emoji} ${app.name}", app.id in settings.visibleApps) { 
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -247,83 +266,112 @@ fun SettingsScreenContent(
             }
 
             // --- GROEP 3: VEILIGHEID & NOODHULP ---
-            SettingsGroup(title = "🛡️ Veiligheid & Noodhulp", icon = Icons.Default.Security) {
-                SettRow("🏥 Medische Noodinfo bewerken") { 
+            SettingsGroup(title = i18n(R.string.veiligheid_noodhulp), icon = Icons.Default.Security) {
+                SettRow(i18n(R.string.medische_noodinfo_bewerken)) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("emergency") 
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-                SettRow("🆘 SOS Contacten instellen") { 
+                SettRow(i18n(R.string.sos_contacten_instellen)) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("sos_settings") 
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-                SettToggle("🛡️ Anti-Scam Filter", settings.scamProtectionEnabled) { 
+                SettToggle(i18n(R.string.anti_scam_filter), settings.scamProtectionEnabled) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleScamProtection() 
                 }
-                SettToggle("⚠️ Valdetectie", settings.fallDetectionEnabled) { 
+                SettToggle(i18n(R.string.valdetectie), settings.fallDetectionEnabled) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleFallDetection() 
                 }
-                SettToggle("🪫 Batterij-SMS (<15%)", settings.batteryAlertEnabled) { 
+                SettToggle(i18n(R.string.batterij_sms_15), settings.batteryAlertEnabled) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleBatteryAlert() 
                 }
-                SettToggle("🔌 Oplaadherinnering (22:00)", settings.chargingReminderEnabled) { 
+                SettToggle(i18n(R.string.oplaadherinnering_22_00), settings.chargingReminderEnabled) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleChargingReminder() 
                 }
             }
 
-            // --- GROEP 4: SYSTEEM & BEHEER ---
-            SettingsGroup(title = "⚙️ Systeem & Beheer", icon = Icons.Default.Build) {
-                // UPDATE SECTIE
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Text("Versie: ${com.seniorenlauncher.BuildConfig.VERSION_NAME}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            scope.launch {
-                                isCheckingUpdate = true
-                                val updateManager = UpdateManager(context)
-                                val release = updateManager.checkForUpdates()
-                                if (release != null) {
-                                    updateResult = "Nieuwe versie gevonden!"
-                                    updateManager.downloadAndInstall(release)
-                                } else {
-                                    updateResult = "U heeft de nieuwste versie."
-                                }
-                                isCheckingUpdate = false
-                            }
-                        },
-                        enabled = !isCheckingUpdate,
-                        modifier = Modifier.fillMaxWidth().height(80.dp),
-                        shape = RoundedCornerShape(40.dp)
-                    ) {
-                        if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White)
-                        else Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.SystemUpdate, null)
-                            Spacer(Modifier.width(12.dp))
-                            Text("CONTROLEER OP UPDATES", fontWeight = FontWeight.Black, fontSize = 18.sp)
-                        }
-                    }
-                    updateResult?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
+            // --- GROEP 3b: BELLEN ---
+            SettingsGroup(title = i18n(R.string.calls_title), icon = Icons.Default.Call) {
+                // Xiaomi: only the permissions that are still off (they stop Telegram calls reaching the launcher).
+                MiuiPermissionRows(rememberMiuiState(), isSenior = false, onlyMissing = true)
+                SettToggle(i18n(R.string.calls_telegram_all), settings.telegramCallsAll) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleTelegramCallsAll()
                 }
+                SettToggle(i18n(R.string.calls_telegram_international), settings.telegramCallsAll || settings.telegramCallsInternational) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (!settings.telegramCallsAll) onToggleTelegramCallsInternational()
+                }
+                Text(
+                    i18n(R.string.calls_telegram_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                SettToggle(i18n(R.string.set_auto_answer), settings.autoAnswerStarred) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleAutoAnswerStarred()
+                }
+                Text(
+                    i18n(R.string.set_auto_answer_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-                HorizontalDivider(Modifier.padding(vertical = 16.dp), thickness = 0.5.dp)
+            // --- GROEP 3c: TELEGRAM ---
+            SettingsGroup(title = "Telegram", icon = Icons.Default.Image) {
+                SettToggle(i18n(R.string.set_tg_photos), settings.telegramPhotos) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleTelegramPhotos()
+                }
+                Text(
+                    i18n(R.string.set_tg_photos_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-                SettRow("📱 Hulp op Afstand (Web)") { 
+            // --- GROEP 3d: OPRUIMEN (close idle apps when the screen is off) ---
+            TidySettingsGroup(
+                settings = settings,
+                onToggleTidy = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onToggleTidy() },
+                onSetKeepOpenApps = onSetKeepOpenApps
+            )
+
+            // --- GROEP 4: SYSTEEM & BEHEER ---
+            SettingsGroup(title = i18n(R.string.systeem_beheer), icon = Icons.Default.Build) {
+                SettRow(i18n(R.string.hulp_op_afstand_web)) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("remote_support") 
                 }
                 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
 
-                SettRow("🛠️ Geavanceerde Instellingen") {
-                    // Placeholder voor toekomstige systeem-integraties
+                SettRow(i18n(R.string.geavanceerde_instellingen)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onNavigate("advanced")
                 }
+
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+
+                SettToggle(i18n(R.string.restart_setup_on_reboot), settings.restartSetupOnReboot) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleRestartSetupOnReboot()
+                }
+                Text(
+                    i18n(R.string.restart_setup_on_reboot_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = if (settings.restartSetupOnReboot) Color(0xFFF59E0B) else MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 
                 Spacer(Modifier.height(16.dp))
                 
@@ -338,29 +386,74 @@ fun SettingsScreenContent(
                 ) {
                     Icon(Icons.Default.Lock, null)
                     Spacer(Modifier.width(12.dp))
-                    Text("MENU VERGRENDELEN", fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(i18n(R.string.menu_vergrendelen), fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
             }
 
             // --- GROEP 5: OVER & PRIVACY ---
-            SettingsGroup(title = "ℹ️ Over & Privacy", icon = Icons.Default.Info) {
+            SettingsGroup(title = i18n(R.string.over_privacy), icon = Icons.Default.Info) {
                 Text(
-                    "Senioren Launcher is een open-source initiatief om digitale inclusie te bevorderen, met speciale aandacht voor de noden van senioren in Gent. Wij respecteren uw privacy volledig.",
+                    i18n(R.string.app_name) + " " + com.seniorenlauncher.BuildConfig.VERSION_NAME,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Black
+                )
+                Text(
+                    i18n(R.string.versie, "${com.seniorenlauncher.BuildConfig.VERSION_NAME} (${com.seniorenlauncher.BuildConfig.VERSION_CODE})"),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                // Version and "check for updates" (straight from the GitHub releases)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            scope.launch {
+                                isCheckingUpdate = true
+                                val updateManager = UpdateManager(context)
+                                val release = updateManager.checkForUpdates()
+                                if (release != null) {
+                                    // Downloads (spinner keeps turning), then Android installs it and restarts the launcher.
+                                    updateResult = i18n(R.string.nieuwe_versie_gevonden)
+                                    if (!updateManager.downloadAndInstall(release)) updateResult = i18n(R.string.upd_failed)
+                                } else {
+                                    updateResult = i18n(R.string.u_heeft_de_nieuwste_versie)
+                                }
+                                isCheckingUpdate = false
+                            }
+                        },
+                        enabled = !isCheckingUpdate,
+                        modifier = Modifier.fillMaxWidth().height(80.dp),
+                        shape = RoundedCornerShape(40.dp)
+                    ) {
+                        if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White)
+                        else Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.SystemUpdate, null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(i18n(R.string.controleer_op_updates), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        }
+                    }
+                    updateResult?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    i18n(R.string.senioren_launcher_is_een_open),
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(12.dp))
-                SettRow("🛡️ Privacy & AVG Details") {
+                SettRow(i18n(R.string.privacy_avg_details)) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("privacy")
                 }
             }
 
             // --- GROEP 6: WAARDERING & TOEKOMST ---
-            SettingsGroup(title = "❤️ Waardering", icon = Icons.Default.Favorite) {
+            SettingsGroup(title = i18n(R.string.waardering), icon = Icons.Default.Favorite) {
                 Text(
-                    "Dit is een open-source project gebouwd met liefde voor onze ouderen. Uw steun helpt bij het dekken van de kosten en het verder verbeteren van de app.",
+                    i18n(R.string.dit_is_een_open_source),
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -369,7 +462,7 @@ fun SettingsScreenContent(
                 Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.paypal.com/donate/?business=amine.chtaiti@gmail.com&no_recurring=0&currency_code=EUR"))
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.paypal.com/ncp/payment/U42MC9YY623QA"))
                         context.startActivity(intent)
                     },
                     modifier = Modifier.fillMaxWidth().height(80.dp),
@@ -378,7 +471,7 @@ fun SettingsScreenContent(
                 ) {
                     Icon(Icons.Default.VolunteerActivism, null) // VolunteerActivism acts as a nice "heart in hand" icon
                     Spacer(Modifier.width(12.dp))
-                    Text("STEUN HET PROJECT", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(i18n(R.string.steun_het_project), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
 
@@ -440,10 +533,10 @@ fun LockedSettingsScreen(onBack: () -> Unit, onUnlockClick: () -> Unit) {
     ) {
         Icon(Icons.Default.Lock, null, modifier = Modifier.size(120.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(32.dp))
-        Text("Instellingen Vergrendeld", fontSize = 32.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, color = Color.White)
+        Text(i18n(R.string.instellingen_vergrendeld), fontSize = 32.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, color = Color.White)
         Spacer(Modifier.height(16.dp))
         Text(
-            "Dit menu is beveiligd om te voorkomen dat instellingen per ongeluk worden gewijzigd.", 
+            i18n(R.string.dit_menu_is_beveiligd_om), 
             fontSize = 20.sp, 
             textAlign = TextAlign.Center,
             color = Color.White.copy(alpha = 0.7f)
@@ -454,10 +547,10 @@ fun LockedSettingsScreen(onBack: () -> Unit, onUnlockClick: () -> Unit) {
             shape = RoundedCornerShape(40.dp),
             modifier = Modifier.fillMaxWidth().height(90.dp)
         ) {
-            Text("PINCODE INVOEREN", fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text(i18n(R.string.pincode_invoeren), fontSize = 24.sp, fontWeight = FontWeight.Black)
         }
         TextButton(onClick = onBack, modifier = Modifier.padding(top = 24.dp)) {
-            Text("TERUG NAAR START", fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.7f))
+            Text(i18n(R.string.terug_naar_start), fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.7f))
         }
     }
 }
@@ -469,7 +562,7 @@ fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> U
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Beheerders PIN", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text(i18n(R.string.beheerders_pin), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
         Spacer(Modifier.height(32.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             repeat(4) { i ->
@@ -514,7 +607,7 @@ fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> U
         }
         Spacer(Modifier.height(32.dp))
         TextButton(onClick = onCancel) {
-            Text("ANNULEREN", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color(0xFFEF4444))
+            Text(i18n(R.string.annuleren), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color(0xFFEF4444))
         }
     }
 }

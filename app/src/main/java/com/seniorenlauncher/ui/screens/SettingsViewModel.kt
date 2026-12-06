@@ -13,6 +13,7 @@ import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.service.FallDetectionService
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -117,6 +118,18 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
+    /** Verplaats een tegel [delta] plaatsen (-1 = eerder, +1 = later) binnen de huidige volgorde. */
+    fun moveApp(id: String, delta: Int, current: List<String>) {
+        viewModelScope.launch {
+            val l = current.toMutableList()
+            val i = l.indexOf(id)
+            val j = i + delta
+            if (i < 0 || j !in l.indices) return@launch
+            l.removeAt(i); l.add(j, id)
+            repository.setAppOrder(l)
+        }
+    }
+
     fun updateVisibleApps(apps: Set<String>) {
         viewModelScope.launch {
             repository.setVisibleApps(apps)
@@ -141,6 +154,38 @@ class SettingsViewModel : ViewModel() {
 
     fun setPinCode(pin: String) {
         viewModelScope.launch { repository.setPinCode(pin) }
+    }
+
+    fun toggleTelegramCallsAll() {
+        viewModelScope.launch { repository.setTelegramCallsAll(!settings.value.telegramCallsAll) }
+    }
+
+    fun toggleTelegramCallsInternational() {
+        viewModelScope.launch { repository.setTelegramCallsInternational(!settings.value.telegramCallsInternational) }
+    }
+
+    fun toggleTelegramPhotos() {
+        viewModelScope.launch { repository.setTelegramPhotos(!settings.value.telegramPhotos) }
+    }
+
+    fun toggleTidy() {
+        viewModelScope.launch { repository.setTidyOnScreenOff(!settings.value.tidyOnScreenOff) }
+    }
+
+    fun setKeepOpenApps(apps: Set<String>) {
+        viewModelScope.launch { repository.setKeepOpenApps(apps) }
+    }
+
+    fun toggleAutoAnswerStarred() {
+        viewModelScope.launch {
+            val on = !repository.settingsFlow.first().autoAnswerStarred
+            repository.setAutoAnswerStarred(on)
+            android.util.Log.i("TgCallManager", "auto-answer: setting switched ${if (on) "on" else "off"}")
+        }
+    }
+
+    fun toggleRestartSetupOnReboot() {
+        viewModelScope.launch { repository.setRestartSetupOnReboot(!settings.value.restartSetupOnReboot) }
     }
 
     fun completeSetup() {

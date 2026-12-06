@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tidy_title">Rangement</string>
+    <string name="tidy_toggle">Ranger quand l\'écran est éteint</string>
+    <string name="tidy_hint">Après 10 minutes écran éteint, le launcher revient à l\'écran d\'accueil et les applis qui ne servent plus sont fermées. Les applis qui jouent du son, guident ou sont en appel restent ouvertes.</string>
+    <string name="tidy_allow">Autoriser la fermeture des autres applis</string>
+    <string name="tidy_allow_hint">Ouvre les réglages d\'accessibilité d\'Android : choisissez « Senior Launcher : rangement » (sur Xiaomi dans « Applications téléchargées ») et activez-le.</string>
+    <string name="tidy_allowed">La fermeture des autres applis est autorisée</string>
+    <string name="tidy_keep">Applis à garder ouvertes (%1$d)</string>
+    <string name="tidy_keep_title">Garder ces applis ouvertes</string>
+    <string name="tidy_keep_hint">Les applis les plus utilisées restent aussi toujours ouvertes.</string>
+    <string name="tidy_done">Terminé</string>
+    <string name="tidy_ai_nano">Décide avec Gemini Nano sur ce téléphone (rien n\'est envoyé sur Internet).</string>
+    <string name="tidy_ai_downloading">Gemini Nano est en cours de téléchargement ; en attendant, des règles simples décident.</string>
+    <string name="tidy_ai_rules">Décide avec des règles simples (Gemini Nano n\'est pas disponible sur ce téléphone).</string>
+    <string name="tidy_chrome">Onglets Chrome : dans Chrome, touchez ⋮ → Paramètres → Onglets → « Déplacer vers la section Inactifs » et choisissez la durée la plus courte.</string>
+    <string name="tidy_a11y_label">Senior Launcher : rangement</string>
+    <string name="tidy_a11y_description">Ferme les applis qui ne servent plus après 10 minutes écran éteint et revient à l\'écran d\'accueil. Il voit seulement quelle appli est ouverte, jamais le contenu de l\'écran.</string>
+    <string name="tidy_setup_title">Fermer les applis inutilisées (facultatif)</string>
+    <string name="tidy_setup_desc">Choisissez « Senior Launcher : rangement » (sur Xiaomi dans « Applications téléchargées ») et activez-le. Les applis restées ouvertes sont fermées après 10 minutes écran éteint.</string>
+    <string name="tidy_setup_restricted">Interrupteur grisé ? Ouvrez Infos sur l\'appli de Senior Launcher → ⋮ → « Autoriser les paramètres restreints », puis réessayez.</string>
+</resources>

@@ -1,4 +1,6 @@
 package com.seniorenlauncher.ui.screens
+import com.seniorenlauncher.R
+import com.seniorenlauncher.util.i18n
 
 import android.Manifest
 import android.app.role.RoleManager
@@ -62,7 +64,10 @@ import coil.compose.AsyncImage
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.ui.components.ScreenHeader
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -73,7 +78,9 @@ data class CallLogEntry(
     val name: String?,
     val type: Int,
     val date: Long,
-    val duration: Long
+    val duration: Long,
+    /** Telegram user id when this was a Telegram call (call back over Telegram). */
+    val tgUserId: Long? = null
 )
 
 @Composable
@@ -94,7 +101,8 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
     val requiredPermissions = arrayOf(
         Manifest.permission.CALL_PHONE,
         Manifest.permission.READ_CONTACTS,
-        Manifest.permission.READ_CALL_LOG
+        Manifest.permission.READ_CALL_LOG,
+        Manifest.permission.WRITE_CALL_LOG
     )
 
     var permissionsGranted by remember {
@@ -115,14 +123,17 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
     val favorieten by dao.getAll().collectAsState(initial = emptyList())
     
     var allContacts by remember { mutableStateOf(emptyList<DeviceContact>()) }
+    // Calls per number (key: last 9 digits), for the "Most used" sort
+    var callCounts by remember { mutableStateOf(emptyMap<String, Int>()) }
     
     LaunchedEffect(settings.userPhoneNumber, permissionsGranted) {
         if (permissionsGranted) {
-            val deviceContacts = fetchAllDeviceContacts(localContext)
+            val deviceContacts = withContext(Dispatchers.IO) { fetchAllDeviceContacts(localContext) }
+            callCounts = withContext(Dispatchers.IO) { fetchCallCounts(localContext) }
             val myNumber = settings.userPhoneNumber ?: tryGetMyNumber(localContext)
             
             allContacts = if (myNumber != null) {
-                val me = DeviceContact("Ik (Mijn nummer)", myNumber, isMe = true)
+                val me = DeviceContact(i18n(R.string.ik_mijn_nummer), myNumber, isMe = true)
                 listOf(me) + deviceContacts.filter { !isNumberMatch(it.number, myNumber) }
             } else {
                 deviceContacts
@@ -131,7 +142,8 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
     }
 
     var phoneNumber by remember { mutableStateOf("") }
-    var activeTab by remember { mutableStateOf(PhoneTab.Dialer) }
+    // "Most used" is the first tab and the default
+    var activeTab by rememberSaveable { mutableStateOf(PhoneTab.MostUsed) }
     
     val matchedContact = favorieten.find { isNumberMatch(it.phoneNumber, phoneNumber) }
 
@@ -147,12 +159,13 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
         ) {
             ScreenHeader(
                 title = when(activeTab) {
-                    PhoneTab.Dialer -> "Telefoon"
-                    PhoneTab.Recents -> "Recent"
-                    PhoneTab.Contacts -> "Contacten"
+                    PhoneTab.MostUsed -> i18n(R.string.sort_most_used)
+                    PhoneTab.Dialer -> i18n(R.string.telefoon_2)
+                    PhoneTab.Recents -> i18n(R.string.recent)
+                    PhoneTab.Contacts -> i18n(R.string.contacten)
                 }, 
                 onBack = { 
-                    if (activeTab != PhoneTab.Dialer) activeTab = PhoneTab.Dialer 
+                    if (activeTab != PhoneTab.MostUsed) activeTab = PhoneTab.MostUsed
                     else onBack() 
                 }
             )
@@ -181,24 +194,31 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PhoneTabButton(
+                        icon = Icons.Default.Star,
+                        label = i18n(R.string.sort_most_used),
+                        isSelected = activeTab == PhoneTab.MostUsed,
+                        modifier = Modifier.weight(if (activeTab == PhoneTab.MostUsed) 2f else 1f),
+                        onClick = { activeTab = PhoneTab.MostUsed }
+                    )
+                    PhoneTabButton(
                         icon = Icons.Default.Dialpad,
-                        label = "TOETSEN",
+                        label = i18n(R.string.toetsen),
                         isSelected = activeTab == PhoneTab.Dialer,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(if (activeTab == PhoneTab.Dialer) 2f else 1f),
                         onClick = { activeTab = PhoneTab.Dialer }
                     )
                     PhoneTabButton(
                         icon = Icons.Default.History,
-                        label = "RECENT",
+                        label = i18n(R.string.recent_2),
                         isSelected = activeTab == PhoneTab.Recents,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(if (activeTab == PhoneTab.Recents) 2f else 1f),
                         onClick = { activeTab = PhoneTab.Recents }
                     )
                     PhoneTabButton(
                         icon = Icons.Default.Person,
-                        label = "LIJST",
+                        label = i18n(R.string.lijst),
                         isSelected = activeTab == PhoneTab.Contacts,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(if (activeTab == PhoneTab.Contacts) 2f else 1f),
                         onClick = { activeTab = PhoneTab.Contacts }
                     )
                 }
@@ -215,7 +235,7 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
                         shape = RoundedCornerShape(32.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("TOESTEMMING GEVEN", fontSize = 22.sp, fontWeight = FontWeight.Black)
+                        Text(i18n(R.string.toestemming_geven), fontSize = 22.sp, fontWeight = FontWeight.Black)
                     }
                 }
             } else {
@@ -245,10 +265,12 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
                                 }
                             )
                             PhoneTab.Recents -> RecentsList(onCall = { number -> makeDirectCall(localContext, number) })
-                            PhoneTab.Contacts -> AllContactsList(
+                            PhoneTab.MostUsed, PhoneTab.Contacts -> AllContactsList(
                                 favorieten = favorieten,
                                 initialContacts = allContacts,
                                 myNumber = settings.userPhoneNumber,
+                                callCounts = callCounts,
+                                sort = if (tab == PhoneTab.MostUsed) ContactSort.MostUsed else ContactSort.Alphabetical,
                                 onToggleFavorite = { contact ->
                                     scope.launch {
                                         val existing = favorieten.find { isNumberMatch(it.phoneNumber, contact.number) }
@@ -273,7 +295,9 @@ fun PhoneScreen(onNavigate: (String) -> Unit, onBack: () -> Unit, settingsVm: Se
     }
 }
 
-enum class PhoneTab { Dialer, Recents, Contacts }
+enum class PhoneTab { MostUsed, Dialer, Recents, Contacts }
+
+enum class ContactSort { MostUsed, Alphabetical }
 
 @Composable
 fun PhoneTabButton(icon: ImageVector, label: String, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
@@ -327,6 +351,20 @@ fun DialerContent(
     val context = LocalContext.current
     var showEmergencyConfirm by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+    // The local emergency number (911 in North America, 112 elsewhere).
+    val emergency = remember { emergencyNumber(context) }
+
+    // Size the keys from the space we really have, so the call row always fits on screen
+    // (the whole UI scales with the text-size setting). Keys never grow past 85dp.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val keyGap = 12.dp
+    // display (90 + 24) + contact name (~44) + spacer (16) + bottom margin (16)
+    val fixedH = 190.dp
+    val byHeight = (maxHeight - fixedH - keyGap * 3) / 5.3f   // 4 key rows + call row (1.3 key)
+    val byWidth = (maxWidth - keyGap * 4) / 3
+    val keySize = minOf(85.dp, byHeight, byWidth).coerceAtLeast(52.dp)
+    val callSize = minOf(110.dp, keySize * 1.3f)
+    val sideSize = minOf(80.dp, keySize)
 
     Column(
         modifier = Modifier
@@ -344,28 +382,37 @@ fun DialerContent(
             color = Color(0xFF1E293B).copy(alpha = 0.5f),
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text(
-                    text = formatPhoneNumberDisplay(phoneNumber),
-                    fontSize = if (phoneNumber.length > 10) 32.sp else 42.sp,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1
-                )
-                if (phoneNumber.isNotEmpty()) {
-                    IconButton(
-                        onClick = { onNumberChange(phoneNumber.dropLast(1)) },
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Backspace, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
+                // Same width as the delete button on the right, so the number stays centred.
+                Spacer(Modifier.width(48.dp))
+                BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    val shown = formatPhoneNumberDisplay(phoneNumber)
+                    // Bold digits are about 0.62 em wide: pick the largest size that fits on one line.
+                    val density = androidx.compose.ui.platform.LocalDensity.current
+                    val fit = with(density) { (maxWidth / (shown.length.coerceAtLeast(1) * 0.62f)).toSp() }
+                    val size = if (fit.value < 42f) fit else 42.sp
+                    Text(
+                        text = shown,
+                        fontSize = size,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    if (phoneNumber.isNotEmpty()) {
+                        IconButton(onClick = { onNumberChange(phoneNumber.dropLast(1)) }) {
+                            Icon(Icons.AutoMirrored.Filled.Backspace, null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
         }
 
         Text(
-            text = matchedContact?.name ?: if (phoneNumber.isEmpty()) "TOETS EEN NUMMER" else "ONBEKEND",
+            text = matchedContact?.name ?: if (phoneNumber.isEmpty()) i18n(R.string.toets_een_nummer) else i18n(R.string.onbekend_2),
             fontSize = 20.sp,
             fontWeight = FontWeight.Black,
             color = MaterialTheme.colorScheme.primary,
@@ -380,7 +427,7 @@ fun DialerContent(
             listOf("*", "0", "#")
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(keyGap)) {
             keys.forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -389,6 +436,7 @@ fun DialerContent(
                     row.forEach { key ->
                         DialerButton(
                             text = key,
+                            size = keySize,
                             onClick = { if (phoneNumber.length < 15) onNumberChange(phoneNumber + key) }
                         )
                     }
@@ -396,7 +444,7 @@ fun DialerContent(
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
 
         // Actions
         Row(
@@ -415,9 +463,9 @@ fun DialerContent(
             Surface(
                 onClick = onSendMessage,
                 interactionSource = interactionSourceSms,
-                modifier = Modifier.size(80.dp).scale(scaleSms),
+                modifier = Modifier.size(sideSize).scale(scaleSms),
                 shape = CircleShape,
-                color = Color(0xFF6366F1), // Indigo
+                color = Color(0xFF2563EB), // Blue
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                 shadowElevation = 8.dp
             ) {
@@ -437,7 +485,7 @@ fun DialerContent(
             Surface(
                 onClick = onCall,
                 interactionSource = interactionSourceCall,
-                modifier = Modifier.size(110.dp).scale(scaleCall),
+                modifier = Modifier.size(callSize).scale(scaleCall),
                 shape = CircleShape,
                 color = Color(0xFF10B981), // Emerald
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
@@ -459,43 +507,45 @@ fun DialerContent(
             Surface(
                 onClick = { showEmergencyConfirm = true },
                 interactionSource = interactionSource112,
-                modifier = Modifier.size(80.dp).scale(scale112),
+                modifier = Modifier.size(sideSize).scale(scale112),
                 shape = CircleShape,
                 color = Color(0xFFEF4444), // Red
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                 shadowElevation = 8.dp
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("112", fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color.White)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Icon(Icons.Default.LocalHospital, null, modifier = Modifier.size(sideSize * 0.32f), tint = Color.White)
+                    Text(emergency, fontWeight = FontWeight.Black, fontSize = 20.sp, color = Color.White, lineHeight = 22.sp)
                 }
             }
         }
         
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(16.dp))
+    }
     }
 
     if (showEmergencyConfirm) {
         AlertDialog(
             onDismissRequest = { showEmergencyConfirm = false },
             containerColor = Color(0xFF1E293B),
-            title = { Text("NOODNUMMER BELLEN?", color = Color.White, fontWeight = FontWeight.Black) },
-            text = { Text("Weet u zeker dat u 112 wilt bellen?", fontSize = 20.sp, color = Color.White.copy(alpha = 0.8f)) },
+            title = { Text(i18n(R.string.noodnummer_bellen), color = Color.White, fontWeight = FontWeight.Black) },
+            text = { Text(i18n(R.string.weet_u_zeker_dat_u_2), fontSize = 20.sp, color = Color.White.copy(alpha = 0.8f)) },
             confirmButton = {
                 Button(
                     onClick = {
                         showEmergencyConfirm = false
-                        makeDirectCall(context, "112")
+                        makeDirectCall(context, emergency, allowTelegram = false)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
                     modifier = Modifier.height(64.dp).fillMaxWidth(0.6f),
                     shape = RoundedCornerShape(20.dp)
                 ) {
-                    Text("JA, BEL NU", fontWeight = FontWeight.Black, fontSize = 20.sp)
+                    Text(i18n(R.string.ja_bel_nu), fontWeight = FontWeight.Black, fontSize = 20.sp)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEmergencyConfirm = false }) {
-                    Text("ANNULEREN", fontSize = 18.sp, color = Color.White)
+                    Text(i18n(R.string.annuleren), fontSize = 18.sp, color = Color.White)
                 }
             }
         )
@@ -503,7 +553,7 @@ fun DialerContent(
 }
 
 @Composable
-fun DialerButton(text: String, onClick: () -> Unit) {
+fun DialerButton(text: String, size: androidx.compose.ui.unit.Dp = 85.dp, onClick: () -> Unit) {
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -520,7 +570,7 @@ fun DialerButton(text: String, onClick: () -> Unit) {
         },
         interactionSource = interactionSource,
         modifier = Modifier
-            .size(85.dp)
+            .size(size)
             .scale(scale),
         shape = RoundedCornerShape(40.dp),
         color = Color(0xFF1E293B).copy(alpha = 0.5f),
@@ -556,7 +606,11 @@ fun RecentsList(onCall: (String) -> Unit) {
     } else {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(recents) { entry ->
-                CallLogItem(entry, onClick = { onCall(entry.number) })
+                CallLogItem(entry, onClick = {
+                    val tg = entry.tgUserId
+                    if (tg != null) com.seniorenlauncher.data.telegram.TgCallManager.start(context, tg, entry.name ?: "")
+                    else onCall(entry.number)
+                })
             }
         }
     }
@@ -596,13 +650,17 @@ fun CallLogItem(entry: CallLogEntry, onClick: () -> Unit) {
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = entry.name ?: entry.number,
+                    text = entry.name?.takeIf { it.isNotBlank() } ?: entry.number,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${formatCallTime(entry.date)} • ${entry.number}",
+                    text = formatCallTime(entry.date) + " • " + when {
+                        entry.tgUserId == null -> entry.number
+                        entry.number.startsWith("tg:") -> "Telegram"
+                        else -> "Telegram • ${entry.number}"
+                    },
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -617,6 +675,8 @@ fun AllContactsList(
     favorieten: List<QuickContact>,
     initialContacts: List<DeviceContact>,
     myNumber: String?,
+    callCounts: Map<String, Int> = emptyMap(),
+    sort: ContactSort = ContactSort.MostUsed,
     onToggleFavorite: (DeviceContact) -> Unit,
     onContactSelected: (String) -> Unit,
     onSetMyNumber: (String) -> Unit
@@ -626,6 +686,16 @@ fun AllContactsList(
 
     val filteredContacts = initialContacts.filter { 
         it.name.contains(searchQuery, ignoreCase = true) || isNumberMatch(it.number, searchQuery)
+    }.let { list ->
+        // "Me" always stays on top; the list arrives sorted A–Z from the contacts provider.
+        when (sort) {
+            ContactSort.Alphabetical -> list.sortedWith(compareByDescending<DeviceContact> { it.isMe }.thenBy { it.name.lowercase() })
+            ContactSort.MostUsed -> list.sortedWith(
+                compareByDescending<DeviceContact> { it.isMe }
+                    .thenByDescending { callCounts[callKey(it.number)] ?: 0 }
+                    .thenBy { it.name.lowercase() }
+            )
+        }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -633,7 +703,7 @@ fun AllContactsList(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            placeholder = { Text("Zoek op naam of nummer...", fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.5f)) },
+            placeholder = { Text(i18n(R.string.zoek_op_naam_of_nummer), fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.5f)) },
             leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
             shape = RoundedCornerShape(40.dp),
             colors = TextFieldDefaults.colors(
@@ -660,7 +730,7 @@ fun AllContactsList(
         ) {
             Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(12.dp))
-            Text("NIEUW CONTACT TOEVOEGEN", fontSize = 18.sp, fontWeight = FontWeight.Black)
+            Text(i18n(R.string.nieuw_contact_toevoegen), fontSize = 18.sp, fontWeight = FontWeight.Black)
         }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -691,7 +761,7 @@ fun ContactListItem(contact: DeviceContact, isFavorite: Boolean, onToggleFavorit
         onClick = onClick,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(40.dp),
-        color = if (contact.isMe) Color(0xFF6366F1).copy(alpha = 0.2f) else Color(0xFF1E293B).copy(alpha = 0.5f),
+        color = if (contact.isMe) Color(0xFF60A5FA).copy(alpha = 0.2f) else Color(0xFF1E293B).copy(alpha = 0.5f),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
         modifier = Modifier.fillMaxWidth().scale(scale)
     ) {
@@ -705,7 +775,7 @@ fun ContactListItem(contact: DeviceContact, isFavorite: Boolean, onToggleFavorit
                 )
             } else {
                 Box(
-                    Modifier.size(60.dp).background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)), CircleShape),
+                    Modifier.size(60.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(contact.name.take(1).uppercase(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Black)
@@ -778,12 +848,39 @@ fun fetchCallLog(context: Context): List<CallLogEntry> {
             val nameIdx = it.getColumnIndex(CallLog.Calls.CACHED_NAME)
             val typeIdx = it.getColumnIndex(CallLog.Calls.TYPE)
             val dateIdx = it.getColumnIndex(CallLog.Calls.DATE)
+            val accIdx = it.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
             while (it.moveToNext() && list.size < 50) {
-                list.add(CallLogEntry(it.getString(numIdx) ?: "", it.getString(nameIdx), it.getInt(typeIdx), it.getLong(dateIdx), 0))
+                val tg = if (accIdx >= 0) com.seniorenlauncher.data.telegram.TgCallLog.userIdFromAccount(it.getString(accIdx)) else null
+                list.add(CallLogEntry(it.getString(numIdx) ?: "", it.getString(nameIdx), it.getInt(typeIdx), it.getLong(dateIdx), 0, tg))
             }
         }
     } catch (e: Exception) {}
     return list
+}
+
+/** Key used to match numbers between the call log and contacts: the last 9 digits. */
+fun callKey(number: String): String = normalizeNumber(number).takeLast(9)
+
+/** Number of calls per number (outgoing, and incoming that were answered) over the recent call log. */
+fun fetchCallCounts(context: Context): Map<String, Int> {
+    val counts = mutableMapOf<String, Int>()
+    try {
+        context.contentResolver.query(
+            CallLog.Calls.CONTENT_URI,
+            arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.TYPE),
+            "${CallLog.Calls.TYPE} IN (${CallLog.Calls.OUTGOING_TYPE}, ${CallLog.Calls.INCOMING_TYPE})",
+            null, CallLog.Calls.DATE + " DESC"
+        )?.use {
+            var n = 0
+            while (it.moveToNext() && n++ < 1000) {
+                val num = it.getString(0) ?: continue
+                if (num.startsWith("tg:")) continue
+                val key = callKey(num)
+                if (key.isNotEmpty()) counts[key] = (counts[key] ?: 0) + 1
+            }
+        }
+    } catch (e: Exception) { }
+    return counts
 }
 
 fun fetchAllDeviceContacts(context: Context): List<DeviceContact> {
@@ -794,7 +891,7 @@ fun fetchAllDeviceContacts(context: Context): List<DeviceContact> {
         val numIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
         val photoIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
         while (it.moveToNext()) {
-            val name = it.getString(nameIdx) ?: "Onbekend"
+            val name = it.getString(nameIdx) ?: i18n(R.string.onbekend)
             val number = it.getString(numIdx) ?: ""
             val photo = if (photoIdx != -1) it.getString(photoIdx) else null
             if (number.isNotEmpty()) contacts.add(DeviceContact(name, number, photo))
@@ -803,8 +900,23 @@ fun fetchAllDeviceContacts(context: Context): List<DeviceContact> {
     return contacts.distinctBy { normalizeNumber(it.number) }
 }
 
-fun makeDirectCall(context: Context, number: String) {
+fun makeDirectCall(context: Context, number: String, allowTelegram: Boolean = true) {
     if (number.isEmpty()) return
+    // Telegram first when there is no SIM or the settings ask for it (in-app call, then the official
+    // Telegram app); otherwise a normal call. Emergency/short numbers always use the phone network.
+    if (allowTelegram) {
+        com.seniorenlauncher.util.TelegramCalls.placeCall(context, number) { placePhoneCall(context, number) }
+        return
+    }
+    placePhoneCall(context, number)
+}
+
+private fun placePhoneCall(context: Context, number: String) {
+    // Emergency call: the call-back must ring even if the phone was on silent.
+    val digits = number.filter { it.isDigit() }
+    if (digits in setOf("112", "911", "999", "000", "110", "101", "102", "103", "15", "17", "18", "155", "190", "193", "197", "08", "100") ||
+        digits == emergencyNumber(context)
+    ) com.seniorenlauncher.util.EmergencyAudio.enable(context)
     val uri = Uri.parse("tel:${Uri.encode(number)}")
     try {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
@@ -846,8 +958,8 @@ fun DefaultDialerBanner(onRequest: () -> Unit) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Warning, null, tint = Color(0xFFEF4444))
             Spacer(Modifier.width(16.dp))
-            Text("Stel in als standaard beller.", Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color.White)
-            Button(onClick = onRequest, shape = RoundedCornerShape(20.dp)) { Text("FIX", fontWeight = FontWeight.Black) }
+            Text(i18n(R.string.stel_in_als_standaard_beller), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Button(onClick = onRequest, shape = RoundedCornerShape(20.dp)) { Text(i18n(R.string.fix), fontWeight = FontWeight.Black) }
         }
     }
 }

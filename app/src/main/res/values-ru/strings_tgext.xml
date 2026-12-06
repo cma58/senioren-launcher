@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="set_tg_photos">Фото в чатах Telegram</string>
+    <string name="set_tg_photos_hint">Показывать фото от родных и разрешить отправку фото с камеры или из галереи.</string>
+    <string name="set_auto_answer">Автоответ на звонки Telegram от избранных</string>
+    <string name="set_auto_answer_hint">Через 5 секунд, на громкой связи. Отметьте контакт звёздочкой в приложении «Контакты».</string>
+    <string name="tgc_missed_title">Пропущенный звонок Telegram</string>
+    <string name="tgc_missed_text">%1$s звонил(а) вам</string>
+    <string name="tgc_call_back">ПЕРЕЗВОНИТЬ</string>
+    <string name="tgc_auto_answer">Автоматический ответ через %1$d…</string>
+    <string name="tg_keepalive_channel">Подключение Telegram</string>
+    <string name="tg_keepalive_text">Telegram подключён, звонки и сообщения будут приходить.</string>
+    <string name="tg_send_photo">Отправить фото</string>
+    <string name="tg_photo_caption_none">Фото</string>
+</resources>
