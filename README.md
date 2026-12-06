@@ -1,4 +1,4 @@
-# 📱 Senioren Launcher 🛡️ (v1.0.0)
+# 📱 Senioren Launcher 🛡️ (v1.3.1)
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/cma58/senioren-launcher)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
@@ -17,7 +17,7 @@
 The **Senioren Launcher** is part of a 2-app ecosystem designed for maximum safety and peace of mind.
 
 1.  **Senioren Launcher** (this app): Installed on the **senior's phone**. It provides a simple, safe interface and executes remote commands via secure SMS.
-2.  **[Senioren Beheerder](https://github.com/cma58/SeniorenBeheerder)**: Installed on the **caregiver's phone**. It acts as a remote dashboard to monitor status, location, and settings via encrypted SMS commands.
+2.  **[Seniorenlauncher Nanny](https://github.com/yhurynovich/senioren-launcher-nanny)**: Installed on the **caregiver's phone**. It acts as a remote dashboard to monitor status, location, and settings via encrypted SMS commands.
 
 ---
 
