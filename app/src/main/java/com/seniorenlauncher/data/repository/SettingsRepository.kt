@@ -26,7 +26,16 @@ class SettingsRepository(private val context: Context) {
         val BATTERY_ALERT = booleanPreferencesKey("battery_alert")
         val CHARGING_REMINDER = booleanPreferencesKey("charging_reminder")
         val SCAM_PROTECTION = booleanPreferencesKey("scam_protection")
+        /** Old plain-text PIN: only read once, to convert it to [PIN_HASH]. */
         val PIN_CODE = stringPreferencesKey("pin_code")
+        /** "p1$iterations$salt$hash" (PBKDF2-HMAC-SHA256); absent = no PIN chosen yet (factory PIN [DEFAULT_PIN]). */
+        val PIN_HASH = stringPreferencesKey("pin_hash")
+        val PIN_FAILS = intPreferencesKey("pin_fails")
+        val PIN_LOCKED_UNTIL = longPreferencesKey("pin_locked_until")
+        const val DEFAULT_PIN = "1234"
+        private const val PIN_ITERATIONS = 20_000
+        /** Wrong PINs before the keypad waits; the wait doubles from 30 s up to 15 min. */
+        private const val PIN_FREE_TRIES = 5
         val SETTINGS_LOCKED = booleanPreferencesKey("settings_locked")
         val VISIBLE_APPS = stringPreferencesKey("visible_apps")
         val APP_MAPPINGS = stringPreferencesKey("app_mappings")
@@ -63,7 +72,7 @@ class SettingsRepository(private val context: Context) {
             batteryAlertEnabled = prefs[BATTERY_ALERT] ?: true,
             chargingReminderEnabled = prefs[CHARGING_REMINDER] ?: true,
             scamProtectionEnabled = prefs[SCAM_PROTECTION] ?: false,
-            pinCode = prefs[PIN_CODE] ?: "1234",
+            pinIsSet = prefs[PIN_HASH] != null || prefs[PIN_CODE].let { it != null && it != DEFAULT_PIN },
             settingsLocked = prefs[SETTINGS_LOCKED] ?: false,
             appOrder = prefs[APP_ORDER]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
             visibleApps = prefs[VISIBLE_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: AppSettings().visibleApps,
@@ -102,7 +111,6 @@ class SettingsRepository(private val context: Context) {
             prefs[BATTERY_ALERT] = updated.batteryAlertEnabled
             prefs[CHARGING_REMINDER] = updated.chargingReminderEnabled
             prefs[SCAM_PROTECTION] = updated.scamProtectionEnabled
-            prefs[PIN_CODE] = updated.pinCode ?: "1234"
             prefs[SETTINGS_LOCKED] = updated.settingsLocked
             prefs[VISIBLE_APPS] = updated.visibleApps.joinToString(",")
             prefs[HAS_COMPLETED_SETUP] = updated.hasCompletedSetup
@@ -224,8 +232,88 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setPinCode(pin: String) {
-        context.dataStore.edit { it[PIN_CODE] = pin }
+        val hash = hashPin(pin)
+        context.dataStore.edit {
+            it[PIN_HASH] = hash
+            it.remove(PIN_CODE)
+            it.remove(PIN_FAILS)
+            it.remove(PIN_LOCKED_UNTIL)
+        }
     }
+
+    /** True once the helper chose a PIN (in the setup, in Settings or by SMS #PIN). */
+    suspend fun isPinSet(): Boolean = settingsFlow.first().pinIsSet
+
+    /** Is this the PIN? Without a chosen PIN the factory PIN [DEFAULT_PIN] opens the settings. No attempt limit: see [checkPin]. */
+    suspend fun pinMatches(pin: String): Boolean {
+        val stored = storedPinHash() ?: return pin == DEFAULT_PIN
+        return verifyPin(pin, stored)
+    }
+
+    sealed class PinCheck {
+        object Ok : PinCheck()
+        object Wrong : PinCheck()
+        /** Too many wrong PINs: the keypad waits [seconds]. */
+        data class Locked(val seconds: Int) : PinCheck()
+    }
+
+    /** PIN typed on the phone: after [PIN_FREE_TRIES] wrong ones, each next try waits longer (kept across restarts). */
+    suspend fun checkPin(pin: String): PinCheck {
+        val now = System.currentTimeMillis()
+        val until = context.dataStore.data.first()[PIN_LOCKED_UNTIL] ?: 0L
+        if (until > now) return PinCheck.Locked(((until - now + 999) / 1000).toInt())
+        if (pinMatches(pin)) {
+            context.dataStore.edit { it.remove(PIN_FAILS); it.remove(PIN_LOCKED_UNTIL) }
+            return PinCheck.Ok
+        }
+        var wait = 0
+        context.dataStore.edit {
+            val fails = (it[PIN_FAILS] ?: 0) + 1
+            it[PIN_FAILS] = fails
+            if (fails >= PIN_FREE_TRIES) {
+                wait = minOf(30 shl minOf(fails - PIN_FREE_TRIES, 5), 15 * 60)
+                it[PIN_LOCKED_UNTIL] = now + wait * 1000L
+            }
+        }
+        return if (wait > 0) PinCheck.Locked(wait) else PinCheck.Wrong
+    }
+
+    /** The stored hash; converts an old plain-text PIN on first use (a never-changed "1234" counts as not chosen). */
+    private suspend fun storedPinHash(): String? {
+        val prefs = context.dataStore.data.first()
+        prefs[PIN_HASH]?.let { return it }
+        val old = prefs[PIN_CODE] ?: return null
+        if (old == DEFAULT_PIN) { context.dataStore.edit { it.remove(PIN_CODE) }; return null }
+        val hash = hashPin(old)
+        context.dataStore.edit { it[PIN_HASH] = hash; it.remove(PIN_CODE) }
+        return hash
+    }
+
+    /** Called at app start: removes the plain-text PIN from storage. */
+    suspend fun migratePin() { storedPinHash() }
+
+    private suspend fun hashPin(pin: String): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        val salt = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        "p1$" + PIN_ITERATIONS + "$" + b64(salt) + "$" + b64(pbkdf2(pin, salt, PIN_ITERATIONS))
+    }
+
+    private suspend fun verifyPin(pin: String, stored: String): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        val parts = stored.split('$')
+        if (parts.size != 4 || parts[0] != "p1") return@withContext false
+        val iterations = parts[1].toIntOrNull() ?: return@withContext false
+        val salt = android.util.Base64.decode(parts[2], android.util.Base64.NO_WRAP)
+        val expected = android.util.Base64.decode(parts[3], android.util.Base64.NO_WRAP)
+        java.security.MessageDigest.isEqual(pbkdf2(pin, salt, iterations), expected)
+    }
+
+    private fun pbkdf2(pin: String, salt: ByteArray, iterations: Int): ByteArray {
+        val spec = javax.crypto.spec.PBEKeySpec(pin.toCharArray(), salt, iterations, 256)
+        return try {
+            javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally { spec.clearPassword() }
+    }
+
+    private fun b64(bytes: ByteArray) = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
 
     suspend fun setSettingsLocked(locked: Boolean) {
         context.dataStore.edit { it[SETTINGS_LOCKED] = locked }

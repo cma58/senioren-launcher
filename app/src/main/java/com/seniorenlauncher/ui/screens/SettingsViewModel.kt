@@ -196,7 +196,7 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setPrivacyAccepted(true) }
     }
 
-    fun verifyPin(pin: String): Boolean = pin == (settings.value.pinCode ?: "1234")
+    suspend fun checkPin(pin: String): com.seniorenlauncher.data.repository.SettingsRepository.PinCheck = repository.checkPin(pin)
 
     fun setUserPhoneNumber(number: String?) {
         viewModelScope.launch { repository.setUserPhoneNumber(number) }

@@ -28,7 +28,7 @@ class AlarmReceiver : BroadcastReceiver() {
         // Gebruik het centrale kanaal uit LauncherApp voor consistentie en Android 16 betrouwbaarheid
         val channelId = LauncherApp.CH_ALARM
 
-        val fullScreenIntent = Intent(context, MainActivity::class.java).apply {
+        val fullScreenIntent = com.seniorenlauncher.util.NavIntents.main(context).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("NAVIGATE_TO", "alarm_trigger")
             putExtra("ALARM_LABEL", label)

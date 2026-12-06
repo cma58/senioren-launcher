@@ -520,14 +520,15 @@ fun SecuritySetupScreen(onNext: () -> Unit, settingsVm: SettingsViewModel) {
         
         Spacer(Modifier.height(24.dp))
         
+        // A PIN is required: without one the factory PIN 1234 opens the settings and SMS commands
+        // that change the phone stay refused.
         Button(
             onClick = {
-                if (pin.length == 4) {
-                    settingsVm.setPinCode(pin)
-                    settingsVm.lockSettings()
-                }
+                settingsVm.setPinCode(pin)
+                settingsVm.lockSettings()
                 onNext()
             },
+            enabled = pin.length == 4,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(70.dp),

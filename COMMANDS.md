@@ -8,6 +8,21 @@ This page contains all available commands to manage the Senior Launcher remotely
 
 ---
 
+## 🔒 Security: the PIN
+
+- Your number must match an SOS contact's number **in full**. If you have a foreign number, save it on the senior's phone in international format (`+32 470 …`).
+- **Commands that change something need the helper's PIN as the first word**, for example `#1234 #VEILIG ON` or `#1234 #STIL ON #VOLUME 8`. The PIN is the one chosen in the setup wizard (or later with `#1234 #PIN 5678`).
+- **Commands that only ask for information or help find the phone work without the PIN:** `#WAAR`, `#STATUS`, `#STAPPEN`, `#INFO_PLUS`, `#NETWERK`, `#PRIVACY`, `#LAATSTE_OPROEP`, `#AGENDA_VANDAAG`, `#WEKKERS_LIJST`, `#APP_LIJST`, `#HULP`, `#PING`, `#BEL_TERUG`, `#LAMP ON/OFF`, `#KNIPPER`, `#ZOEK`, `#GELUID`. Their replies only ever go to your own number.
+- If no PIN was ever chosen, commands that change something are refused until one is set on the phone.
+- After 3 wrong PINs, commands that need the PIN are refused for an hour. At most 20 command messages an hour are accepted.
+- The senior sees a notification "Changed remotely" naming you and the commands. The PIN is replaced by `#****` in the senior's Messages app.
+- **Also over Telegram:** send the same commands as a Telegram message to the senior (a private chat, not a group). Your Telegram account's number must be an SOS contact's number; Telegram vouches for it, so it can't be faked like an SMS sender. Same PIN rules; the reply comes back in the chat, and your command message is removed from the senior's side of the chat (it may contain the PIN). Commands that arrive more than 10 minutes late are not run. `#BEL_TERUG` over Telegram calls you back over Telegram.
+- `ON`/`OFF` and `AAN`/`UIT` both work.
+- Replies come in the language set on the senior's phone; the commands themselves stay the same in every language.
+- **Senioren Launcher Nanny** (the caregiver app) does all of this for you: enter the PIN once in its *Settings*, and it adds it to every command.
+
+---
+
 ## 🛡️ 1. Safety & Location
 Crucial for the senior's safety and immediate assistance.
 
@@ -36,7 +51,7 @@ Restore settings the senior may have changed by accident.
 | **`#HELDER [1-10]`** | Sets screen brightness (scale 1-10). *Example: `#HELDER 10`* | If the screen is too dark to read. |
 | **`#SCHERM_TIJD [min]`**| Sets screen timeout (1, 2, 5, or MAX). *Example: `#SCHERM_TIJD 5`* | Keep screen on longer for easier reading. |
 | **`#RESTART`** | Restarts the Senior Launcher app. | To resolve minor UI glitches remotely. |
-| **`#UPDATE_CHECK`** | Forces the app to check for security updates. | Ensure latest Android 16 compatibility. |
+| **`#UPGRADE`** | Installs the newest launcher version from GitHub (PIN needed). Replies at once, and again when it is installed, when the senior has to tap "Update", or if it failed. Waits if a call or SOS is going on. `#UPDATE_CHECK` does the same. | Keep the phone up to date without visiting. |
 
 ---
 
@@ -48,7 +63,7 @@ Adjust the interface to the senior's needs.
 | **`#LETTER [1-5]`** | Sets text size (1 is normal, 5 is huge). *Example: `#LETTER 4`* | Better readability for failing eyesight. |
 | **`#THEMA [1-3]`** | 1: Classic, 2: High Contrast, 3: Light. *Example: `#THEMA 2`* | Improve visibility for visual impairments. |
 | **`#SLOT ON/OFF`** | Locks or unlocks the settings button. | Prevents accidental configuration changes. |
-| **`#PIN [code]`** | Changes the 4-digit security PIN. *Example: `#PIN 1234`* | Update access for caregivers. |
+| **`#PIN [code]`** | Changes the 4-digit security PIN. *Example: `#1234 #PIN 5678` (old PIN first)* | Update access for caregivers. |
 | **`#OPEN [name]`** | Opens a specific app on the foreground. *Example: `#OPEN Photos`* | Help the senior find a specific function. |
 | **`#NOTIFICATIES_WEG`**| Clears all active notifications from the status bar. | Remove confusing icons and popups. |
 
@@ -98,7 +113,7 @@ Manage the contact list remotely.
 
 | Command | Action | Situation |
 |:---|:---|:---|
-| **`LAUN_ZOEK`** | The phone shouts "I am here!" and vibrates at maximum. | To find a lost phone nearby. |
+| **`#ZOEK`** | The phone shouts "I am here!" and vibrates at maximum. | To find a lost phone nearby. |
 | **`#LAMP ON/OFF`** | Turns the flashlight on or off. | Help the senior in the dark. |
 | **`#LAMP_AUTO [min]`**| Turns flashlight on for X minutes. | *Example: `#LAMP_AUTO 5`* |
 | **`#KNIPPER`** | Makes the flashlight blink 10 times. | A visual signal to find the phone. |

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12+: what goes into Google backup and phone-to-phone transfer. Never the Telegram session
+    (TDLib keeps the account's login keys in files/tdlib: a copy is a signed-in account), nor the
+    per-install security state (trusted-intent token, SMS command limits). See backup_rules.xml for
+    Android 11 and older.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="tdlib/" />
+        <exclude domain="sharedpref" path="nav_guard.xml" />
+        <exclude domain="sharedpref" path="remote_commands.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="tdlib/" />
+        <exclude domain="sharedpref" path="nav_guard.xml" />
+        <exclude domain="sharedpref" path="remote_commands.xml" />
+    </device-transfer>
+</data-extraction-rules>

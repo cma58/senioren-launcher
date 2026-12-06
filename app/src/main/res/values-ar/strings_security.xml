@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Security: PIN lockout, SMS remote command notice -->
+<resources>
+    <string name="pin_locked_wait">محاولات كثيرة جدًا. حاول مرة أخرى بعد %1$d ثانية.</string>
+    <string name="remote_cmd_title">تم التغيير عن بُعد</string>
+    <string name="remote_cmd_text">قام %1$s بتغيير الهاتف عبر رسالة SMS: %2$s</string>
+</resources>

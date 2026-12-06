@@ -28,7 +28,7 @@ class TgKeepAliveService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(this, 0, com.seniorenlauncher.util.NavIntents.main(this), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(this, LauncherApp.CH_TG_KEEPALIVE)
             .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
             .setContentTitle("Telegram")

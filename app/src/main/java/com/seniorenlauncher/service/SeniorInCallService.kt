@@ -143,7 +143,7 @@ class SeniorInCallService : InCallService() {
                 _callState.value = call.state
                 
                 try {
-                    val intent = Intent(this@SeniorInCallService, MainActivity::class.java).apply {
+                    val intent = com.seniorenlauncher.util.NavIntents.main(this@SeniorInCallService).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         putExtra("NAVIGATE_TO", "incoming_call")
                     }

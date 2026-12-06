@@ -61,7 +61,7 @@ class FallDetectionService : Service(), SensorEventListener {
     private fun onFall() {
         (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator).vibrate(VibrationEffect.createWaveform(longArrayOf(0,500,200,500),-1))
         
-        val intent = Intent(this, com.seniorenlauncher.MainActivity::class.java).apply {
+        val intent = com.seniorenlauncher.util.NavIntents.main(this).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             putExtra("NAVIGATE_TO", "fall_detected")
         }

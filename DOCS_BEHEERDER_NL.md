@@ -27,18 +27,19 @@ Om de telefoon op afstand te kunnen beheren, moet uw nummer herkend worden als e
 1.  **Open Contacten:** Tik op het scherm van de senior op de knop **"Contacten"**.
 2.  **Contact toevoegen:** Voeg uzelf toe (of bewerk uw bestaande contact).
 3.  **Ster-markering:** Zorg dat u bent gemarkeerd als een **Favoriet/SOS contact** (meestal door op het sterretje bij de naam te tikken). 
-4.  **Nummerherkenning:** Voer uw nummer in. De app herkent alle formaten automatisch:
-    *   Lokaal: `0487123456`
-    *   Internationaal: `+32487123456` of `0032487123456`
+4.  **Nummerherkenning:** Voer uw nummer in. Lokale en internationale schrijfwijzen van hetzelfde nummer worden herkend, maar het **hele** nummer moet kloppen (niet alleen de laatste cijfers):
+    *   Lokaal: `0487123456` (een nummer uit het land van de simkaart van de senior)
+    *   Internationaal: `+32487123456` of `0032487123456` (gebruik dit altijd voor een nummer uit een ander land)
 5.  **Testen:** Stuur een SMS met de tekst `#PING` vanaf uw telefoon naar de senior. Als u een bevestiging ziet op hun scherm, is de koppeling geslaagd.
 
 ---
 
 ## 🔑 Pincode van de instellingen
-- **Standaard pincode: `1234`.** In de installatiewizard (stappen voor de mantelzorger) kunt u een eigen pincode kiezen. Tot die tijd werkt `1234`.
+- **De installatiewizard vraagt om een pincode van 4 cijfers** (stappen voor de mantelzorger); overslaan kan niet. Op telefoons die met een oudere versie zijn ingesteld werkt `1234` tot er een pincode is gekozen, en tot dan worden sms-commando's die iets wijzigen geweigerd.
+- De pincode wordt alleen als gezouten hash bewaard. **Na 5 verkeerde pincodes** wacht het toetsenbord 30 seconden, daarna na elke volgende fout langer (tot 15 minuten).
 - **Vergrendelen:** het menu vraagt pas om de pincode nadat u onderaan *Instellingen* op **"Menu vergrendelen"** tikt.
-- **Op afstand wijzigen:** stuur vanaf een SOS-contact een SMS `#PIN 5678` (zie [COMMANDS_NL.md](COMMANDS_NL.md)).
-- **Pincode vergeten:** stuur `#PIN` met een nieuwe code vanaf een SOS-contact, of installeer de app opnieuw (alle instellingen worden gewist).
+- **Op afstand wijzigen:** stuur vanaf een SOS-contact een SMS `#1234 #PIN 5678`: eerst de huidige pincode, dan de nieuwe (zie [COMMANDS_NL.md](COMMANDS_NL.md)).
+- **Pincode vergeten:** per sms herstellen kan niet meer (dan zou iedereen die uw nummer vervalst de telefoon kunnen overnemen). Wis de gegevens van de app of installeer hem opnieuw (alle instellingen worden gewist) en doorloop de installatiewizard opnieuw.
 
 ### 💬 Telegram (berichten en bellen)
 Telegram zit in de launcher ingebouwd, zodat de senior de Telegram-app niet hoeft te leren. Telegram-chats staan in **Berichten** naast de sms-gesprekken, en Telegram-gesprekken gebruiken het eigen grote belscherm van de launcher.
@@ -56,7 +57,7 @@ Telegram zit in de launcher ingebouwd, zodat de senior de Telegram-app niet hoef
 - Tijdens het gesprek: luidspreker, microfoon (dempen), **camera aanzetten** en ophangen. Het scherm gaat uit als de telefoon tegen het oor wordt gehouden.
 - **Videogesprekken:** de ander vult het scherm; het eigen beeld staat klein in een hoek en kan met de vinger worden verschoven. Knoppen: camera aan/uit, **andere camera** (voor/achter), luidspreker, microfoon, ophangen. Het knoppenpaneel klapt in met het handvat erboven (of door op het beeld te tikken); **Ophangen** blijft altijd zichtbaar. Videogesprekken beginnen op de luidspreker.
 - **Inkomende Telegram-oproepen** gaan over met de gewone beltoon en openen een schermvullend scherm met **Opnemen / Weigeren**, ook op het vergrendelscherm. De launcher houdt Telegram op de achtergrond verbonden (een kleine stille melding "Telegram is verbonden…"), zodat oproepen ook binnenkomen als het scherm uit is.
-- **Automatisch opnemen voor favorieten:** *Instellingen* → Bellen → **"Telegram-oproepen van favorieten automatisch opnemen"** (standaard uit). Belt een favoriet (ster in de Contacten-app van de telefoon) via Telegram, dan wordt na 5 seconden opgenomen op de luidspreker; het scherm telt af. Handig als de senior niet bij de telefoon kan.
+- **Automatisch opnemen voor favorieten:** *Instellingen* → Bellen → **"Telegram-oproepen van favorieten automatisch opnemen"** (standaard uit). Belt een favoriet (ster in de Contacten-app van de telefoon) via Telegram, dan wordt na 5 seconden opgenomen op de luidspreker; het scherm telt af. Handig als de senior niet bij de telefoon kan. De beller wordt alleen herkend aan het telefoonnummer dat Telegram doorgeeft (of door de nummers van favorieten in Telegram op te zoeken), nooit aan de naam. Een video-oproep wordt opgenomen met de **camera van de senior uit**; die kan hem zelf aanzetten.
 - **Oproepgeschiedenis:** Telegram-oproepen staan in de geschiedenis van het Telefoon-scherm naast gewone oproepen; een gemiste Telegram-oproep geeft de melding **"Gemiste Telegram-oproep"** met **TERUGBELLEN**.
 - Voor Android zijn Telegram-oproepen echte oproepen: een bluetooth-headset of carkit kan opnemen en ophangen, en muziek pauzeert.
 - Telegram versleutelt gesprekken end-to-end.
@@ -82,7 +83,7 @@ Als de senior op SOS drukt (of een val wordt gedetecteerd):
 **Voor de SOS-contacten (beheerders): zorg dat de senior doorkomt als uw telefoon op stil staat.**
 - **iPhone:** Contacten → de senior → Wijzig → Beltoon → zet **Noodgevallen omzeilen** aan (ook bij Berichttoon).
 - **Android:** markeer het contact als favoriet en sta in Niet storen oproepen en berichten van **favorieten** toe, en zet **herhaalde bellers** aan. SOS belt binnen enkele minuten opnieuw, zodat "herhaalde bellers" het laat overgaan.
-- **Alarm voor beheerders:** installeer Senioren Launcher ook op uw eigen telefoon (u hoeft hem niet als startscherm te gebruiken; open hem één keer en sta sms toe). Elk SOS-bericht begint met 🆘; komt er een binnen, dan geeft uw telefoon een **luid alarm**, ook op stil, met **Terugbellen**, **Kaart openen** en **Alarm stoppen**.
+- **Alarm voor beheerders:** installeer Senioren Launcher ook op uw eigen telefoon (u hoeft hem niet als startscherm te gebruiken; open hem één keer en sta sms toe). Elk SOS-bericht begint met 🆘; komt er een binnen, dan geeft uw telefoon een **luid alarm**, ook op stil, met **Terugbellen**, **Kaart openen** en **Alarm stoppen**. **Sla het nummer van de senior op in uw contacten** (internationaal formaat als het buitenlands is): 🆘-berichten van niet-opgeslagen nummers worden genegeerd, en er klinken maximaal 5 alarmen per uur.
 
 **Benodigde toestemmingen** (de wizard vraagt de meeste): toegang tot Niet storen (*Instellingen → Apps → Speciale app-toegang → Toegang tot Niet storen → Senioren Launcher*), toegang tot meldingen, en op **Xiaomi/Redmi/POCO**-telefoons **Autostart** voor de launcher (*Instellingen → Apps → Apps beheren → Senioren Launcher → Autostart*). Zonder Autostart blokkeert MIUI de meldingendienst: dan werken "Alles wissen" en het verbergen van de belmelding van de Telegram-app niet.
 
@@ -125,7 +126,7 @@ Stuur een SMS naar de senior met een van de volgende codes. De app reageert dire
 | | `#WIFI AAN` / `#WIFI UIT` | Beheer de internetverbinding. |
 | | `#STIL AAN` / `#STIL UIT` | Schakel de stille modus (Niet Storen). |
 | **Beheer** | `#PRIVACY` | Ontvang een overzicht van de privacy-instellingen. |
-| | `#UPDATE_CHECK` | Forceer een controle op beschikbare app-updates. |
+| | `#UPGRADE` | Installeer nu de nieuwste versie (PIN nodig); u krijgt antwoord als het klaar is. `#UPDATE_CHECK` doet hetzelfde. Commando's werken ook als Telegram-bericht, zie [COMMANDS_NL.md](COMMANDS_NL.md). |
 | | `#RESTART` | Herstart de launcher app. |
 | | `#THEMA [1, 2 of 3]` | Wijzig thema (1=Klassiek, 2=Hoog Contrast, 3=Licht). |
 

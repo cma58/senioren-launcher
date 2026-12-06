@@ -20,6 +20,7 @@ import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.MainActivity
 import com.seniorenlauncher.R
 import com.seniorenlauncher.service.SOSService
+import com.seniorenlauncher.util.PhoneMatch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,15 +45,53 @@ object CaregiverAlarm {
 
     fun isSosMessage(body: String) = body.trimStart().startsWith(SOSService.SOS_MARKER.trim())
 
+    /**
+     * Only a number saved on this phone (Android contacts or the launcher's own contacts), compared in full,
+     * may sound the alarm: anyone can send an SMS starting with 🆘, and a sender can be faked only
+     * if they know whose number to fake.
+     */
+    suspend fun isKnownSender(context: Context, number: String): Boolean {
+        val ctx = context.applicationContext
+        if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.READ_CONTACTS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try {
+                ctx.contentResolver.query(
+                    Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+                    arrayOf(ContactsContract.PhoneLookup.NUMBER), null, null, null
+                )?.use { c -> while (c.moveToNext()) if (PhoneMatch.same(ctx, number, c.getString(0))) return true }
+            } catch (e: Exception) { Log.w(TAG, "contacts lookup", e) }
+        }
+        return try {
+            LauncherApp.instance.database.contactDao().getAllSync().any { PhoneMatch.same(ctx, number, it.phoneNumber) }
+        } catch (e: Exception) { Log.w(TAG, "launcher contacts", e); false }
+    }
+
+    /** Alarms started in the last hour (at most [MAX_PER_HOUR], so a flood of 🆘 messages can't keep it ringing). */
+    private val recentAlarms = ArrayDeque<Long>()
+    private const val MAX_PER_HOUR = 5
+
+    @Synchronized
+    private fun allowAnotherAlarm(): Boolean {
+        val now = System.currentTimeMillis()
+        while (recentAlarms.isNotEmpty() && now - recentAlarms.first() > 60 * 60 * 1000L) recentAlarms.removeFirst()
+        if (recentAlarms.size >= MAX_PER_HOUR) return false
+        recentAlarms.addLast(now)
+        return true
+    }
+
     fun trigger(context: Context, number: String, body: String) {
         val ctx = context.applicationContext
+        if (_alert.value == null && !allowAnotherAlarm()) {
+            Log.w(TAG, "SOS from ${PhoneMatch.mask(number)} ignored: $MAX_PER_HOUR alarms in the last hour already")
+            return
+        }
         val text = body.trimStart().removePrefix(SOSService.SOS_MARKER.trim()).trim()
         val map = Regex("https://www\\.google\\.com/maps\\?q=[-0-9.,]+").find(text)?.value
         _alert.value = Alert(number, contactName(ctx, number), text, map)
-        Log.i(TAG, "SOS received from $number")
+        Log.i(TAG, "SOS received from ${PhoneMatch.mask(number)}")
         startSound(ctx)
 
-        val open = Intent(ctx, MainActivity::class.java).apply {
+        val open = com.seniorenlauncher.util.NavIntents.main(ctx).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra("NAVIGATE_TO", MainActivity.NAV_CAREGIVER_SOS)
         }

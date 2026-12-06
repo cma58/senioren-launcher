@@ -61,7 +61,7 @@ object TgCallLog {
     /** "Missed Telegram call — Anna tried to call you" with a Call back button. */
     fun notifyMissed(context: Context, call: TgCall) {
         try {
-            val open = Intent(context, MainActivity::class.java).apply {
+            val open = com.seniorenlauncher.util.NavIntents.main(context).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 putExtra("NAVIGATE_TO", NAV_CALL_BACK)
                 putExtra("TG_USER_ID", call.userId)
@@ -86,24 +86,21 @@ object TgCallLog {
     }
 
     /**
-     * Is this Telegram caller a starred Android contact? Several ways, because Telegram often hides the
-     * caller's number (their privacy setting):
-     * 1./2. the caller's number from Telegram, looked up in the contacts;
-     * 3. the caller's name equal to a starred contact's name;
-     * 4. each starred contact's numbers, looked up in Telegram (as when calling them), compared by user id.
+     * Is this Telegram caller a starred Android contact? Only proofs Telegram itself vouches for count:
+     * 1. the caller's number as Telegram reports it (verified by Telegram), equal in full to a starred number;
+     * 2. each starred number looked up in Telegram (as when calling them), compared by user id.
+     * Never the caller's name: anyone can call themselves "Anna" in Telegram, and an auto-answered call
+     * opens the microphone in the senior's room.
      */
-    suspend fun isStarredCaller(context: Context, userId: Long, phone: String, name: String = ""): Boolean {
+    suspend fun isStarredCaller(context: Context, userId: Long, phone: String): Boolean {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
             Log.w(TAG, "auto-answer: no contacts permission"); return false
         }
         if (isStarred(context, phone)) { Log.i(TAG, "auto-answer: caller's number is a starred contact"); return true }
         val starred = starredContacts(context)
         Log.i(TAG, "auto-answer: caller number ${if (phone.isBlank()) "hidden" else "not starred"}; ${starred.size} starred numbers")
-        // 3. Same name as a starred contact (Telegram usually shows the name saved in the phone's contacts).
-        val n = norm(name)
-        if (n.isNotEmpty() && starred.any { norm(it.first) == n }) { Log.i(TAG, "auto-answer: caller's name is a starred contact"); return true }
-        // 4. Each starred number looked up in Telegram (international format, so local numbers like 06... are found too).
-        for (num in starred.map { it.second }.distinct().take(20)) {
+        // Each starred number looked up in Telegram (international format, so local numbers like 06... are found too).
+        for (num in starred.distinct().take(20)) {
             val id = kotlinx.coroutines.withTimeoutOrNull(4000) { telegramUserFor(num) }
             if (id == userId) { Log.i(TAG, "auto-answer: matched a starred contact via Telegram"); return true }
         }
@@ -111,25 +108,20 @@ object TgCallLog {
         return false
     }
 
-    private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
-
-    /** Starred contacts as (display name, number digits in international format when possible). */
-    private fun starredContacts(context: Context): List<Pair<String, String>> {
-        val iso = (context.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager)
-            ?.let { tm -> listOf(tm.simCountryIso, tm.networkCountryIso).firstOrNull { !it.isNullOrBlank() } }
-            ?.uppercase() ?: java.util.Locale.getDefault().country
+    /** Numbers of starred contacts, as digits in international format when possible. */
+    private fun starredContacts(context: Context): List<String> {
+        val iso = com.seniorenlauncher.util.PhoneMatch.countryIso(context)
         return try {
             context.contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
                 "${ContactsContract.CommonDataKinds.Phone.STARRED} = 1", null, null
             )?.use { c ->
                 buildList {
                     while (c.moveToNext()) {
-                        val raw = c.getString(1) ?: continue
-                        val e164 = android.telephony.PhoneNumberUtils.formatNumberToE164(raw, iso) ?: raw
-                        val digits = e164.filter { it.isDigit() }
-                        if (digits.length >= 6) add((c.getString(0) ?: "") to digits)
+                        val raw = c.getString(0) ?: continue
+                        val digits = com.seniorenlauncher.util.PhoneMatch.normalize(raw, iso).filter { it.isDigit() }
+                        if (digits.length >= 6) add(digits)
                     }
                 }
             } ?: emptyList()
@@ -145,6 +137,7 @@ object TgCallLog {
         }
     }
 
+    /** True when [phone] (Telegram's digits) is, in full, the number of a starred contact (the lookup alone matches on the last digits only). */
     fun isStarred(context: Context, phone: String): Boolean {
         if (phone.isBlank()) return false
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false
@@ -152,8 +145,14 @@ object TgCallLog {
             val number = "+" + phone.filter { it.isDigit() }
             context.contentResolver.query(
                 Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
-                arrayOf(ContactsContract.PhoneLookup.STARRED), null, null, null
-            )?.use { c -> var starred = false; while (c.moveToNext()) if (c.getInt(0) == 1) starred = true; starred } ?: false
+                arrayOf(ContactsContract.PhoneLookup.STARRED, ContactsContract.PhoneLookup.NUMBER), null, null, null
+            )?.use { c ->
+                var starred = false
+                while (c.moveToNext()) {
+                    if (c.getInt(0) == 1 && com.seniorenlauncher.util.PhoneMatch.same(context, number, c.getString(1))) starred = true
+                }
+                starred
+            } ?: false
         } catch (e: Exception) { false }
     }
 }

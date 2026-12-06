@@ -11,6 +11,7 @@ import android.media.RingtoneManager
 import androidx.room.Room
 import com.seniorenlauncher.data.db.LauncherDatabase
 import com.seniorenlauncher.data.repository.SettingsRepository
+import kotlinx.coroutines.launch
 
 class LauncherApp : Application() {
     lateinit var database: LauncherDatabase private set
@@ -33,6 +34,12 @@ class LauncherApp : Application() {
             kotlinx.coroutines.runBlocking { settingsRepository.consumeRestartSetupOnReboot() }
                 .let { if (it) android.util.Log.i("LauncherApp", "reboot: setup wizard restarts") }
         } catch (e: Exception) { android.util.Log.w("LauncherApp", "restart setup check", e) }
+        // An #UPGRADE asked by SMS/Telegram that has now been installed: tell whoever asked.
+        try { com.seniorenlauncher.remote.UpgradeRequest.reportIfUpgraded(this) } catch (e: Exception) { android.util.Log.w("LauncherApp", "upgrade report", e) }
+        // Older versions kept the PIN in plain text: replace it with its hash.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try { settingsRepository.migratePin() } catch (e: Exception) { android.util.Log.w("LauncherApp", "PIN migration", e) }
+        }
 
         // Tidy up when the screen has been off for a while
         com.seniorenlauncher.util.Tidy.init(this)

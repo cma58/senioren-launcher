@@ -264,7 +264,9 @@ class SOSService : Service() {
         val before = _status.value
         _status.value = SosStatus.AskStop(System.currentTimeMillis() + ASK_SECONDS * 1000L)
         try {
-            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            // NAV_SOS_ASK_STOP: MainActivity shows itself over the lock screen for it.
+            startActivity(com.seniorenlauncher.util.NavIntents.main(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra("NAVIGATE_TO", com.seniorenlauncher.MainActivity.NAV_SOS_ASK_STOP))
         } catch (e: Exception) { Log.w(tag, "open ask screen", e) }
         val stop = withTimeoutOrNull(ASK_SECONDS * 1000L) { decision.await() } ?: false
         askDecision = null
@@ -356,7 +358,7 @@ class SOSService : Service() {
     private fun reportFailure(reason: SosFailure) {
         Log.e(tag, "SOS NOT SENT: $reason")
         _status.value = SosStatus.Failed(reason)
-        val open = Intent(this, MainActivity::class.java).apply {
+        val open = com.seniorenlauncher.util.NavIntents.main(this).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra("NAVIGATE_TO", MainActivity.NAV_SOS_FAILED)
         }

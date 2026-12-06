@@ -73,6 +73,8 @@ class TelegramCallActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_ANSWER = "tg_call_answer"
+        /** With [EXTRA_ANSWER]: answered automatically, so the camera stays off (the senior can switch it on). */
+        const val EXTRA_AUTO = "tg_call_auto"
     }
 
     private var proximity: PowerManager.WakeLock? = null
@@ -138,20 +140,27 @@ class TelegramCallActivity : ComponentActivity() {
 
     private fun handleAnswerExtra(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_ANSWER, false) == true) {
+            val auto = intent.getBooleanExtra(EXTRA_AUTO, false)
             intent.removeExtra(EXTRA_ANSWER)
-            answer()
+            intent.removeExtra(EXTRA_AUTO)
+            answer(auto)
         }
     }
 
-    private fun answer() {
+    /** True while answering an auto-answered call: no camera. */
+    private var answeringAuto = false
+
+    private fun answer(auto: Boolean = false) {
         val c = TgCallManager.current.value ?: return
         if (c.phase != TgCallPhase.Incoming) return
-        val missing = needed(c.video)
+        answeringAuto = auto
+        val missing = needed(c.video && !auto)
         if (missing.isEmpty()) doAnswer() else { answerAfterPermission = true; permissions.launch(missing) }
     }
 
     private fun doAnswer() {
-        TgCallManager.accept()
+        TgCallManager.accept(camera = !answeringAuto)
+        answeringAuto = false
         onCallStarted()
     }
 

@@ -35,6 +35,7 @@ import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.ui.components.ScreenHeader
 import com.seniorenlauncher.util.UpdateManager
 import kotlinx.coroutines.launch
+import com.seniorenlauncher.data.repository.SettingsRepository
 
 @Composable
 fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
@@ -43,7 +44,7 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         settings = settings,
         onNavigate = onNavigate,
         onBack = onBack,
-        onVerifyPin = { vm.verifyPin(it) },
+        onVerifyPin = { vm.checkPin(it) },
         onUnlockSettings = { vm.unlockSettings() },
         onUpdateTheme = { vm.updateTheme(it) },
         onUpdateLayout = { vm.updateLayout(it) },
@@ -71,7 +72,7 @@ fun SettingsScreenContent(
     settings: AppSettings,
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
-    onVerifyPin: (String) -> Boolean,
+    onVerifyPin: suspend (String) -> SettingsRepository.PinCheck,
     onUnlockSettings: () -> Unit,
     onUpdateTheme: (AppTheme) -> Unit,
     onUpdateLayout: (LayoutType) -> Unit,
@@ -98,6 +99,7 @@ fun SettingsScreenContent(
     
     var showPinScreen by remember { mutableStateOf(false) }
     var enteredPin by remember { mutableStateOf("") }
+    var pinMessage by remember { mutableStateOf<String?>(null) }
     
     // Update status
     var isCheckingUpdate by remember { mutableStateOf(false) }
@@ -117,6 +119,7 @@ fun SettingsScreenContent(
     if (showPinScreen) {
         PinEntryScreen(
             pin = enteredPin,
+            message = pinMessage,
             onPinChange = { key ->
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 if (key == "⌫") {
@@ -124,11 +127,17 @@ fun SettingsScreenContent(
                 } else if (enteredPin.length < 4) {
                     enteredPin += key
                     if (enteredPin.length == 4) {
-                        if (onVerifyPin(enteredPin)) {
-                            onUnlockSettings()
-                            showPinScreen = false
-                            enteredPin = ""
-                        } else {
+                        val typed = enteredPin
+                        scope.launch {
+                            when (val r = onVerifyPin(typed)) {
+                                SettingsRepository.PinCheck.Ok -> {
+                                    onUnlockSettings()
+                                    showPinScreen = false
+                                    pinMessage = null
+                                }
+                                SettingsRepository.PinCheck.Wrong -> pinMessage = null
+                                is SettingsRepository.PinCheck.Locked -> pinMessage = i18n(R.string.pin_locked_wait, r.seconds)
+                            }
                             enteredPin = ""
                         }
                     }
@@ -137,6 +146,7 @@ fun SettingsScreenContent(
             onCancel = { 
                 showPinScreen = false
                 enteredPin = ""
+                pinMessage = null
             }
         )
         return
@@ -556,13 +566,17 @@ fun LockedSettingsScreen(onBack: () -> Unit, onUnlockClick: () -> Unit) {
 }
 
 @Composable
-fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> Unit) {
+fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> Unit, message: String? = null) {
     Column(
         Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(i18n(R.string.beheerders_pin), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+        if (message != null) {
+            Spacer(Modifier.height(16.dp))
+            Text(message, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), textAlign = TextAlign.Center)
+        }
         Spacer(Modifier.height(32.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             repeat(4) { i ->
@@ -636,7 +650,7 @@ fun SettingsScreenPreview() {
             settings = AppSettings(),
             onNavigate = {},
             onBack = {},
-            onVerifyPin = { true },
+            onVerifyPin = { SettingsRepository.PinCheck.Ok },
             onUnlockSettings = {},
             onUpdateTheme = {},
             onUpdateLayout = {},

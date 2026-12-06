@@ -121,7 +121,6 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
     
     if (showPinDialogForSettings) {
         PinDialog(
-            correctPin = uiState.settings.pinCode ?: "1234",
             onDismiss = { showPinDialogForSettings = false },
             onSuccess = { 
                 showPinDialogForSettings = false

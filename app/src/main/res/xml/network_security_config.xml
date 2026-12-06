@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Plain http stays allowed in general: radio stations found through the radio search are often
+    http-only streams on any host. The app's own services are https-only, so a network in between
+    can never downgrade the update check/download, the weather or the station search.
+    Only the phone's built-in certificates are trusted (no user-installed CAs).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <!-- Updates: release info, APK download and its redirect target -->
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <!-- Weather -->
+        <domain includeSubdomains="true">open-meteo.com</domain>
+        <!-- Radio station search -->
+        <domain includeSubdomains="true">radio-browser.info</domain>
+    </domain-config>
+</network-security-config>

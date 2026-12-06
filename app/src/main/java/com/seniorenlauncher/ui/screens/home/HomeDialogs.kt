@@ -30,6 +30,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.text.style.TextAlign
 import com.seniorenlauncher.util.PermissionUtils
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import android.media.ToneGenerator
 import android.media.AudioManager
 import androidx.compose.material3.*
@@ -56,7 +57,7 @@ import com.seniorenlauncher.ui.theme.SeniorenLauncherTheme
 @Composable
 fun PreviewPinDialog() {
     SeniorenLauncherTheme {
-        PinDialog(correctPin = "1234", onDismiss = {}, onSuccess = {})
+        PinDialog(onDismiss = {}, onSuccess = {}, check = { com.seniorenlauncher.data.repository.SettingsRepository.PinCheck.Ok })
     }
 }
 
@@ -75,12 +76,15 @@ fun PreviewAppPickerDialog() {
 
 @Composable
 fun PinDialog(
-    correctPin: String,
     onDismiss: () -> Unit,
-    onSuccess: () -> Unit
+    onSuccess: () -> Unit,
+    check: suspend (String) -> com.seniorenlauncher.data.repository.SettingsRepository.PinCheck =
+        { com.seniorenlauncher.LauncherApp.instance.settingsRepository.checkPin(it) }
 ) {
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
+    var lockMessage by remember { mutableStateOf<String?>(null) }
+    val pinScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
     Dialog(
@@ -121,6 +125,11 @@ fun PinDialog(
                         )
                     }
                 }
+
+                lockMessage?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(it, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), textAlign = TextAlign.Center)
+                }
                 
                 Spacer(Modifier.height(24.dp))
                 
@@ -154,9 +163,18 @@ fun PinDialog(
                                         when (key) {
                                             "C" -> if (input.isNotEmpty()) input = input.dropLast(1)
                                             "OK" -> {
-                                                if (input == correctPin) onSuccess() else {
-                                                    error = true
-                                                    input = ""
+                                                val typed = input
+                                                pinScope.launch {
+                                                    when (val r = check(typed)) {
+                                                        com.seniorenlauncher.data.repository.SettingsRepository.PinCheck.Ok -> onSuccess()
+                                                        com.seniorenlauncher.data.repository.SettingsRepository.PinCheck.Wrong -> {
+                                                            error = true; lockMessage = null; input = ""
+                                                        }
+                                                        is com.seniorenlauncher.data.repository.SettingsRepository.PinCheck.Locked -> {
+                                                            error = true; input = ""
+                                                            lockMessage = i18n(R.string.pin_locked_wait, r.seconds)
+                                                        }
+                                                    }
                                                 }
                                             }
                                             else -> {

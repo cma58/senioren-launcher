@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the app hands to other apps: the downloaded update (installer) and the photo file the camera fills in. -->
 <paths>
-    <external-path name="external_files" path="." />
-    <external-files-path name="external_app_files" path="." />
-    <cache-path name="cache_files" path="." />
-    <files-path name="internal_files" path="." />
+    <cache-path name="updates" path="updates/" />
+    <cache-path name="camera" path="camera/" />
 </paths>

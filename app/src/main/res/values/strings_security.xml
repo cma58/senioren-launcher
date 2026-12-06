@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Security: PIN lockout, SMS remote command notice -->
+<resources>
+    <string name="pin_locked_wait">Te veel pogingen. Probeer het over %1$d seconden opnieuw.</string>
+    <string name="remote_cmd_title">Op afstand gewijzigd</string>
+    <string name="remote_cmd_text">%1$s heeft de telefoon per sms gewijzigd: %2$s</string>
+</resources>

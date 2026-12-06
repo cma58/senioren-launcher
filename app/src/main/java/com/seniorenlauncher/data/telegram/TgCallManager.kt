@@ -138,11 +138,12 @@ object TgCallManager {
         }
     }
 
-    fun accept() {
+    /** [camera] false: a video call is answered with the camera off (auto-answer: the senior did not choose to be seen). */
+    fun accept(camera: Boolean = true) {
         val c = _current.value ?: return
         if (c.phase != TgCallPhase.Incoming) return
         stopRinging()
-        val cam = c.video && hasCameraPermission()
+        val cam = camera && c.video && hasCameraPermission()
         _current.value = c.copy(phase = TgCallPhase.Connecting, cameraOn = cam, speaker = c.speaker || c.video)
         TelegramClient.request(obj("acceptCall").put("call_id", c.id).put("protocol", protocol())) { r ->
             if (r.optString("@type") == "error") { Log.w(TAG, "acceptCall: ${r.optString("message")}"); end(TgCallEnd.Failed) }
@@ -597,7 +598,7 @@ object TgCallManager {
                 // getUser fills in the caller's number a moment later (it stays empty when they hide it).
                 kotlinx.coroutines.withTimeoutOrNull(3000) { _current.first { it?.id != callId || it.phone.isNotBlank() } }
                 val c = _current.value?.takeIf { stillRinging(callId) } ?: return@launch
-                if (!TgCallLog.isStarredCaller(context, c.userId, c.phone, c.name)) return@launch
+                if (!TgCallLog.isStarredCaller(context, c.userId, c.phone)) return@launch
                 for (s in 5 downTo 1) {
                     if (!stillRinging(callId)) return@launch
                     _autoAnswerIn.value = s
@@ -610,13 +611,14 @@ object TgCallManager {
                 try {
                     context.startActivity(Intent(context, TelegramCallActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        .putExtra(TelegramCallActivity.EXTRA_ANSWER, true))
+                        .putExtra(TelegramCallActivity.EXTRA_ANSWER, true)
+                        .putExtra(TelegramCallActivity.EXTRA_AUTO, true))
                 } catch (e: Exception) { Log.w(TAG, "auto-answer: call screen", e) }
                 // ...and if Android kept the screen from opening, answer from here.
                 kotlinx.coroutines.delay(1500)
                 if (!stillRinging(callId)) return@launch
                 Log.i(TAG, "auto-answer: call screen did not open, answering in the background")
-                accept()
+                accept(camera = false)
                 enterCallAudio(context)
                 try { TgCallService.startOngoing(context) } catch (e: Exception) { Log.w(TAG, "auto-answer: service", e) }
             } catch (e: kotlinx.coroutines.CancellationException) {

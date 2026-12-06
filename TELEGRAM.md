@@ -74,11 +74,19 @@ shown and can be sent when *Photos in Telegram chats* is on; other media shows a
     missed-call notification, and `isStarredCaller` for auto-answer.
 - **Auto-answer** (setting `autoAnswerStarred`): `TgCallManager.scheduleAutoAnswer` runs for every incoming
   call, not in the call screen (that screen doesn't always open). It waits up to 3 s for `getUser` to fill
-  in the number, matches it against starred contacts (number in E.164, else name, else a Telegram lookup of
-  each starred number), counts down 5 s (`autoAnswerIn`, shown on the call screen), then opens the call
-  screen with `EXTRA_ANSWER`; if Android kept the screen from opening, it answers in the background.
+  in the number, matches it against starred contacts (the full number in E.164 via `PhoneMatch`, else a
+  Telegram lookup of each starred number compared by user id; **never the name**, which any caller can set),
+  counts down 5 s (`autoAnswerIn`, shown on the call screen), then opens the call screen with `EXTRA_ANSWER` +
+  `EXTRA_AUTO` (camera stays off: `accept(camera = false)`); if Android kept the screen from opening, it
+  answers in the background, also without the camera.
   Logs: `auto-answer: …` under `TgCallManager`.
 - A second incoming call while one is running is declined automatically.
+- **Remote commands over Telegram** (`TelegramClient.maybeRemoteCommand` -> `remote/RemoteCommands`): an incoming
+  private text starting with `#` is held back, the sender is authorised as an SOS contact (the number
+  `getUser` reports, compared in full with `PhoneMatch`, else each SOS number via `searchUserByPhoneNumber`
+  compared by user id), the command runs with the same PIN rules as SMS, the reply is sent to the chat and the
+  command message is deleted for the senior only (`deleteMessages`, `revoke=false`). Not an SOS contact: shown as
+  a normal message. Older than 10 min: not run, shown with the PIN masked.
 - **Audio playback:** NTgCalls' DEVICE speaker opens no output on Android, so incoming audio is an
   EXTERNAL source: PCM frames (`onFrames`, PLAYBACK / MICROPHONE, 48 kHz mono, 10 ms) are played by
   `RemoteAudioPlayer` (AudioTrack, `USAGE_VOICE_COMMUNICATION`). Incoming media is named after its

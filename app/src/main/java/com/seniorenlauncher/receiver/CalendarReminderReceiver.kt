@@ -18,6 +18,9 @@ import java.util.Calendar
 
 class CalendarReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Exported (the calendar has to reach it), so any app could send this: only the real action,
+        // and below only when the calendar has an alert due right now.
+        if (intent.action != "android.intent.action.EVENT_REMINDER") return
         val pendingResult = goAsync()
 
         @OptIn(DelicateCoroutinesApi::class)
@@ -35,15 +38,25 @@ class CalendarReminderReceiver : BroadcastReceiver() {
                     CalendarContract.CalendarAlerts.BEGIN
                 )
                 
-                // Zoek naar meldingen die net zijn afgegaan
-                val sortOrder = "${CalendarContract.CalendarAlerts.BEGIN} DESC LIMIT 1"
+                // Zoek naar meldingen die net zijn afgegaan (alarm time in the last 15 minutes)
+                val sortOrder = "${CalendarContract.CalendarAlerts.ALARM_TIME} DESC LIMIT 1"
+                val nowMs = System.currentTimeMillis()
+                val selection = "${CalendarContract.CalendarAlerts.ALARM_TIME} >= ? AND ${CalendarContract.CalendarAlerts.ALARM_TIME} <= ?"
+                val args = arrayOf((nowMs - 15 * 60_000L).toString(), (nowMs + 60_000L).toString())
 
-                context.contentResolver.query(alertUri, projection, null, null, sortOrder)?.use { cursor ->
+                var found = false
+                context.contentResolver.query(alertUri, projection, selection, args, sortOrder)?.use { cursor ->
                     if (cursor.moveToFirst()) {
+                        found = true
                         eventTitle = cursor.getString(cursor.getColumnIndexOrThrow(CalendarContract.CalendarAlerts.TITLE)) ?: eventTitle
                         eventId = cursor.getLong(cursor.getColumnIndexOrThrow(CalendarContract.CalendarAlerts.EVENT_ID))
                         startTime = cursor.getLong(cursor.getColumnIndexOrThrow(CalendarContract.CalendarAlerts.BEGIN))
                     }
+                }
+
+                if (!found) {
+                    Log.w("CalendarReminder", "reminder without a due calendar alert: ignored")
+                    return@launch
                 }
 
                 val cal = Calendar.getInstance()
@@ -58,7 +71,7 @@ class CalendarReminderReceiver : BroadcastReceiver() {
 
                 // 2. Bouw de Intent (EXTREEM DWINGEND)
                 val notificationId = 9999
-                val fullScreenIntent = Intent(context, MainActivity::class.java).apply {
+                val fullScreenIntent = com.seniorenlauncher.util.NavIntents.main(context).apply {
                     data = null 
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                     

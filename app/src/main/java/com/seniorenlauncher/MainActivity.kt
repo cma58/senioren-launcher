@@ -39,6 +39,10 @@ class MainActivity : ComponentActivity() {
         const val NAV_INSTALL_UPDATE = "install_update"
         const val NAV_SOS_FAILED = "sos_failed"
         const val NAV_CAREGIVER_SOS = "caregiver_sos"
+        const val NAV_SOS_ASK_STOP = "sos_ask_stop"
+
+        /** Screens that must show over the lock screen. Nothing else does: the home screen stays behind the lock. */
+        private val LOCK_SCREEN_NAVS = setOf("alarm_trigger", "fall_detected", "incoming_call", NAV_SOS_FAILED, NAV_CAREGIVER_SOS, NAV_SOS_ASK_STOP)
     }
     
     private var currentAlarmId = mutableStateOf<Long>(-1L)
@@ -78,7 +82,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (intent?.getStringExtra("NAVIGATE_TO") == "alarm_trigger" || intent?.getStringExtra("NAVIGATE_TO") == "fall_detected") {
+        // Other apps can start this (exported) activity: they get no say in where it navigates.
+        com.seniorenlauncher.util.NavIntents.sanitize(this, intent)
+        if (intent?.getStringExtra("NAVIGATE_TO") in LOCK_SCREEN_NAVS) {
             setupLockscreenBypass()
         }
         
@@ -138,12 +144,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            if (triggerLabel != null) {
-                LaunchedEffect(Unit) {
-                    setupLockscreenBypass()
-                }
-            }
-
             SeniorenLauncherTheme(appTheme = settings.theme, fontSize = settings.fontSize) {
                 // The status bar is hidden. The main app uses the top area itself and only moves what would
                 // sit under the camera hole (see rememberTopCutout); the setup wizard and the full-screen
@@ -161,14 +161,18 @@ class MainActivity : ComponentActivity() {
                     val caregiverAlert by com.seniorenlauncher.util.CaregiverAlarm.alert.collectAsState()
                     val cgAlert = caregiverAlert
                     val askStop = sosStatus as? com.seniorenlauncher.service.SosStatus.AskStop
+                    // Over the lock screen only while an alarm, SOS or call screen is up; afterwards the
+                    // phone's lock applies again (the launcher itself must not be usable on a locked phone).
+                    val overLockScreen = askStop != null || cgAlert != null || sosFailed != null || isFallDetected ||
+                        triggerLabel != null || showIncomingCall || currentCall != null
+                    LaunchedEffect(overLockScreen) {
+                        if (overLockScreen) setupLockscreenBypass() else clearLockscreenBypass()
+                    }
                     if (askStop != null) {
-                        LaunchedEffect(Unit) { setupLockscreenBypass() }
                         com.seniorenlauncher.ui.screens.SosAskStopScreen(askStop.deadlineMs)
                     } else if (cgAlert != null) {
-                        LaunchedEffect(Unit) { setupLockscreenBypass() }
                         com.seniorenlauncher.ui.screens.CaregiverSosScreen(cgAlert)
                     } else if (sosFailed != null) {
-                        LaunchedEffect(Unit) { setupLockscreenBypass() }
                         com.seniorenlauncher.ui.screens.SosFailedScreen(
                             reason = sosFailed.reason,
                             onClose = { com.seniorenlauncher.service.SOSService.clearStatus() }
@@ -261,10 +265,25 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    /** Undoes [setupLockscreenBypass] (the screens that set these flags themselves are covered too). */
+    private fun clearLockscreenBypass() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        }
+        window.clearFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+        )
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        com.seniorenlauncher.util.NavIntents.sanitize(this, intent)
         setIntent(intent)
-        if (intent.getStringExtra("NAVIGATE_TO") in setOf("alarm_trigger", "fall_detected", NAV_SOS_FAILED, NAV_CAREGIVER_SOS)) {
+        if (intent.getStringExtra("NAVIGATE_TO") in LOCK_SCREEN_NAVS) {
             setupLockscreenBypass()
         }
         handleIntent(intent)

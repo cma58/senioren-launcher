@@ -374,7 +374,8 @@ fun ChatScreen(address: String, messagesVm: MessagesViewModel, zoom: Float) {
                     Button(
                         onClick = {
                             showPhotoChoice = false
-                            val f = java.io.File(context.cacheDir, "tg_camera_${System.currentTimeMillis()}.jpg")
+                            // cache/camera/: the only cache folder the FileProvider shares besides updates/
+                            val f = java.io.File(java.io.File(context.cacheDir, "camera").apply { mkdirs() }, "tg_camera_${System.currentTimeMillis()}.jpg")
                             cameraFile = f
                             cameraLauncher.launch(androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f))
                         },

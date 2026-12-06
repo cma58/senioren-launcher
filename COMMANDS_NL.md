@@ -30,6 +30,21 @@ Om de telefoon van de senior op afstand te kunnen beheren, moeten de volgende st
 
 ---
 
+## 🔒 Beveiliging: de PIN
+
+- Uw nummer moet **volledig** gelijk zijn aan het nummer van een SOS-contact. Heeft u een buitenlands nummer, sla het dan op de telefoon van de senior op in internationaal formaat (`+32 470 …`).
+- **Commando's die iets wijzigen beginnen met de PIN van de beheerder**, bijvoorbeeld `#1234 #VEILIG AAN` of `#1234 #STIL AAN #VOLUME 8`. Dat is de PIN uit de installatiewizard (of later gewijzigd met `#1234 #PIN 5678`).
+- **Commando's die alleen informatie opvragen of helpen de telefoon te vinden werken zonder PIN:** `#WAAR`, `#STATUS`, `#STAPPEN`, `#INFO_PLUS`, `#NETWERK`, `#PRIVACY`, `#LAATSTE_OPROEP`, `#AGENDA_VANDAAG`, `#WEKKERS_LIJST`, `#APP_LIJST`, `#HULP`, `#PING`, `#BEL_TERUG`, `#LAMP AAN/UIT`, `#KNIPPER`, `#ZOEK`, `#GELUID`. Het antwoord gaat altijd alleen naar uw eigen nummer.
+- Is er nog nooit een PIN gekozen, dan worden commando's die iets wijzigen geweigerd tot er op de telefoon een PIN is ingesteld.
+- Na 3 verkeerde PIN's worden commando's met PIN een uur lang geweigerd. Er worden maximaal 20 commando-sms'jes per uur aangenomen.
+- De senior ziet een melding "Op afstand gewijzigd" met uw naam en de commando's. In de Berichten-app van de senior wordt de PIN vervangen door `#****`.
+- **Ook via Telegram:** stuur dezelfde commando's als Telegram-bericht naar de senior (een privéchat, geen groep). Het nummer van uw Telegram-account moet het nummer van een SOS-contact zijn; Telegram staat daarvoor in, dus het kan niet vervalst worden zoals een sms-afzender. Dezelfde PIN-regels; het antwoord komt in de chat, en uw commandobericht wordt aan de kant van de senior verwijderd (het kan de PIN bevatten). Commando's die meer dan 10 minuten te laat binnenkomen worden niet uitgevoerd. `#BEL_TERUG` via Telegram belt u terug via Telegram.
+- `AAN`/`UIT` en `ON`/`OFF` werken allebei.
+- Antwoorden komen in de taal die op de telefoon van de senior is ingesteld; de commando's zelf zijn in elke taal hetzelfde.
+- **Senioren Launcher Nanny** (de app voor de mantelzorger) doet dit allemaal voor u: vul de PIN één keer in bij *Instellingen*, dan zet de app hem voor elk commando.
+
+---
+
 ## 🛡️ 1. Veiligheid & Locatie
 Cruciaal voor de directe veiligheid en hulpverlening.
 
@@ -58,7 +73,7 @@ Herstel instellingen of pas het toestel aan op afstand.
 | **`#HELDER [1-10]`** | Past de schermhelderheid aan. *Voorbeeld: `#HELDER 10`* |
 | **`#SCHERM_TIJD [min]`** | Hoe lang het scherm aan blijft (1, 2, 5 of MAX). *Voorbeeld: `#SCHERM_TIJD 5`* |
 | **`#RESTART`** | Herstart de Senioren Launcher app bij problemen. |
-| **`#UPDATE_CHECK`** | Controleert op nieuwe veilige app-updates (Android 16/HTTPS). |
+| **`#UPGRADE`** | Installeert de nieuwste launcherversie van GitHub (PIN nodig). Antwoordt meteen, en nog eens zodra hij geïnstalleerd is, als de senior op "Bijwerken" moet tikken, of als het mislukt. Wacht als er een gesprek of SOS bezig is. `#UPDATE_CHECK` doet hetzelfde. |
 
 ---
 
@@ -70,7 +85,7 @@ Pas de interface aan de behoeften van de senior aan.
 | **`#LETTER [1-5]`** | Verander de tekstgrootte. 1 is normaal, 5 is gigantisch. *Voorbeeld: `#LETTER 4`* |
 | **`#THEMA [1-3]`** | 1: Klassiek, 2: Hoog Contrast (geel/zwart), 3: Licht thema. *Voorbeeld: `#THEMA 2`* |
 | **`#SLOT AAN/UIT`** | Vergrendel de instellingenknop zodat de senior niets per ongeluk wijzigt. |
-| **`#PIN [code]`** | Wijzig de toegangscode voor de instellingen. *Voorbeeld: `#PIN 1234`* |
+| **`#PIN [code]`** | Wijzig de toegangscode voor de instellingen. *Voorbeeld: `#1234 #PIN 5678` (eerst de oude PIN)* |
 | **`#OPEN [naam]`** | Opent een app op de voorgrond. *Voorbeeld: `#OPEN Foto's`* |
 | **`#NOTIFICATIES_WEG`** | Veegt alle verwarrende meldingen bovenin het scherm weg. |
 
@@ -120,7 +135,7 @@ Beheer de contactenlijst op afstand.
 
 | Commando | Wat het doet |
 |:---|:---|
-| **`LAUN_ZOEK`** | De telefoon roept "Ik ben hier!" en trilt maximaal om hem terug te vinden. |
+| **`#ZOEK`** | De telefoon roept "Ik ben hier!" en trilt maximaal om hem terug te vinden. |
 | **`#LAMP AAN/UIT`** | Zet de zaklamp aan of uit. |
 | **`#KNIPPER`** | Laat de zaklamp 10 keer knipperen (visueel signaal). |
 

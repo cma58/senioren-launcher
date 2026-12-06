@@ -31,9 +31,9 @@ To manage the phone remotely, your number must be recognised as an authorised SO
 1.  **Open Contacts:** on the senior's screen, tap the **"Contacts"** button.
 2.  **Add a contact:** add yourself (or edit your existing contact).
 3.  **Star marking:** make sure you are marked as a **Favourite / SOS contact** (usually by tapping the star next to the name).
-4.  **Number recognition:** enter your number. The app recognises all formats automatically:
-    *   Local: `0487123456`
-    *   International: `+32487123456` or `0032487123456`
+4.  **Number recognition:** enter your number. Local and international ways of writing the same number are recognised, but the **whole** number must match (not just the last digits):
+    *   Local: `0487123456` (a number from the country of the senior's SIM card)
+    *   International: `+32487123456` or `0032487123456` (always use this for a number from another country)
 5.  **Test:** send an SMS with the text `#PING` from your phone to the senior. If you see a confirmation on their screen, the link works.
 
 ---
@@ -46,10 +46,11 @@ To manage the phone remotely, your number must be recognised as an authorised SO
 - **Big clock:** tap the time at the top of the home screen to see the time and date in very large type. Tap anywhere to close it.
 
 ### 🔑 Settings PIN
-- **Default PIN: `1234`.** You can choose a different PIN in the setup wizard (caregiver steps). Until then, `1234` works.
+- **The setup wizard asks for a 4-digit PIN** (caregiver steps); it can't be skipped. On phones set up with an older version, `1234` works until a PIN is chosen, and SMS commands that change something are refused until then.
+- The PIN is stored only as a salted hash. **After 5 wrong PINs** the keypad waits 30 seconds, then longer after each further wrong try (up to 15 minutes).
 - **Locking:** the menu only asks for the PIN after you tap **"Lock menu"** at the bottom of *Settings*.
-- **Changing it remotely:** send an SMS `#PIN 5678` from an SOS contact (see [COMMANDS.md](COMMANDS.md)).
-- **Forgotten PIN:** send `#PIN` with a new code from an SOS contact, or reinstall the app (this clears all settings).
+- **Changing it remotely:** send an SMS `#1234 #PIN 5678` from an SOS contact: the current PIN first, then the new one (see [COMMANDS.md](COMMANDS.md)).
+- **Forgotten PIN:** it can't be reset by SMS any more (that would let anyone faking your number take over). Clear the app's data or reinstall it (this clears all settings) and run the setup wizard again.
 
 ### 💬 Telegram (messages and calls)
 The launcher has Telegram built in, so the senior doesn't need to learn the Telegram app. Telegram chats appear in **Messages** next to the SMS conversations, and Telegram calls use the launcher's own large call screen.
@@ -67,7 +68,7 @@ The launcher has Telegram built in, so the senior doesn't need to learn the Tele
 - During a call: **Speaker**, **Microphone** (mute), **Turn on camera** and **Hang up**. The screen turns off when the phone is held to the ear.
 - **Video calls:** the other person fills the screen; the senior's own picture is small in a corner and can be dragged anywhere. Buttons: **Camera on/off**, **Switch camera** (front/back), **Speaker**, **Microphone**, **Hang up**. The button panel folds away with the handle above it (or by tapping the video); **Hang up** always stays visible. Video calls start on the speaker.
 - **Incoming Telegram calls** ring with the normal ringtone and open a full-screen **Answer / Decline** screen, also on the lock screen. The launcher keeps Telegram connected in the background (a small silent "Telegram is connected" notification), so calls arrive with the screen off.
-- **Auto-answer for starred contacts:** *Settings* → Calls → **"Auto-answer Telegram calls from starred contacts"** (off by default). When a starred contact (star in the phone's Contacts app) calls over Telegram, the call is answered after 5 seconds on the speaker; the screen counts down. Handy when the senior can't reach the phone.
+- **Auto-answer for starred contacts:** *Settings* → Calls → **"Auto-answer Telegram calls from starred contacts"** (off by default). When a starred contact (star in the phone's Contacts app) calls over Telegram, the call is answered after 5 seconds on the speaker; the screen counts down. Handy when the senior can't reach the phone. The caller is recognised only by the phone number Telegram reports (or by looking up the starred numbers in Telegram), never by name. A video call is answered with the senior's **camera off**; they can switch it on.
 - **Call history:** Telegram calls appear in the Phone screen's history next to normal calls; a missed Telegram call shows a **"Missed Telegram call"** notification with **CALL BACK**.
 - Telegram calls are real calls for Android: a Bluetooth headset or car kit can answer and hang up, and music pauses.
 - Telegram encrypts calls end-to-end.
@@ -90,7 +91,7 @@ When the senior presses SOS (or a fall is detected):
 **For the SOS contacts (caregivers): make sure the senior gets through when your phone is on silent.**
 - **iPhone:** Contacts → the senior → Edit → Ringtone → turn on **Emergency Bypass** (do the same for Text Tone).
 - **Android:** star the senior's contact, then in Do Not Disturb allow calls and messages from **starred contacts** and turn on **repeat callers**. The SOS calls you again within minutes, so "repeat callers" lets it ring through.
-- **Caregiver alarm:** install Senioren Launcher on your own phone too (you don't have to use it as your home screen; just open it once and allow SMS). Every SOS message starts with 🆘; when one arrives, your phone sounds a **loud alarm**, even on silent, with **Call back**, **Open map** and **Stop alarm**.
+- **Caregiver alarm:** install Senioren Launcher on your own phone too (you don't have to use it as your home screen; just open it once and allow SMS). Every SOS message starts with 🆘; when one arrives, your phone sounds a **loud alarm**, even on silent, with **Call back**, **Open map** and **Stop alarm**. **Save the senior's number in your contacts** (international format if it is foreign): 🆘 messages from numbers that aren't saved are ignored, and at most 5 alarms an hour sound.
 
 **Permissions for all of this** (the setup wizard asks for most): Do Not Disturb access (*Settings → Apps → Special app access → Do Not Disturb access → Senioren Launcher*), notification access, and on **Xiaomi/Redmi/POCO** phones **Autostart** for the launcher (*Settings → Apps → Manage apps → Senioren Launcher → Autostart*). Without Autostart, MIUI blocks the notification service: then "Clear all" and hiding the Telegram app's call banner don't work.
 
@@ -133,7 +134,7 @@ Send an SMS to the senior with one of the following codes. The app reacts immedi
 | | `#WIFI AAN` / `#WIFI UIT` | Manage the internet connection. |
 | | `#STIL AAN` / `#STIL UIT` | Switch silent mode (Do Not Disturb). |
 | **Management** | `#PRIVACY` | Receive an overview of the privacy settings. |
-| | `#UPDATE_CHECK` | Force a check for available app updates. |
+| | `#UPGRADE` | Install the newest version now (PIN needed); you get a reply when it is done. `#UPDATE_CHECK` does the same. Commands also work as a Telegram message; see [COMMANDS.md](COMMANDS.md). |
 | | `#RESTART` | Restart the launcher app. |
 | | `#THEMA [1, 2 or 3]` | Change the theme (1=Classic, 2=High Contrast, 3=Light). |
 

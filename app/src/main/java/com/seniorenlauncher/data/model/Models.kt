@@ -18,7 +18,8 @@ data class AppSettings(
     val appMappings: Map<String, String> = emptyMap(),
     val appOrder: List<String> = emptyList(),
     val settingsLocked: Boolean = false,
-    val pinCode: String? = "1234",
+    /** The helper chose a PIN (only its hash is stored; without one the factory PIN 1234 opens the settings). */
+    val pinIsSet: Boolean = false,
     val fallDetectionEnabled: Boolean = false,
     val batteryAlertEnabled: Boolean = true,
     val chargingReminderEnabled: Boolean = true,

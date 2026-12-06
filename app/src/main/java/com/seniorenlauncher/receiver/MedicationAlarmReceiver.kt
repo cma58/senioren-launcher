@@ -119,7 +119,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
     private fun showFullScreenNotification(ctx: Context, med: Medication, label: String) {
         val notificationId = (med.id + 5000).toInt()
-        val tapIntent = Intent(ctx, MainActivity::class.java).apply {
+        val tapIntent = com.seniorenlauncher.util.NavIntents.main(ctx).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("NAVIGATE_TO", "alarm_trigger")
             putExtra("ALARM_LABEL", "Medicijn: ${med.name}")

@@ -261,6 +261,23 @@ object TelegramClient {
         return kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { result.await() } ?: false
     }
 
+    /** The Telegram user with this phone number (digits, international), or null. */
+    suspend fun userIdForPhone(digits: String): Long? = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        if (_auth.value !is TgAuth.Ready || digits.isBlank()) { cont.resumeWith(Result.success(null)); return@suspendCancellableCoroutine }
+        send(obj("searchUserByPhoneNumber").put("phone_number", digits).put("only_local", false)) { u ->
+            val id = if (u.optString("@type") == "user") u.optLong("id") else null
+            if (cont.isActive) cont.resumeWith(Result.success(id))
+        }
+    }
+
+    /** The phone number Telegram shows for this user (digits; empty when they hide it). */
+    suspend fun userPhone(userId: Long): String = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        send(obj("getUser").put("user_id", userId)) { u ->
+            val phone = if (u.optString("@type") == "user") u.optString("phone_number") else ""
+            if (cont.isActive) cont.resumeWith(Result.success(phone))
+        }
+    }
+
     /** findChatByPhone as a suspend function. */
     suspend fun chatForPhone(phone: String): Long? = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
         findChatByPhone(phone) { id -> if (cont.isActive) cont.resumeWith(Result.success(id)) }
@@ -481,6 +498,50 @@ object TelegramClient {
     }
 
     private fun onNewMessage(m: JSONObject) {
+        if (maybeRemoteCommand(m)) return
+        showNewMessage(m)
+    }
+
+    /**
+     * A private text message starting with "#" may be a remote command from an SOS contact
+     * (see RemoteCommands; same commands and PIN rules as by SMS). It is held back while that is checked:
+     * a command is run, answered in the chat and deleted from the senior's side (it may contain the PIN);
+     * anything else is shown as usual. Commands older than 10 minutes (delivered late) are not run.
+     */
+    private fun maybeRemoteCommand(m: JSONObject): Boolean {
+        if (m.optBoolean("is_outgoing")) return false
+        val content = m.optJSONObject("content") ?: return false
+        if (content.optString("@type") != "messageText") return false
+        val text = content.optJSONObject("text")?.optString("text").orEmpty()
+        if (!com.seniorenlauncher.remote.RemoteCommands.looksLikeCommand(text)) return false
+        val sender = m.optJSONObject("sender_id") ?: return false
+        if (sender.optString("@type") != "messageSenderUser") return false
+        val userId = sender.optLong("user_id")
+        val chatId = m.optLong("chat_id")
+        if (chatId != userId) return false // private chats only, never groups
+        val ctx = appContext ?: return false
+        if (System.currentTimeMillis() / 1000 - m.optLong("date") > 10 * 60) {
+            Log.i(TAG, "old command message: not run")
+            content.optJSONObject("text")?.put("text", com.seniorenlauncher.remote.RemoteCommands.redactPin(text))
+            return false
+        }
+        val messageId = m.optLong("id")
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            val handled = try {
+                val phone = kotlinx.coroutines.withTimeoutOrNull(5000) { userPhone(userId) }.orEmpty()
+                com.seniorenlauncher.remote.RemoteCommands.handle(ctx, text.trim(),
+                    com.seniorenlauncher.remote.CommandSource.Telegram(chatId, userId, phone))
+            } catch (e: Exception) { Log.w(TAG, "remote command", e); false }
+            if (handled) {
+                send(obj("deleteMessages").put("chat_id", chatId).put("message_ids", JSONArray().put(messageId)).put("revoke", false))
+            } else {
+                main.post { showNewMessage(m) }
+            }
+        }
+        return true
+    }
+
+    private fun showNewMessage(m: JSONObject) {
         val chatId = m.optLong("chat_id")
         val sms = toSms(m) ?: return
         if (chatId == openChatId) {
@@ -496,7 +557,7 @@ object TelegramClient {
         try {
             val title = chats[chatId]?.title ?: "Telegram"
             val address = addressOf(chatId)
-            val intent = Intent(ctx, MainActivity::class.java).apply {
+            val intent = com.seniorenlauncher.util.NavIntents.main(ctx).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("NAVIGATE_TO", "sms"); putExtra("SMS_ADDRESS", address)
             }

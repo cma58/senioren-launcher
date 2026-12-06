@@ -32,22 +32,23 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         val um = UpdateManager(applicationContext)
         val release = um.checkForUpdates() ?: return Result.success()
         // Installing restarts the app: not while it is needed.
-        if (busy(applicationContext)) { Log.i(TAG, "update ${release.tagName} waits: call or SOS going on"); return Result.retry() }
+        if (isBusy(applicationContext)) { Log.i(TAG, "update ${release.tagName} waits: call or SOS going on"); return Result.retry() }
         if (!um.downloadAndInstall(release)) notifyAvailable(applicationContext, release)
         return Result.success()
     }
 
-    private fun busy(context: Context): Boolean {
-        if (com.seniorenlauncher.data.telegram.TgCallManager.current.value != null) return true
-        com.seniorenlauncher.service.SOSService.status.value.let {
-            if (it is com.seniorenlauncher.service.SosStatus.Sending || it is com.seniorenlauncher.service.SosStatus.AskStop) return true
-        }
-        return try {
-            context.getSystemService(android.telecom.TelecomManager::class.java)?.isInCall == true
-        } catch (_: SecurityException) { false }
-    }
-
     companion object {
+        /** A call or an SOS is going on: installing (which restarts the app) has to wait. */
+        fun isBusy(context: Context): Boolean {
+            if (com.seniorenlauncher.data.telegram.TgCallManager.current.value != null) return true
+            com.seniorenlauncher.service.SOSService.status.value.let {
+                if (it is com.seniorenlauncher.service.SosStatus.Sending || it is com.seniorenlauncher.service.SosStatus.AskStop) return true
+            }
+            return try {
+                context.getSystemService(android.telecom.TelecomManager::class.java)?.isInCall == true
+            } catch (_: SecurityException) { false }
+        }
+
         private const val TAG = "UpdateCheckWorker"
         private const val PERIODIC = "update_check_daily"
         private const val ONCE = "update_check_now"
@@ -71,7 +72,7 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         fun notifyAvailable(context: Context, release: GitHubRelease) {
             try {
                 val version = release.tagName.removePrefix("v")
-                val intent = Intent(context, MainActivity::class.java).apply {
+                val intent = com.seniorenlauncher.util.NavIntents.main(context).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     putExtra("NAVIGATE_TO", MainActivity.NAV_INSTALL_UPDATE)
                 }
