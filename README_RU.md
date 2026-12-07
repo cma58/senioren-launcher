@@ -134,6 +134,9 @@ SOS-контакты могут помогать на расстоянии, да
 | Участие в проекте | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Кодекс поведения | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 Авторы
+Senioren Launcher создал **Amine ([cma58](https://github.com/cma58))**; исходное приложение: [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). Главный экран, SOS и обнаружение падений, напоминания о лекарствах, советы по погоде и первые SMS-команды взяты оттуда. Этот форк, который ведёт [Yury](https://github.com/yhurynovich), добавляет семь языков, сообщения и звонки Telegram, удалённые команды с PIN-кодом и самообновление. Спасибо, Amine!
+
 ## ❤️ Поддержка
 Senioren Launcher бесплатен и всегда останется открытым. Цифровая доступность для пожилых — это право, а не роскошь.
 

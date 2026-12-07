@@ -134,6 +134,9 @@ Die ausführlichen Anleitungen gibt es auf Englisch, Russisch und Niederländisc
 | Mitmachen | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Verhaltenskodex | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 Danksagung
+Der Senioren Launcher wurde von **Amine ([cma58](https://github.com/cma58))** entwickelt; die ursprüngliche App ist [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). Startbildschirm, SOS und Sturzerkennung, Medikamentenerinnerungen, Wetterhinweise und die ersten SMS-Fernbefehle stammen aus dieser Arbeit. Dieser Fork, betreut von [Yury](https://github.com/yhurynovich), ergänzt die sieben Sprachen, Telegram-Nachrichten und -Anrufe, PIN-geschützte Fernbefehle und Selbst-Updates. Danke, Amine!
+
 ## ❤️ Unterstützung
 Der Senioren Launcher ist und bleibt kostenlos und quelloffen. Digitale Teilhabe für ältere Menschen ist ein Recht, kein Luxus.
 

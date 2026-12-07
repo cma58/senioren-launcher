@@ -142,6 +142,9 @@
 | المساهمة | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | قواعد السلوك | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 شكر وتقدير
+أنشأ **Amine ([cma58](https://github.com/cma58))** تطبيق Senioren Launcher؛ التطبيق الأصلي هو [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). الشاشة الرئيسية وزر الطوارئ واكتشاف السقوط وتذكيرات الأدوية ونصائح الطقس وأوامر الرسائل القصيرة الأولى مأخوذة من ذلك العمل. يضيف هذا الفرع، الذي يتولاه [Yury](https://github.com/yhurynovich)، اللغات السبع ورسائل ومكالمات تيليغرام والأوامر عن بُعد المحمية برمز PIN والتحديث الذاتي. شكرًا يا Amine!
+
 ## ❤️ الدعم
 Senioren Launcher مجاني وسيبقى مفتوح المصدر. الشمول الرقمي لكبار السن حق، لا رفاهية.
 

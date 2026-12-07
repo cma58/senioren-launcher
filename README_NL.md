@@ -134,6 +134,9 @@ De uitgebreide handleidingen zijn er in het Engels, Russisch en Nederlands.
 | Bijdragen | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Gedragscode | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 Met dank aan
+De Senioren Launcher is gemaakt door **Amine ([cma58](https://github.com/cma58))**; de oorspronkelijke app staat op [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). Het startscherm, SOS en valdetectie, medicijnherinneringen, weeradvies en de eerste SMS-commando's komen uit dat werk. Deze fork, onderhouden door [Yury](https://github.com/yhurynovich), voegt de zeven talen, Telegram-berichten en -gesprekken, met PIN beveiligde commando's op afstand en zelf-updates toe. Bedankt, Amine!
+
 ## ❤️ Steun
 De Senioren Launcher is en blijft gratis en open source. Digitale inclusie voor ouderen is een recht, geen luxe.
 

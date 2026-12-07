@@ -134,6 +134,9 @@ Ayrıntılı kılavuzlar İngilizce, Rusça ve Felemenkçe olarak mevcuttur.
 | Katkıda bulunma | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Davranış kuralları | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 Teşekkürler
+Senioren Launcher'ı **Amine ([cma58](https://github.com/cma58))** geliştirdi; orijinal uygulama: [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). Ana ekran, SOS ve düşme algılama, ilaç hatırlatıcıları, hava durumu tavsiyeleri ve ilk SMS uzaktan komutları bu çalışmadan gelir. [Yury](https://github.com/yhurynovich) tarafından sürdürülen bu fork; yedi dil, Telegram mesajları ve aramaları, PIN korumalı uzaktan komutlar ve otomatik güncellemeler ekler. Teşekkürler, Amine!
+
 ## ❤️ Destek
 Senioren Launcher ücretsizdir ve açık kaynak kalacaktır. Yaşlılar için dijital katılım bir lüks değil, bir haktır.
 

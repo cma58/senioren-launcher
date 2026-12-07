@@ -134,6 +134,9 @@ Les guides détaillés existent en anglais, en russe et en néerlandais.
 | Contribuer | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Code de conduite | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 Remerciements
+Senioren Launcher a été créé par **Amine ([cma58](https://github.com/cma58))** ; l'application d'origine est [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). L'écran d'accueil, le SOS et la détection de chute, les rappels de médicaments, les conseils météo et les premières commandes SMS à distance viennent de ce travail. Ce fork, maintenu par [Yury](https://github.com/yhurynovich), ajoute les sept langues, les messages et appels Telegram, les commandes à distance protégées par NIP et les mises à jour automatiques. Merci, Amine !
+
 ## ❤️ Soutien
 Le Senioren Launcher est et restera gratuit et open source. L'inclusion numérique des aînés est un droit, pas un luxe.
 

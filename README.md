@@ -134,6 +134,9 @@ The detailed guides exist in English, Russian and Dutch.
 | Contributing | [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) | [CONTRIBUTING_RU.md](CONTRIBUTING_RU.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Code of conduct | [CODE_OF_CONDUCT_EN.md](CODE_OF_CONDUCT_EN.md) | [CODE_OF_CONDUCT_RU.md](CODE_OF_CONDUCT_RU.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
+## 🙏 Credits
+Senioren Launcher was created by **Amine ([cma58](https://github.com/cma58))**; the original app is [cma58/senioren-launcher](https://github.com/cma58/senioren-launcher). The home screen, SOS and fall detection, medication reminders, weather advice and the first SMS remote commands come from that work. This fork, maintained by [Yury](https://github.com/yhurynovich), adds the seven languages, Telegram messages and calls, PIN-protected remote commands and self-updates. Thank you, Amine!
+
 ## ❤️ Support
 The Senioren Launcher is and will stay free and open source. Digital inclusion for older people is a right, not a luxury.
 
