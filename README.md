@@ -1,4 +1,4 @@
-# 📱 Senioren Launcher 🛡️ (v1.4.0)
+# 📱 Senioren Launcher 🛡️ (v1.5.0)
 
 **🌐** **English** · [Русский](README_RU.md) · [Nederlands](README_NL.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Türkçe](README_TR.md) · [العربية](README_AR.md)
 
@@ -71,6 +71,7 @@ SOS contacts can help from a distance, even without internet, with short command
 - **Asking:** `#WAAR` (location), `#STATUS` (battery, volume), `#AGENDA_VANDAAG`, `#ZOEK` (the phone rings loudly to be found) and more. These work without a PIN.
 - **Changing:** volume, Wi-Fi, text size, alarms, medication, a full-screen message, `#UPGRADE` (install the newest version) and more. These need the helper's PIN in front: `#1234 #VEILIG ON`.
 - Commands work by **SMS** and as a **Telegram message** from an SOS contact. Only SOS contacts are obeyed, matched on the full phone number.
+- **English and French names** work too: `#WHERE` / `#OÙ` for `#WAAR`, `#FIND` / `#TROUVER` for `#ZOEK`, `#1234 #SAFE ON` for `#1234 #VEILIG ON`, and so on (table in [COMMANDS.md](COMMANDS.md)).
 - Replies come in the **language of the senior's phone**; the commands themselves are the same in every language.
 - The senior always gets a notification when something was changed remotely, and by whom.
 

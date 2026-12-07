@@ -115,7 +115,11 @@ object RemoteCommands {
         // One message can hold several commands: split before every '#'
         val parts = body.split(Regex("(?=#)")).filter { it.isNotBlank() && it.contains("#") }.map { it.trim() }
         val pinToken = parts.firstOrNull { PIN_TOKEN.matches(it) }
-        val commands = parts.filterNot { PIN_TOKEN.matches(it) }
+        val typed = parts.filterNot { PIN_TOKEN.matches(it) }
+        // English and French names ("#WHERE", "#OÙ") become the original keyword before the PIN check,
+        // so they follow exactly the same rules. [typed] keeps the words the helper used, for messages.
+        val commands = typed.map { CommandAliases.canonical(it) }
+        val asTyped = commands.zip(typed).toMap()
 
         // Commands that change something need the helper's PIN as the first word: "#1234 #VEILIG UIT".
         var pinOk = false
@@ -125,7 +129,7 @@ object RemoteCommands {
             val problem = when {
                 !repo.isPinSet() -> i18n(R.string.rc_pin_not_set)
                 RemoteCommandGuard.isLockedOut(context) -> i18n(R.string.rc_pin_locked)
-                pinToken == null -> i18n(R.string.rc_pin_needed, protectedCmds.first().substringBefore(' '))
+                pinToken == null -> i18n(R.string.rc_pin_needed, (asTyped[protectedCmds.first()] ?: protectedCmds.first()).substringBefore(' '))
                 repo.pinMatches(pinToken.drop(1)) -> { RemoteCommandGuard.goodPin(context); pinOk = true; null }
                 else -> { RemoteCommandGuard.wrongPin(context); i18n(R.string.rc_pin_wrong) }
             }
@@ -140,7 +144,7 @@ object RemoteCommands {
             val cmdUpper = cmd.uppercase()
             if (needsPin(cmdUpper)) {
                 if (!pinOk) continue
-                changed.add(cmd.substringBefore(' ').uppercase())
+                changed.add((asTyped[cmd] ?: cmd).substringBefore(' ').uppercase())
             }
             when {
                 cmdUpper.startsWith("#GELUID") || cmdUpper.startsWith("#ZOEK") -> results.add(processSystemCommand(context, cmdUpper))

@@ -17,8 +17,8 @@ android {
         applicationId = "com.seniorenlauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.4.0"
+        versionCode = 22
+        versionName = "1.5.0"
     }
 
     // Telegram API credentials: read from telegram.properties (git-ignored). See TELEGRAM.md.
@@ -121,6 +121,7 @@ val fetchTdlib by tasks.registering {
 tasks.named("preBuild") { dependsOn(fetchTdlib) }
 
 dependencies {
+    testImplementation(libs.junit)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

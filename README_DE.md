@@ -1,4 +1,4 @@
-# 📱 Senioren Launcher 🛡️ (v1.4.0)
+# 📱 Senioren Launcher 🛡️ (v1.5.0)
 
 **🌐** [English](README.md) · [Русский](README_RU.md) · [Nederlands](README_NL.md) · **Deutsch** · [Français](README_FR.md) · [Türkçe](README_TR.md) · [العربية](README_AR.md)
 
@@ -71,6 +71,7 @@ SOS-Kontakte können aus der Ferne helfen, auch ohne Internet, mit kurzen Befehl
 - **Abfragen:** `#WAAR` (Standort), `#STATUS` (Akku, Lautstärke), `#AGENDA_VANDAAG`, `#ZOEK` (das Telefon klingelt laut, damit man es findet) und mehr. Diese gehen ohne PIN.
 - **Ändern:** Lautstärke, WLAN, Schriftgröße, Wecker, Medikamente, eine Nachricht über den ganzen Bildschirm, `#UPGRADE` (neueste Version installieren) und mehr. Dafür braucht es die PIN der Betreuungsperson vorne: `#1234 #VEILIG ON`.
 - Befehle funktionieren per **SMS** und als **Telegram-Nachricht** von einem SOS-Kontakt. Nur SOS-Kontakten wird gehorcht, verglichen wird die vollständige Telefonnummer.
+- Auch **englische und französische Namen** funktionieren: `#WHERE` / `#OÙ` für `#WAAR`, `#FIND` / `#TROUVER` für `#ZOEK`, `#1234 #SAFE ON` für `#1234 #VEILIG ON` usw. (Tabelle in [COMMANDS.md](COMMANDS.md)).
 - Antworten kommen in der **Sprache des Telefons der Seniorin / des Seniors**; die Befehle selbst sind in jeder Sprache gleich.
 - Die Seniorin / der Senior bekommt immer eine Benachrichtigung, wenn aus der Ferne etwas geändert wurde, und von wem.
 

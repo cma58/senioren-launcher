@@ -1,4 +1,4 @@
-# 📱 Senioren Launcher 🛡️ (v1.4.0)
+# 📱 Senioren Launcher 🛡️ (v1.5.0)
 
 **🌐** [English](README.md) · [Русский](README_RU.md) · **Nederlands** · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Türkçe](README_TR.md) · [العربية](README_AR.md)
 
@@ -71,6 +71,7 @@ SOS-contacten kunnen op afstand helpen, ook zonder internet, met korte commando'
 - **Opvragen:** `#WAAR` (locatie), `#STATUS` (batterij, volume), `#AGENDA_VANDAAG`, `#ZOEK` (de telefoon gaat hard rinkelen om hem te vinden) en meer. Die werken zonder PIN.
 - **Wijzigen:** volume, wifi, tekstgrootte, wekkers, medicijnen, een bericht over het hele scherm, `#UPGRADE` (nieuwste versie installeren) en meer. Daarvoor is de PIN van de beheerder vooraan nodig: `#1234 #VEILIG AAN`.
 - Commando's werken per **sms** en als **Telegram-bericht** van een SOS-contact. Alleen SOS-contacten worden gehoorzaamd, vergeleken op het volledige telefoonnummer.
+- Ook **Engelse en Franse namen** werken: `#WHERE` / `#OÙ` voor `#WAAR`, `#FIND` / `#TROUVER` voor `#ZOEK`, `#1234 #SAFE ON` voor `#1234 #VEILIG ON`, enzovoort (tabel in [COMMANDS_NL.md](COMMANDS_NL.md)).
 - Antwoorden komen in de **taal van de telefoon van de senior**; de commando's zelf zijn in elke taal hetzelfde.
 - De senior krijgt altijd een melding als er op afstand iets is gewijzigd, en door wie.
 

@@ -1,0 +1,29 @@
+Senioren Launcher transforme un téléphone Android en un écran d'accueil calme et simple pour les aînés, et permet à la famille d'aider à distance. Gratuit et à code source ouvert, sans publicité, sans pistage et sans serveur à nous.
+
+<b>Simple à utiliser</b>
+• De grosses tuiles et un texte qui peut devenir très grand, un fort contraste, une vibration à chaque toucher
+• Rien de caché, rien à glisser : on déplace les tuiles avec de gros boutons « Avant » et « Après »
+• Des paramètres protégés par un NIP choisi par la personne aidante
+
+<b>Sécurité</b>
+• Bouton SOS : après un compte à rebours, un texto avec la position part vers chaque contact SOS, puis ils sont appelés un à un jusqu'à ce que quelqu'un réponde; si rien ne passe, un gros bouton 911
+• Détection de chute facultative, qui déclenche le même SOS
+• Bloque sur demande les appels de numéros absents des contacts
+
+<b>Aide au quotidien</b>
+• Rappels de médicaments avec la photo du comprimé; les contacts SOS reçoivent un texto si une dose n'est pas confirmée
+• Météo avec un feu vert, orange ou rouge pour sortir, lue à voix haute sur demande
+• Les textos et, au choix, les discussions et appels vocaux et vidéo Telegram, au même endroit
+
+<b>De l'aide à distance</b>
+Les contacts SOS peuvent envoyer de courtes commandes par texto, en français, en anglais ou en néerlandais : #OÙ pour la position, #ÉTAT pour la pile, #TROUVER pour faire sonner fort le téléphone, #RAPPELER et plus encore. Les commandes qui modifient quelque chose exigent le NIP de l'aidant, et l'aîné voit toujours ce qui a été changé, et par qui. L'application gratuite Senioren Launcher Nanny envoie les commandes d'une seule touche.
+
+<b>Langues</b>
+Français, anglais, néerlandais, allemand, turc, arabe et russe.
+
+<b>Confidentialité</b>
+Aucun compte, aucune statistique, aucun serveur à nous. Les commandes vont d'un téléphone à l'autre par texto, ou par votre propre compte Telegram si vous le choisissez.
+
+Senioren Launcher n'est ni un dispositif médical ni un service de téléassistance. En cas d'urgence, composez le 911.
+
+Créé par Amine (cma58). Site Web : https://seniorenlauncher.hitechmaster.net

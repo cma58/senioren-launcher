@@ -177,11 +177,11 @@ fun LanguageSelectionScreen(onSelected: (String) -> Unit) {
         Icon(Icons.Default.Language, null, modifier = Modifier.size(72.dp), tint = Color(0xFF3B82F6))
         Spacer(Modifier.height(16.dp))
         Text(
-            "Taal / Язык / Language",
+            "Language / Langue / Язык / Taal",
             fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
-        com.seniorenlauncher.util.LocaleHelper.SUPPORTED.forEach { (code, name) ->
+        com.seniorenlauncher.util.LocaleHelper.supportedPhoneFirst().forEach { (code, name) ->
             Button(
                 onClick = { onSelected(code) },
                 modifier = Modifier.fillMaxWidth().height(76.dp).padding(vertical = 4.dp),

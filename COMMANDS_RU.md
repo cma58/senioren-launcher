@@ -25,6 +25,55 @@
 
 ---
 
+## 🌐 Английские и французские названия
+
+Начиная с версии 1.5 каждая команда работает и под английским или французским названием; прежние названия тоже продолжают работать, поэтому старые инструкции и приложение Nanny не затронуты. Акценты и регистр не важны (`#ou` работает так же, как `#OÙ`). Меняется только слово команды: `ON`/`OFF`, числа и текст после него остаются прежними. Пример: `#1234 #SAFE ON` — то же, что `#1234 #VEILIG ON`.
+
+| Исходная | English | Français |
+|:---|:---|:---|
+| `#WAAR` | `#WHERE`, `#LOCATION` | `#OÙ`, `#POSITION` |
+| `#STATUS` | `#STATUS` | `#ÉTAT` |
+| `#STAPPEN` | `#STEPS` | `#PAS` |
+| `#INFO_PLUS` | `#INFO` | `#INFO` |
+| `#NETWERK` | `#NETWORK` | `#RÉSEAU` |
+| `#PRIVACY` | `#PRIVACY` | `#CONFIDENTIALITÉ` |
+| `#LAATSTE_OPROEP` | `#LAST_CALL` | `#DERNIER_APPEL` |
+| `#AGENDA_VANDAAG` | `#TODAY` | `#AUJOURD'HUI` |
+| `#WEKKERS_LIJST` | `#ALARMS` | `#RÉVEILS` |
+| `#APP_LIJST` | `#APPS` | `#APPLIS` |
+| `#HULP` | `#HELP` | `#AIDE` |
+| `#PING` | `#OK` | `#ÇAVA` |
+| `#BEL_TERUG` | `#CALLBACK`, `#CALL_ME` | `#RAPPELER`, `#RAPPELLE_MOI` |
+| `#LAMP` | `#LIGHT` | `#LAMPE` |
+| `#LAMP_AUTO` | `#LIGHT_AUTO` | `#LAMPE_AUTO` |
+| `#KNIPPER` | `#BLINK` | `#CLIGNOTER` |
+| `#ZOEK` | `#FIND`, `#RING` | `#TROUVER`, `#SONNER` |
+| `#GELUID` | `#LOUD` | `#FORT` |
+| `#SPEAKER` | `#SPEAKER` | `#HAUT-PARLEUR` |
+| `#STIL` | `#SILENT` | `#SILENCE` |
+| `#UPGRADE` | `#UPGRADE`, `#UPDATE` | `#MISE_À_JOUR` |
+| `#LETTER` | `#TEXT_SIZE` | `#TAILLE` |
+| `#THEMA` | `#THEME` | `#THÈME` |
+| `#VERWIJDER_CONTACT` | `#DELETE_CONTACT` | `#SUPPRIMER_CONTACT` |
+| `#NOTIFICATIES_WEG` | `#CLEAR_NOTIFICATIONS` | `#EFFACER_NOTIFICATIONS` |
+| `#VEILIG` | `#SAFE`, `#ANTISCAM` | `#ANTIFRAUDE` |
+| `#BLOKKEER` | `#BLOCK` | `#BLOQUER` |
+| `#SCHERM_TIJD` | `#SCREEN_TIMEOUT` | `#DÉLAI_ÉCRAN` |
+| `#SOS_NU` | `#SOS_NOW` | `#SOS_MAINTENANT` |
+| `#RESTART` | `#RESTART` | `#REDÉMARRER` |
+| `#RADIO_STOP` | `#RADIO_STOP` | `#ARRÊT_RADIO` |
+| `#OPEN` | `#OPEN` | `#OUVRIR` |
+| `#WEKKER` | `#ALARM` | `#RÉVEIL` |
+| `#MEDICIJN` | `#MEDICATION`, `#MEDS` | `#MÉDICAMENT` |
+| `#VOORRAAD` | `#STOCK` | `#STOCK` |
+| `#AGENDA` | `#EVENT` | `#RDV`, `#RENDEZ-VOUS` |
+| `#BERICHT` | `#MESSAGE` | `#MESSAGE` |
+| `#HELDER` | `#BRIGHTNESS` | `#LUMINOSITÉ` |
+| `#SLOT` | `#LOCK` | `#VERROU` |
+| `#PIN` | `#PIN` | `#NIP` |
+
+---
+
 ## 🛡️ 1. Безопасность и местоположение
 Самое важное для безопасности пожилого человека и быстрой помощи.
 

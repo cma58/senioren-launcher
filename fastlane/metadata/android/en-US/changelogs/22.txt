@@ -1,0 +1,1 @@
+Remote commands now also work in English and French (#WHERE, #OÙ, #FIND, #TROUVER…); the old names keep working. The app starts in the phone's own language, and uses North American voices on phones set to Canada or the US.

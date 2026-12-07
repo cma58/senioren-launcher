@@ -1,0 +1,29 @@
+Senioren Launcher turns an Android phone into a calm, simple home screen for older adults, and lets family help from a distance. Free and open source, with no ads, no tracking and no server of our own.
+
+<b>Simple to use</b>
+• Big tiles and text up to very large sizes, high contrast, a vibration on every tap
+• Nothing hidden, nothing to swipe: tiles are moved with big "Earlier" and "Later" buttons
+• Settings protected by a PIN chosen by the caregiver
+
+<b>Safety</b>
+• SOS button: after a countdown, a text message with the location goes to every SOS contact, then they are called one by one until someone answers; if nothing gets through, a big 911 button
+• Optional fall detection that starts the same SOS chain
+• Blocks calls from numbers that aren't in the contacts, on request
+
+<b>Everyday help</b>
+• Medication reminders with a photo of the pill; SOS contacts get a text if a dose isn't confirmed
+• Weather with a green, orange or red light for going out, read aloud on request
+• Text messages and, optionally, Telegram chats and voice and video calls in one place
+
+<b>Help from a distance</b>
+SOS contacts can text short commands in English, French or Dutch: #WHERE for the location, #STATUS for the battery, #FIND to make the phone ring loudly, #CALLBACK and more. Commands that change something need the helper's PIN, and the senior always sees what was changed and by whom. The free Senioren Launcher Nanny app sends the commands with one tap.
+
+<b>Languages</b>
+English, French, Dutch, German, Turkish, Arabic and Russian.
+
+<b>Privacy</b>
+No accounts, no analytics, no server of our own. Commands go phone to phone by text message, or through your own Telegram account if you choose.
+
+Senioren Launcher is not a medical device or a medical-alert service. In an emergency, call 911.
+
+Created by Amine (cma58). Website: https://seniorenlauncher.hitechmaster.net

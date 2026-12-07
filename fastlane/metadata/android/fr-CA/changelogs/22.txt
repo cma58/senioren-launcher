@@ -1,0 +1,1 @@
+Les commandes à distance fonctionnent aussi en français et en anglais (#OÙ, #WHERE, #TROUVER, #FIND…); les anciens noms fonctionnent toujours. L'application démarre dans la langue du téléphone et utilise des voix nord-américaines sur les téléphones réglés pour le Canada ou les États-Unis.

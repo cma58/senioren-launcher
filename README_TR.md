@@ -1,4 +1,4 @@
-# 📱 Senioren Launcher 🛡️ (v1.4.0)
+# 📱 Senioren Launcher 🛡️ (v1.5.0)
 
 **🌐** [English](README.md) · [Русский](README_RU.md) · [Nederlands](README_NL.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · **Türkçe** · [العربية](README_AR.md)
 
@@ -71,6 +71,7 @@ SOS kişileri internet olmadan bile, hepsi `#` ile başlayan kısa komutlarla uz
 - **Sorgulama:** `#WAAR` (konum), `#STATUS` (pil, ses), `#AGENDA_VANDAAG`, `#ZOEK` (telefon bulunması için yüksek sesle çalar) ve daha fazlası. PIN gerekmez.
 - **Değiştirme:** ses, Wi-Fi, yazı boyutu, alarmlar, ilaçlar, tam ekran mesaj, `#UPGRADE` (en yeni sürümü kur) ve daha fazlası. Bunlar için başta bakıcının PIN'i gerekir: `#1234 #VEILIG ON`.
 - Komutlar bir SOS kişisinden **SMS** ve **Telegram mesajı** olarak çalışır. Yalnızca SOS kişilerine uyulur; telefon numarasının tamamı karşılaştırılır.
+- **İngilizce ve Fransızca adlar** da çalışır: `#WAAR` yerine `#WHERE` / `#OÙ`, `#ZOEK` yerine `#FIND` / `#TROUVER`, `#1234 #VEILIG ON` yerine `#1234 #SAFE ON` vb. (tablo: [COMMANDS.md](COMMANDS.md)).
 - Yanıtlar **yaşlının telefonunun dilinde** gelir; komutların kendisi her dilde aynıdır.
 - Uzaktan bir şey değiştirildiğinde yaşlı her zaman bir bildirim alır ve kimin değiştirdiğini görür.
 

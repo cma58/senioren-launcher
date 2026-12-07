@@ -45,6 +45,55 @@ Om de telefoon van de senior op afstand te kunnen beheren, moeten de volgende st
 
 ---
 
+## 🌐 Engelse en Franse namen
+
+Vanaf versie 1.5 werkt elk commando ook onder een Engelse of Franse naam; de oorspronkelijke namen blijven werken, dus oudere handleidingen en de Nanny-app blijven goed. Accenten en hoofdletters maken niet uit (`#ou` werkt net zo goed als `#OÙ`). Alleen het commandowoord verandert: `ON`/`OFF`, getallen en tekst erna blijven hetzelfde. Voorbeeld: `#1234 #SAFE ON` is hetzelfde als `#1234 #VEILIG ON`.
+
+| Origineel | English | Français |
+|:---|:---|:---|
+| `#WAAR` | `#WHERE`, `#LOCATION` | `#OÙ`, `#POSITION` |
+| `#STATUS` | `#STATUS` | `#ÉTAT` |
+| `#STAPPEN` | `#STEPS` | `#PAS` |
+| `#INFO_PLUS` | `#INFO` | `#INFO` |
+| `#NETWERK` | `#NETWORK` | `#RÉSEAU` |
+| `#PRIVACY` | `#PRIVACY` | `#CONFIDENTIALITÉ` |
+| `#LAATSTE_OPROEP` | `#LAST_CALL` | `#DERNIER_APPEL` |
+| `#AGENDA_VANDAAG` | `#TODAY` | `#AUJOURD'HUI` |
+| `#WEKKERS_LIJST` | `#ALARMS` | `#RÉVEILS` |
+| `#APP_LIJST` | `#APPS` | `#APPLIS` |
+| `#HULP` | `#HELP` | `#AIDE` |
+| `#PING` | `#OK` | `#ÇAVA` |
+| `#BEL_TERUG` | `#CALLBACK`, `#CALL_ME` | `#RAPPELER`, `#RAPPELLE_MOI` |
+| `#LAMP` | `#LIGHT` | `#LAMPE` |
+| `#LAMP_AUTO` | `#LIGHT_AUTO` | `#LAMPE_AUTO` |
+| `#KNIPPER` | `#BLINK` | `#CLIGNOTER` |
+| `#ZOEK` | `#FIND`, `#RING` | `#TROUVER`, `#SONNER` |
+| `#GELUID` | `#LOUD` | `#FORT` |
+| `#SPEAKER` | `#SPEAKER` | `#HAUT-PARLEUR` |
+| `#STIL` | `#SILENT` | `#SILENCE` |
+| `#UPGRADE` | `#UPGRADE`, `#UPDATE` | `#MISE_À_JOUR` |
+| `#LETTER` | `#TEXT_SIZE` | `#TAILLE` |
+| `#THEMA` | `#THEME` | `#THÈME` |
+| `#VERWIJDER_CONTACT` | `#DELETE_CONTACT` | `#SUPPRIMER_CONTACT` |
+| `#NOTIFICATIES_WEG` | `#CLEAR_NOTIFICATIONS` | `#EFFACER_NOTIFICATIONS` |
+| `#VEILIG` | `#SAFE`, `#ANTISCAM` | `#ANTIFRAUDE` |
+| `#BLOKKEER` | `#BLOCK` | `#BLOQUER` |
+| `#SCHERM_TIJD` | `#SCREEN_TIMEOUT` | `#DÉLAI_ÉCRAN` |
+| `#SOS_NU` | `#SOS_NOW` | `#SOS_MAINTENANT` |
+| `#RESTART` | `#RESTART` | `#REDÉMARRER` |
+| `#RADIO_STOP` | `#RADIO_STOP` | `#ARRÊT_RADIO` |
+| `#OPEN` | `#OPEN` | `#OUVRIR` |
+| `#WEKKER` | `#ALARM` | `#RÉVEIL` |
+| `#MEDICIJN` | `#MEDICATION`, `#MEDS` | `#MÉDICAMENT` |
+| `#VOORRAAD` | `#STOCK` | `#STOCK` |
+| `#AGENDA` | `#EVENT` | `#RDV`, `#RENDEZ-VOUS` |
+| `#BERICHT` | `#MESSAGE` | `#MESSAGE` |
+| `#HELDER` | `#BRIGHTNESS` | `#LUMINOSITÉ` |
+| `#SLOT` | `#LOCK` | `#VERROU` |
+| `#PIN` | `#PIN` | `#NIP` |
+
+---
+
 ## 🛡️ 1. Veiligheid & Locatie
 Cruciaal voor de directe veiligheid en hulpverlening.
 
