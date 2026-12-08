@@ -15,14 +15,11 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.Task
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.QuickContact
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
+import kotlinx.coroutines.tasks.await
 
 class SOSService : Service() {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -33,7 +30,7 @@ class SOSService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = NotificationCompat.Builder(this, LauncherApp.CH_SOS)
             .setContentTitle("SOS ALARM ACTIEF")
-            .setContentText("Uw locatie is verzonden en hulp wordt gebeld.")
+            .setContentText("De launcher probeert uw SOS-contacten te bereiken.")
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -41,11 +38,17 @@ class SOSService : Service() {
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                1001, 
-                notification, 
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            )
+            val specialUse = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            if (hasLocationPermission()) {
+                try {
+                    startForeground(1001, notification, specialUse or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                } catch (e: SecurityException) {
+                    Log.w(tag, "Android heeft het locatie-servicetype geweigerd", e)
+                    startForeground(1001, notification, specialUse)
+                }
+            } else {
+                startForeground(1001, notification, specialUse)
+            }
         } else {
             startForeground(1001, notification)
         }
@@ -78,7 +81,9 @@ class SOSService : Service() {
 
         // 1. Locatie ophalen
         val location = try {
-            getLocation()
+            withTimeoutOrNull(5_000) { getLocation() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(tag, "Fout bij ophalen locatie", e)
             null
@@ -126,32 +131,21 @@ class SOSService : Service() {
         }
     }
 
-    private suspend fun <T> Task<T>.awaitTask(): T = suspendCoroutine { cont ->
-        addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                cont.resume(task.result)
-            } else {
-                cont.resumeWithException(task.exception ?: Exception("Task failed"))
-            }
-        }
-    }
+    private fun hasLocationPermission(): Boolean =
+        ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
 
     private suspend fun getLocation(): Location? {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            return null
-        }
+        if (!hasLocationPermission()) return null
 
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        return try {
-            val lastLocation = fusedLocationClient.lastLocation.awaitTask()
-            if (lastLocation != null && (System.currentTimeMillis() - lastLocation.time) < 60000) {
-                lastLocation
-            } else {
-                fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).awaitTask()
-            }
-        } catch (e: Exception) {
-            Log.e(tag, "Fout in getLocation", e)
-            null
+        val lastLocation = fusedLocationClient.lastLocation.await()
+        return if (lastLocation != null && (System.currentTimeMillis() - lastLocation.time) < 60_000) {
+            lastLocation
+        } else {
+            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
         }
     }
 
