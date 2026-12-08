@@ -295,7 +295,13 @@ class SmsReceiver : BroadcastReceiver() {
     private fun processNetworkInfo(context: Context): String {
         val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
         val provider = tm.networkOperatorName ?: "Onbekend"
-        val type = when(tm.networkType) {
+        val networkType = try {
+            @Suppress("DEPRECATION")
+            tm.networkType
+        } catch (e: SecurityException) {
+            TelephonyManager.NETWORK_TYPE_UNKNOWN
+        }
+        val type = when (networkType) {
             TelephonyManager.NETWORK_TYPE_NR -> "5G"
             TelephonyManager.NETWORK_TYPE_LTE -> "4G"
             TelephonyManager.NETWORK_TYPE_HSPA -> "3G"

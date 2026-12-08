@@ -141,11 +141,16 @@ class SOSService : Service() {
         if (!hasLocationPermission()) return null
 
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        val lastLocation = fusedLocationClient.lastLocation.await()
-        return if (lastLocation != null && (System.currentTimeMillis() - lastLocation.time) < 60_000) {
-            lastLocation
-        } else {
-            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
+        return try {
+            val lastLocation = fusedLocationClient.lastLocation.await()
+            if (lastLocation != null && (System.currentTimeMillis() - lastLocation.time) < 60_000) {
+                lastLocation
+            } else {
+                fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
+            }
+        } catch (e: SecurityException) {
+            Log.w(tag, "Android heeft het ophalen van locatie geweigerd", e)
+            null
         }
     }
 
