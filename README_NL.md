@@ -2,19 +2,25 @@
 
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/cma58/senioren-launcher)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25-brightgreen.svg)](PRIVACY.md)
-[![Android 14+](https://img.shields.io/badge/Android-14%2B-green.svg)](https://developer.android.com)
+[![Privacy](https://img.shields.io/badge/Privacy-policy-blue.svg)](PRIVACY.md)
+[![Android 8+](https://img.shields.io/badge/Android-8%2B-green.svg)](https://developer.android.com)
 
 **De eerlijke, open-source Android launcher voor onze ouderen. Gemaakt om technologie weer toegankelijk, veilig en menselijk te maken.**
 
-100% Gratis & Open Source – Geen trackers, geen cloud, gewoon digitale vrijheid. Geoptimaliseerd voor stadsbrede distributie (Project Gent).
+Oorspronkelijk ontwikkeld voor digitale inclusie in Gent.
+
+## Ontwikkelingsstatus
+
+Amine Chtaiti (cma58) heeft de ontwikkeling op 8 december 2026 hervat vanaf versie 0.8.8. Fase 0 loopt op `develop/restart-20261208`. De debugbuild, zes JVM-regressietests en lint zijn lokaal en in GitHub Actions geslaagd. De toesteltests op de Galaxy Z Fold7 en Galaxy A51 staan nog open. [Concept-PR #4](https://github.com/cma58/senioren-launcher/pull/4) · [Gecontroleerde CI-run](https://github.com/cma58/senioren-launcher/actions/runs/47959706267)
+
+[Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Projectstatus](docs/PROJECT_STATUS.md) · [Bugregister](docs/BUG_REGISTER.md) · [Beveiligingsaudit](docs/SECURITY_AUDIT.md) · [Testresultaten](docs/TEST_RESULTS.md) · [Changelog](CHANGELOG.md) · [Overdracht](docs/HANDOVER.md)
 
 ---
 
 ## 🔗 Het Ecosysteem: Hoe het werkt
 De **Senioren Launcher** is onderdeel van een ecosysteem van twee apps die naadloos samenwerken voor maximale veiligheid en rust.
 
-1.  **Senioren Launcher** (deze app): Wordt geïnstalleerd op de **telefoon van de senior**. Het biedt een veilige interface en voert commando's op afstand uit via beveiligde SMS.
+1.  **Senioren Launcher** (deze app): Wordt geïnstalleerd op de **telefoon van de senior**. Het biedt een veilige interface en accepteert gewone sms-commando’s van ingestelde SOS-contacten.
 2.  **[Senioren Beheerder](https://github.com/cma58/SeniorenBeheerder)**: Wordt geïnstalleerd op de **telefoon van de mantelzorger**. Dit dient als een afstandsbediening om status, locatie en instellingen te monitoren via gewone sms-commando's.
 
 ---
@@ -82,18 +88,27 @@ Omdat de veiligheid van de senior centraal staat, heeft de app toegang nodig tot
 
 ---
 
+## Bouwen en testen
+
+Gebruik de Gradle-wrapper van de repository met JDK 21 (JetBrains voor de Gradle-daemon), Android SDK 36 en Build Tools 36.0.0. Voer dit commando uit in de hoofdmap van de repository.
+
+```bash
+./gradlew --continue :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
+
+De debug-APK staat in `app/build/outputs/apk/debug/app-debug.apk` en is via GitHub Actions beschikbaar als het artifact `senioren-launcher-debug`. Gebruik een schone testinstallatie of een apart Android-testprofiel. Het debugcertificaat kan afwijken van dat van een bestaande installatie. [CI-artifacts](https://github.com/cma58/senioren-launcher/actions/runs/47959706267#artifacts)
+
 ## 📸 Screenshots & Visuele Gids
-*Omdat de app volledig is vernieuwd, zijn de onderstaande screenshots essentieel voor een goed beeld:*
 
 <p align="center">
-  <img src="screenshots/home_v8.png" width="250" title="Startscherm: Het hart van de app met grote knoppen en stappenteller.">
-  <img src="screenshots/weather_advice.png" width="250" title="Veilig Weerbericht: Het stoplichtsysteem en kledingadvies.">
-  <img src="screenshots/medication_photo.png" width="250" title="Medicijn Alarm: De visuele herinnering met foto.">
+  <img src="screenshots/screenshot_homescreenshot_home.jpeg" width="250" alt="Startscherm">
+  <img src="screenshots/screenshot_weather.jpeg" width="250" alt="Weeradvies">
+  <img src="screenshots/screenshot_medication.jpeg" width="250" alt="Medicatiescherm">
 </p>
 <p align="center">
-  <img src="screenshots/steps_counter.png" width="250" title="Stappenteller: Duidelijk overzicht van de dagelijkse beweging.">
-  <img src="screenshots/settings_locked.png" width="250" title="Beveiligde Instellingen: Het menu dat vraagt om een pincode.">
-  <img src="screenshots/remote_message.png" width="250" title="Bericht op Afstand: Hoe een bericht van de mantelzorger eruit ziet.">
+  <img src="screenshots/screenshot_phone.jpeg" width="250" alt="Telefoonscherm">
+  <img src="screenshots/screenshot_sos.jpeg" width="250" alt="SOS-scherm">
+  <img src="screenshots/screenshot_remote_support..jpeg" width="250" alt="Hulp op afstand">
 </p>
 
 ---
