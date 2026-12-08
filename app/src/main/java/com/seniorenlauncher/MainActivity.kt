@@ -24,7 +24,6 @@ import com.seniorenlauncher.ui.screens.home.*
 import com.seniorenlauncher.service.SeniorInCallService
 import com.seniorenlauncher.util.UpdateManager
 import android.telecom.Call
-import android.util.Log
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.seniorenlauncher.service.StepCounterService
@@ -212,7 +211,6 @@ class MainActivity : ComponentActivity() {
                 val id = it.getLongExtra("ALARM_ID", -1L)
                 val isRemote = it.getStringExtra("agendaTitle") == "BERICHT VAN BEHEERDER"
                 
-                Log.d("MainActivity", "Wekker ontvangen: $label met ID: $id (Remote: $isRemote)")
                 alarmTriggered.value = label
                 currentAlarmId.value = id
                 alarmIsRemote.value = isRemote

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: cma58/SeniorenBeheerder
-          ref: 1166d3a0021092efdf45ea0c7271002d55293565
+          ref: 1672ba795e3323f4b075ba3c635199bad81501ee
           path: beheerder
           fetch-depth: 0
           persist-credentials: false

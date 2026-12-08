@@ -60,18 +60,16 @@ class NotificationListener : NotificationListenerService() {
             try {
                 instance?.cancelNotification(key)
             } catch (e: Exception) {
-                Log.e(TAG, "Error dismissing notification: $key", e)
+                Log.e(TAG, "Melding kon niet worden gewist: ${e.javaClass.simpleName}")
             }
         }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        Log.d(TAG, "Notification posted from: ${sbn?.packageName}")
         updateState()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        Log.d(TAG, "Notification removed from: ${sbn?.packageName}")
         updateState()
     }
 
