@@ -1,27 +1,33 @@
-# Senioren Launcher — development roadmap
+# Senioren Launcher — ontwikkelingsroadmap
 
-Restart: 2026-12-08. Original upstream: cma58/senioren-launcher. Baseline: eab0bf21a85f43b8b15ad8a7f99d90c64f6e4282 (0.8.8). Existing GPL rights remain unchanged.
+Herstart op 8 december 2026 vanaf `eab0bf21a85f43b8b15ad8a7f99d90c64f6e4282` (0.8.8). Onderhoudstak `develop/restart-20261208`, [PR #4](https://github.com/cma58/senioren-launcher/pull/4). Deze roadmap werkt [issue #2](https://github.com/cma58/senioren-launcher/issues/2) bij.
 
-## P0 — baseline and security
-- [x] Create isolated development branch; preserve main.
-- [x] Inspect previous CI result (run 30816375789 succeeded).
-- [x] Replace suffix-based SMS sender matching with full international number comparison (implementation only; tests pending).
-- [ ] Verify fresh debug build and tests; add regression tests for international numbers and invalid senders.
-- [ ] Review all remote commands, require explicit pairing and authentication for sensitive reads and writes; do not describe ordinary SMS as encrypted.
-- [ ] Audit PIN storage, retry limits, exported components, logs, backups, permissions and update signature validation.
-- [ ] Verify compatibility with Senioren Beheerder before changing protocol.
-- [ ] Review license notices, contributor rights and official distribution identity; preserve existing GPL grants.
+## P0 — referentieversie
 
-## P1 — accessibility and reliability
-- [ ] Regression-test existing SOS, calls, SMS, medication, alarms, fall detection, home grid and offline behavior.
-- [ ] Test large font/display scaling, TalkBack, setup and permission recovery on Android 8+ supported devices.
-- [ ] Extract UI strings and introduce reviewed translations incrementally.
-- [ ] Separate transport, authorization and command handling; no mandatory Telegram dependency.
+- [x] Originele geschiedenis, functie-inventaris en vroegere CI vastleggen.
+- [x] Volledige internationale nummervergelijking, eerste regressiedekking en broncontrole van de beheerder.
+- [x] PIN, sms, componentexport, machtigingen, privacy, CI en distributie auditen.
+- [x] Debug-CI omzetten naar build, tests en workflowartifact met leesrechten.
+- [x] Lokale debugbuild, lint en zes JVM-tests bevestigen. Zie [testresultaten](TEST_RESULTS.md).
+- [ ] Praktijktests uitvoeren op de Galaxy Z Fold7 en Galaxy A51.
+- [ ] Interne activiteiten en receivers afschermen en OTA-update-identiteit, versiecontrole en signing valideren.
+- [ ] Expliciete beheerderpairing en anti-replay ontwerpen samen met Senioren Beheerder. Scheid beheerder- en SOS-rechten en behoud een getest overgangspad.
+- [ ] Room-schema’s reconstrueren en databehoud bij upgrades aantonen.
+- [ ] Ondertekeningscontinuïteit, licentietekst en asset-/dependency-notices afronden vóór distributie.
 
-## P2 — expansion
-- [ ] Evaluate optional communication providers and secure pairing architecture.
-- [ ] Improve documentation, website and official release channels.
-- [ ] Evaluate proposed external contributions individually, preserving attribution and license obligations.
+## P1 — toegankelijkheid en betrouwbaarheid
 
-## Release gates
-No production merge or release until build, regression tests, privacy/security review, migration and signing compatibility checks are complete. Test emergency features with controlled contacts, never live emergency numbers. Keep signing keys and credentials outside the repository. No new external access or licensing changes without owner approval.
+- [ ] Kernflows en permissieherstel voor startscherm, SOS, bellen, sms, agenda, medicatie, wekkers, valdetectie en offlinegebruik testen.
+- [ ] Grote weergave, TalkBack, Android 8+ en beide Samsung-vormfactoren toetsen.
+- [ ] SMS-ontvangst, autorisatie en handlers incrementeel scheiden. Verbeter diagnose en voorzie toestemming- en rolstatus.
+- [ ] UI-teksten naar resources verplaatsen en vertalingen aanvullen.
+
+## P2 — uitbreiding
+
+- [ ] Optionele communicatieproviders, veilige mantelzorgerfuncties, versleutelde back-up en gezondheidsfuncties evalueren.
+- [ ] Documentatie, officiële publicatiekanalen en onderhoud van oude bronkopieën verbeteren.
+- [ ] Beoordeel externe bijdragen afzonderlijk, inclusief herkomst, naamsvermelding en licentierechten.
+
+## Vrijgavevoorwaarden
+
+Een productie-merge en release vereisen expliciete goedkeuring van Amine, een groene build en regressietests, afhandeling van P0, praktijktests, veilige migraties en verificatie van de ondertekening. Gebruik voor noodtests uitsluitend gecontroleerde testcontacten. Bewaar ondertekeningssleutels en credentials buiten de repository. [Overdracht](HANDOVER.md)

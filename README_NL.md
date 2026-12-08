@@ -15,7 +15,7 @@
 De **Senioren Launcher** is onderdeel van een ecosysteem van twee apps die naadloos samenwerken voor maximale veiligheid en rust.
 
 1.  **Senioren Launcher** (deze app): Wordt geïnstalleerd op de **telefoon van de senior**. Het biedt een veilige interface en voert commando's op afstand uit via beveiligde SMS.
-2.  **[Senioren Beheerder](https://github.com/cma58/SeniorenBeheerder)**: Wordt geïnstalleerd op de **telefoon van de mantelzorger**. Dit dient als een afstandsbediening om status, locatie en instellingen te monitoren via versleutelde SMS-commando's.
+2.  **[Senioren Beheerder](https://github.com/cma58/SeniorenBeheerder)**: Wordt geïnstalleerd op de **telefoon van de mantelzorger**. Dit dient als een afstandsbediening om status, locatie en instellingen te monitoren via gewone sms-commando's.
 
 ---
 
@@ -37,14 +37,14 @@ De meeste smartphones zijn ontworpen voor "digital natives". Wij draaien dat om.
 - **PIN-Beveiliging:** Instellingen zijn vergrendeld om te voorkomen dat de configuratie per ongeluk wordt gewijzigd.
 
 ### 🆘 Noodhulp & Actieve Veiligheid
-- **Eén-Klik SOS:** Een grote knop start een aftelmechanisme, waarna direct hulpdiensten worden gebeld en GPS-coördinaten worden verzonden.
+- **Eén-Klik SOS:** Een grote knop start een aftelmechanisme, waarna de launcher het eerste ingestelde SOS-contact probeert te bellen en de SOS-contacten per sms waarschuwt. De sms bevat de locatie als die beschikbaar is.
 - **Valdetectie:** De app detecteert zware vallen via de sensoren van de telefoon en waarschuwt automatisch de mantelzorger.
 - **Intercom Modus:** Bij een SOS-oproep wordt de luidspreker automatisch geforceerd, zodat communicatie mogelijk is zonder de telefoon vast te houden.
-- **Batterij Bewaking:** De mantelzorger krijgt automatisch een SMS wanneer de batterij van de senior onder de 15% zakt.
+- **Batterijstatus:** De mantelzorger kan de batterijstatus per sms opvragen. De automatische melding bij lage batterij is nog onafgewerkt.
 
 ### 💊 Gezondheid & Activiteit
 - **Medicijn herinneringen met Foto:** Wekkers tonen een echte foto van het medicijn (bijv. "het blauwe pilletje") om fouten te voorkomen.
-- **Mantelzorger Alerts:** Als een medicijn niet binnen 5 minuten wordt bevestigd, krijgt de mantelzorger direct een waarschuwing via SMS.
+- **Mantelzorger Alerts:** Een gemiste dosis kan een sms aan de SOS-contacten activeren. Het open alarmscherm controleert na vijf minuten. De achtergrondcontrole volgt na een uur.
 - **Ingebouwde Stappenteller:** Volg dagelijkse beweging direct op het startscherm zonder dat er een extra horloge of wearable nodig is.
 - **Voorraadbeheer:** De app houdt bij hoeveel pillen er nog zijn en geeft een seintje wanneer er nieuwe besteld moeten worden.
 
@@ -59,13 +59,13 @@ De meeste smartphones zijn ontworpen voor "digital natives". Wij draaien dat om.
 Mantelzorgers kunnen de telefoon overal vandaan beheren, zelfs zonder internetverbinding:
 - **Bericht op Afstand:** Stuur een dringend tekstbericht dat het volledige scherm overneemt en zichzelf hardop voorleest aan de senior.
 - **Telefoon Zoeken:** Activeer een luid alarm om een kwijtgeraakte telefoon terug te vinden, zelfs als deze op stil staat.
-- **Real-time Locatie:** Vraag direct de GPS-locatie op met het `#LOCATIE` commando.
+- **Real-time Locatie:** Vraag direct de GPS-locatie op met het `#WAAR` commando.
 - **Systeem Status:** Krijg een gedetailleerd rapport over de batterij, het bereik en of de telefoon op stil staat.
 
 ---
 
 ## 🛡️ Privacy & Rechten (Permissions)
-Omdat de veiligheid van de senior centraal staat, heeft de app toegang nodig tot essentiële systeemfuncties. **Niets van deze data verlaat het toestel naar een server; alles verloopt via SMS.**
+Omdat de veiligheid van de senior centraal staat, heeft de app toegang nodig tot essentiële systeemfuncties. Beheer en SOS gebruiken gewone sms via de mobiele provider. De weerfunctie stuurt coördinaten of een plaatsnaam naar Open-Meteo. Het privacybeleid beschrijft ook de overige netwerkverbindingen en Android-back-up.
 - **SMS:** Voor het ontvangen van beheercommando's en het versturen van noodmeldingen.
 - **Locatie:** Om de senior terug te vinden bij een noodgeval of dwaalgedrag.
 - **Telefoon:** Om direct de SOS-contacten te bellen bij nood.
@@ -77,7 +77,7 @@ Omdat de veiligheid van de senior centraal staat, heeft de app toegang nodig tot
 ## 🛠️ Technische Details
 - **UI Framework:** Volledig gebouwd met **Jetpack Compose** voor een moderne en vloeiende ervaring.
 - **Lokale Opslag:** Gebruikt **Room Database** voor offline opslag van contacten, medicatie en logs.
-- **Achtergrondtaken:** Maakt gebruik van **Foreground Services** en **WorkManager** om ervoor te zorgen dat noodfuncties altijd actief blijven.
+- **Achtergrondtaken:** Gebruikt foregroundservices en Android-alarmen. Beschikbaarheid hangt af van toestelinstellingen en machtigingen.
 - **Architectuur:** Volgt de **MVVM (Model-View-ViewModel)** patronen voor schone en onderhoudbare code.
 
 ---

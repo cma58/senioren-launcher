@@ -15,7 +15,7 @@
 The **Senioren Launcher** is part of a 2-app ecosystem designed for maximum safety and peace of mind.
 
 1.  **Senioren Launcher** (this app): Installed on the **senior's phone**. It provides a simple, safe interface and executes remote commands via secure SMS.
-2.  **[Senioren Beheerder](https://github.com/cma58/SeniorenBeheerder)**: Installed on the **caregiver's phone**. It acts as a remote dashboard to monitor status, location, and settings via encrypted SMS commands.
+2.  **[Senioren Beheerder](https://github.com/cma58/SeniorenBeheerder)**: Installed on the **caregiver's phone**. It acts as a remote dashboard to monitor status, location, and settings via standard SMS commands.
 
 ---
 
@@ -37,14 +37,14 @@ Most smartphones are designed for digital natives. We turn that around. The Seni
 - **PIN-Protected Settings:** The management menu is locked to prevent accidental configuration changes.
 
 ### 🆘 Emergency & Active Safety
-- **One-Tap SOS:** A large, prominent button triggers a countdown before calling emergency services and sharing GPS coordinates via SMS.
+- **One-Tap SOS:** A large, prominent button triggers a countdown before attempting to call the first configured SOS contact and texting SOS contacts. The text includes the location when available.
 - **Fall Detection:** Automatically detects heavy impacts using device sensors and notifies family members immediately.
 - **Intercom Mode:** During an SOS call, the speakerphone is automatically forced on, allowing communication without holding the phone.
-- **Battery Monitoring:** Automated SMS alerts are sent to caregivers when the phone drops below 15% charge.
+- **Battery status:** Caregivers can request the current charge by SMS. Automatic low-battery alerts are still incomplete.
 
 ### 💊 Health & Activity Suite
 - **Visual Medication Reminders:** Alarms show actual photos of the medication (e.g., "the blue pill") to prevent errors.
-- **Caregiver Medication Alerts:** Automatically sends an SMS to SOS contacts if a dose is not confirmed within 5 minutes.
+- **Caregiver Medication Alerts:** A missed dose may trigger an SMS to SOS contacts. The open alarm screen checks after five minutes. The background escalation checks after an hour.
 - **Integrated Step Counter:** Tracks daily movement directly on the home screen without requiring a wearable device.
 - **Stock Tracking:** Automatically logs usage and counts pills to ensure refills are ordered on time.
 
@@ -59,13 +59,13 @@ Most smartphones are designed for digital natives. We turn that around. The Seni
 Caregivers can manage the phone from anywhere, even without an internet connection:
 - **Remote Message Overlay:** Send urgent text messages that take over the full screen and read themselves out loud to the senior.
 - **Find My Phone:** Trigger a "Loud Alarm" to find a lost device, even if it is set to silent.
-- **Real-Time Location:** Request instant GPS coordinates using the secure `#LOCATION` command.
+- **Real-Time Location:** Request instant GPS coordinates using the `#WAAR` command.
 - **System Status Reports:** Receive detailed reports on battery levels, signal strength, and silent mode status.
 
 ---
 
 ## 🛡️ Privacy & Permissions
-Senior safety is our priority. The app requires access to essential system functions, but **none of this data ever leaves the device to a server; everything happens via peer-to-peer SMS.**
+Senior safety is our priority. The app requires access to essential system functions, Remote commands and SOS alerts use standard SMS through the mobile carrier. Weather requests send coordinates or a place name to Open-Meteo. The privacy policy covers other network connections and Android backups.
 - **SMS:** To receive remote commands and send emergency alerts.
 - **Location:** To find the senior in case of emergency or wandering.
 - **Phone:** To call SOS contacts directly during an emergency.
@@ -77,7 +77,7 @@ Senior safety is our priority. The app requires access to essential system funct
 ## 🛠️ Technical Details
 - **UI Framework:** Fully built with **Jetpack Compose** for a modern and fluid experience.
 - **Local Storage:** Uses **Room Database** for offline storage of contacts, medication, and logs.
-- **Background Reliability:** Utilizes **Foreground Services** and **WorkManager** to ensure emergency functions remain active 24/7.
+- **Background tasks:** Uses foreground services and Android alarms. Availability depends on device settings and permissions.
 - **Architecture:** Follows **MVVM (Model-View-ViewModel)** patterns for clean and maintainable code.
 
 ---

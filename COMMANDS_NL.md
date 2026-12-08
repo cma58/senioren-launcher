@@ -34,7 +34,7 @@ Cruciaal voor de directe veiligheid en hulpverlening.
 | Commando | Uitleg & Voorbeeld |
 |:---|:---|
 | **`#WAAR`** | Vraagt de GPS-locatie op. U krijgt een Google Maps link terug. |
-| **`#SOS_NU`** | Start direct de volledige noodprocedure (alle SOS-contacten worden gebeld). |
+| **`#SOS_NU`** | Stuurt een sms naar de SOS-contacten en probeert het eerste SOS-contact te bellen. |
 | **`#PING`** | Toont een grote melding: "ALLES GOED?" op het scherm. De senior kan op "Begrepen" tikken. |
 | **`#BEL_TERUG`** | Laat de telefoon van de senior direct naar uw nummer bellen. |
 | **`#SPEAKER`** | Forceert de luidspreker aan voor het eerstvolgende telefoongesprek. |

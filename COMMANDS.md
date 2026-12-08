@@ -12,7 +12,7 @@ Crucial for the senior's safety and immediate assistance.
 | Command | Action | Situation |
 |:---|:---|:---|
 | **`#WAAR`** | Sends back a Google Maps link with the current GPS location. | Use this if the senior is lost or the phone is missing. |
-| **`#SOS_NU`** | Directly starts the full emergency procedure (SMS + calling all SOS contacts). | Acute emergency where the senior cannot press the button. |
+| **`#SOS_NU`** | Directly starts the full emergency procedure (SMS + a call attempt to the first SOS contact). | Acute emergency where the senior cannot press the button. |
 | **`#PING`** | Shows a large "ARE YOU OKAY?" button on the screen. | For a quick wellness check without disturbing them with a call. |
 | **`#BEL_TERUG`** | Makes the senior's phone call your number immediately. | If the senior doesn't know how to call or is in panic. |
 | **`#SPEAKER`** | Forces the loudspeaker ON for the next incoming call. | If the senior has trouble hearing the phone or holding it. |
