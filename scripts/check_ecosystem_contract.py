@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER_BASELINE = "eab0bf21a85f43b8b15ad8a7f99d90c64f6e4282"
@@ -37,11 +38,50 @@ def admin_commands(repo, ref):
     return names, english_switches
 
 
+def check_debug_manifests(admin_repo):
+    android = "{http://schemas.android.com/apk/res/android}"
+    expected_packages = (
+        (ROOT, "com.seniorenlauncher.debug", "android.provider.Telephony.SMS_DELIVER"),
+        (admin_repo, "com.example.seniorenbeheerder.debug", "android.provider.Telephony.SMS_RECEIVED"),
+    )
+    for repo, package, sms_action in expected_packages:
+        merged = repo / "app/build/intermediates/merged_manifests/debug"
+        manifest = ET.parse(next(merged.rglob("AndroidManifest.xml"))).getroot()
+        if manifest.get("package") != package:
+            raise SystemExit(f"Onverwacht debugpakket in {repo}: {manifest.get('package')}")
+        receivers = manifest.findall("./application/receiver")
+        sms_receiver = next(receiver for receiver in receivers if receiver.get(android + "name", "").endswith(".SmsReceiver"))
+        actions = {action.get(android + "name") for action in sms_receiver.findall(".//action")}
+        if sms_action not in actions or sms_receiver.get(android + "permission") != "android.permission.BROADCAST_SMS":
+            raise SystemExit(f"Onverwachte SMS-ingang voor {package}")
+
+        providers = manifest.findall("./application/provider")
+        own_file_providers = [p for p in providers if p.get(android + "name") == "androidx.core.content.FileProvider"]
+        activity = next(a for a in manifest.findall("./application/activity")
+                        if a.get(android + "name", "").endswith(".MainActivity"))
+        categories = {item.get(android + "name") for item in activity.findall(".//category")}
+        activity_actions = {item.get(android + "name") for item in activity.findall(".//action")}
+        if repo == ROOT:
+            if len(own_file_providers) != 1 or own_file_providers[0].get(android + "authorities") != f"{package}.fileprovider":
+                raise SystemExit("Launcher-testvariant moet een afzonderlijke FileProvider hebben")
+            if "android.intent.category.HOME" not in categories or not {
+                "android.intent.action.DIAL", "android.intent.action.SENDTO"
+            }.issubset(activity_actions):
+                raise SystemExit("Onvolledige Launcher-intentfilters")
+            update = next(receiver for receiver in receivers if receiver.get(android + "name", "").endswith(".UpdateReceiver"))
+            if update.get(android + "enabled") != "false":
+                raise SystemExit("OTA-ontvanger staat aan voor de Launcher-testvariant")
+        elif own_file_providers or "android.intent.category.HOME" in categories:
+            raise SystemExit("Onverwachte provider of HOME-rol voor Beheerder")
+        print(f"Gemerged manifest gecontroleerd: {package}.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("admin_repo", type=Path)
     parser.add_argument("--launcher-ref", default="HEAD")
     parser.add_argument("--admin-ref", default="HEAD")
+    parser.add_argument("--manifests", action="store_true", help="Controleer ook de gebouwde debugmanifests.")
     args = parser.parse_args()
     catalog = (ROOT / "docs" / "PROTOCOL_SPECIFICATION.md").read_text()
     expected = set(re.findall(r'^\| `((?:#|LAUN_)[A-Z_]+)` \|', catalog, re.M))
@@ -63,6 +103,9 @@ def main():
             print(f"Launcher {git(ROOT, 'rev-parse', '--short', l_ref).strip()} / "
                   f"Beheerder {git(args.admin_repo, 'rev-parse', '--short', a_ref).strip()}: "
                   f"{len(sent)} commandonamen. Historische schakelafwijkingen: {switch_warning or 'geen'}.")
+
+    if args.manifests:
+        check_debug_manifests(args.admin_repo.resolve())
 
 
 if __name__ == "__main__":

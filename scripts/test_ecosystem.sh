@@ -15,3 +15,5 @@ python3 "$launcher_repo/scripts/check_ecosystem_contract.py" "$admin_repo"
 (cd "$launcher_repo" && ./gradlew "${@:2}" :app:assembleDebug :app:testDebugUnitTest)
 (cd "$admin_repo" && ./gradlew "${@:2}" :app:assembleDebug :app:testDebugUnitTest \
     "-PecosystemReplyFixtures=$launcher_repo/protocol/legacy-replies.tsv")
+
+python3 "$launcher_repo/scripts/check_ecosystem_contract.py" "$admin_repo" --manifests
