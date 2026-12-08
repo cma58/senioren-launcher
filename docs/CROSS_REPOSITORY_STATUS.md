@@ -6,3 +6,5 @@
 | Senioren Beheerder | `9e5411a0d3b578fe9b2d75055be2bf2bcc0a1334` | `1672ba795e3323f4b075ba3c635199bad81501ee` | `develop/ecosystem-20261208`, [concept-PR #1](https://github.com/cma58/SeniorenBeheerder/pull/1) |
 
 De Beheerder-codecommit is vastgezet in `.github/workflows/ecosystem.yml`. Pas die pin bij een volgende gekoppelde wijziging aan. Dit register volgt code- en testrevisies, documentatiecommits kunnen later volgen. De [compatibiliteitsmatrix](COMPATIBILITY_MATRIX.md) en [testresultaten](TEST_RESULTS.md) bevatten de uitslag en de nog open bewijsstappen.
+
+De lokaal uitgevoerde gezamenlijke opdracht gebruikte Launcher `159a975` (inclusief manifestcontrole) en Beheerder `210c2bc` (dezelfde appcode als `1672ba7`). Beide builds en de gezamenlijke contractcontrole slaagden.

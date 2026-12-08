@@ -63,3 +63,9 @@ Op `c964e23` slaagden de Launcher-debugbuild en zeven JVM-tests, waaronder de co
 | Beheerder 1.0-dev | `com.example.seniorenbeheerder.debug` | `e7b0704ca14e678590144079b2ae14b3dc04120aa1bb49244646521e56cc7fa1` |
 
 De ondertekening en labels zijn afgelezen uit de twee APK's. Launcher heeft in het gemergede debugmanifest `com.seniorenlauncher.debug.fileprovider`, schakelt de OTA-receiver uit en behoudt de HOME-, SENDTO- en DIAL-filters. De Beheerder gebruikt geen eigen FileProvider en ontvangt via de beveiligde SMS_RECEIVED-receiver. ADB toonde geen aangesloten toestellen. De [fysieke matrix](COMPATIBILITY_MATRIX.md) blijft open. Zie het [revisieregister](CROSS_REPOSITORY_STATUS.md) voor de gekoppelde PR's.
+
+### Definitieve gekoppelde lokale run
+
+`scripts/test_ecosystem.sh` slaagde voor Launcher `159a975` en Beheerder `210c2bc`. Het Beheerder-appgedeelte is `1672ba7`, de Launcher-appcode is `2e01c8b`. De opdracht bevestigde vier bronparen, beide builds, de JVM-/contracttests en beide gemergede debugmanifests. De Beheerder-instrumentatie-APK is apart gecompileerd. Beide lint-taken slaagden. Launcher rapporteerde 0 fouten, 93 waarschuwingen en 3 hints. Beheerder rapporteerde 0 fouten, 26 waarschuwingen en 4 hints. De eerdere Beheerder-lintfouten zijn vastgelegd in de [Beheerder-testresultaten](https://github.com/cma58/SeniorenBeheerder/blob/develop/ecosystem-20261208/docs/TEST_RESULTS.md).
+
+De hashes in de bovenstaande tabel horen bij de eerste ecosysteemronde. De uiteindelijke lokale Launcher-APK heeft SHA-256 `8649be2a06f4b48d12e6ade166f745c7b24f71aa269c0b7f25018b4aa81c5964`. De uiteindelijke lokale Beheerder-APK heeft SHA-256 `8d333107e1fdc8e7f9e89d54c60e50555702d1b394e801c99214c4df7fdc7ab7`. Beide APK's zijn geverifieerd met APK Signature Scheme v2.
