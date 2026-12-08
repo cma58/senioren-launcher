@@ -40,3 +40,8 @@ internal fun smsSwitchValue(command: String): Boolean? =
 internal fun smsSettingsPin(command: String): String? =
     command.dropWhile { !it.isWhitespace() }.trim()
         .takeIf { pin -> pin.length == 4 && pin.all { it in '0'..'9' } }
+
+internal fun legacyStatusReply(battery: Int, ringerVolume: Int, silent: Boolean, dnd: String): String {
+    val ringer = if (silent) "🔕" else "🔊"
+    return "Status:\n🔋 $battery%\n$ringer Vol: $ringerVolume/15\n🌙 DND: $dnd"
+}

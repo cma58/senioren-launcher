@@ -32,6 +32,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.tasks.Tasks
+import com.seniorenlauncher.BuildConfig
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.MainActivity
 import com.seniorenlauncher.data.model.AlarmEntry
@@ -227,6 +228,7 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun processUpdateCheck(context: Context): String {
+        if (BuildConfig.DEBUG) return "❌ Updates zijn uitgeschakeld in de testversie"
         CoroutineScope(Dispatchers.Main).launch {
             val manager = com.seniorenlauncher.util.UpdateManager(context)
             val update = manager.checkForUpdates()
@@ -512,9 +514,12 @@ class SmsReceiver : BroadcastReceiver() {
             }
         } else "N/A"
 
-        val silentEmoji = if(am.ringerMode != AudioManager.RINGER_MODE_NORMAL) "🔕" else "🔊"
-
-        return "Status:\n🔋 ${bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%\n$silentEmoji Vol: ${am.getStreamVolume(AudioManager.STREAM_RING)}/15\n🌙 DND: $dnd"
+        return legacyStatusReply(
+            battery = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+            ringerVolume = am.getStreamVolume(AudioManager.STREAM_RING),
+            silent = am.ringerMode != AudioManager.RINGER_MODE_NORMAL,
+            dnd = dnd,
+        )
     }
 
     private suspend fun processStepsStatus(): String {

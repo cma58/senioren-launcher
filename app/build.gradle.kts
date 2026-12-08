@@ -14,9 +14,18 @@ android {
         targetSdk = 36
         versionCode = 15
         versionName = "0.8.8"
+        manifestPlaceholders["launcherUpdatesEnabled"] = "true"
+        manifestPlaceholders["launcherAppLabel"] = "@string/app_name"
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["launcherUpdatesEnabled"] = "false"
+            manifestPlaceholders["launcherAppLabel"] = "@string/app_name_debug"
+            resValue("string", "app_name_debug", "Senioren Launcher (test)")
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -31,6 +40,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 
@@ -80,4 +90,10 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+tasks.withType<Test>().configureEach {
+    val fixtures = rootProject.file("protocol/legacy-replies.tsv")
+    inputs.file(fixtures)
+    systemProperty("ecosystemReplyFixtures", fixtures.absolutePath)
 }

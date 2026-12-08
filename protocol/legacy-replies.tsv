@@ -1,0 +1,7 @@
+id	sms	battery	volume	silent	latitude	longitude
+status_normal	Sionro Remote:\nStatus:\n🔋 85%\n🔊 Vol: 7/15\n🌙 DND: OFF	85	7	false	-	-
+status_silent	Sionro Remote:\nStatus:\n🔋 42%\n🔕 Vol: 0/15\n🌙 DND: ON (Silent)	42	0	true	-	-
+status_earlier_format	🔋 61%\n🔊 4/15\n🔕 Stil: JA	61	4	true	-	-
+where	Sionro Remote:\n📍 Locatie: https://www.google.com/maps/search/?api=1&query=51.0,3.0	-	-	-	51.0	3.0
+sos	Sionro NOODGEVAL! Ik heb direct hulp nodig. Locatie: https://www.google.com/maps?q=51.0,3.0	-	-	-	51.0	3.0
+invalid_latitude	Sionro Remote:\n📍 Locatie: https://www.google.com/maps/search/?api=1&query=110.0,3.0	-	-	-	-	-
