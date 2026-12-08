@@ -86,8 +86,8 @@ class SmsReceiver : BroadcastReceiver() {
         val dao = LauncherApp.instance.database.contactDao()
         val sosContacts = dao.getSosContactsSync()
         
-        if (!isAuthorized(sender, sosContacts)) {
-            Log.w("SmsReceiver", "Onbevoegde toegang van: $sender")
+        if (!isAuthorized(context, sender, sosContacts)) {
+            Log.w("SmsReceiver", "Onbevoegd afstandscommando geweigerd")
             return
         }
 
@@ -163,31 +163,28 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun isAuthorized(sender: String, sosContacts: List<QuickContact>): Boolean {
-        if (sender.isBlank()) return false
-        
-        return sosContacts.any { contact ->
-            // 1. Probeer eerst de standaard Android vergelijking (behandelt +32 vs 0032 vaak goed)
-            if (PhoneNumberUtils.compare(sender, contact.phoneNumber)) return@any true
-            
-            // 2. Handmatige normalisatie fallback (voor 04... vs +324... vs 00324...)
-            val cleanSender = normalizeNumber(sender)
-            val cleanContact = normalizeNumber(contact.phoneNumber)
-            
-            // Vergelijk de laatste 9 cijfers (uniek genoeg voor BE/NL mobiel en vast)
-            cleanSender.length >= 9 && cleanContact.length >= 9 && 
-                    cleanSender.takeLast(9) == cleanContact.takeLast(9)
-        }
+    private fun isAuthorized(context: Context, sender: String, sosContacts: List<QuickContact>): Boolean {
+        val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        val country = runCatching { telephony?.simCountryIso }.getOrNull()
+            ?.takeIf { it.isNotBlank() }
+            ?: runCatching { telephony?.networkCountryIso }.getOrNull()?.takeIf { it.isNotBlank() }
+            ?: Locale.getDefault().country
+        val normalizedSender = normalizeInternationalNumber(sender, country) ?: return false
+        return sosContacts.any { normalizeInternationalNumber(it.phoneNumber, country) == normalizedSender }
     }
 
-    private fun normalizeNumber(number: String): String {
-        return number.replace(Regex("[^0-9]"), "") // Verwijder alles behalve cijfers
-            .replaceFirst("^00", "")               // Vervang 00 door niets
-            .replaceFirst("^32", "")               // Verwijder landcode BE
-            .replaceFirst("^31", "")               // Verwijder landcode NL
-            .replaceFirst("^33", "")               // Verwijder landcode FR
-            .replaceFirst("^49", "")               // Verwijder landcode DE
-            .replaceFirst("^0", "")                // Verwijder leidende nul
+    private fun normalizeInternationalNumber(number: String, country: String): String? {
+        val trimmed = number.trim()
+        if (trimmed.isEmpty() || trimmed.any { it !in "0123456789+ ()-." }) return null
+        val compact = trimmed.filter { it in "0123456789+" }
+        val international = if (compact.startsWith("00")) "+" + compact.drop(2) else compact
+        if (international.startsWith("+")) {
+            return international.takeIf { it.matches(Regex("^\\+[1-9][0-9]{6,14}$")) }
+        }
+        if (country.isBlank() || international.any { it !in '0'..'9' }) return null
+        return runCatching {
+            PhoneNumberUtils.formatNumberToE164(international, country.uppercase(Locale.ROOT))
+        }.getOrNull()
     }
 
     private fun processWifi(context: Context, command: String): String {
