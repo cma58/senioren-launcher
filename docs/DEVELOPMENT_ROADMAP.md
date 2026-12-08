@@ -31,3 +31,7 @@ Herstart op 8 december 2026 vanaf `eab0bf21a85f43b8b15ad8a7f99d90c64f6e4282` (0.
 ## Vrijgavevoorwaarden
 
 Een productie-merge en release vereisen expliciete goedkeuring van Amine, een groene build en regressietests, afhandeling van P0, praktijktests, veilige migraties en verificatie van de ondertekening. Gebruik voor noodtests uitsluitend gecontroleerde testcontacten. Bewaar ondertekeningssleutels en credentials buiten de repository. [Overdracht](HANDOVER.md)
+
+## Gezamenlijke ontwikkeling
+
+Senioren Launcher en Senioren Beheerder vormen één product. Per wijziging worden impact, builds en relevante contract- en toesteltests voor beide apps vastgelegd. De gezamenlijke vrijgave vereist beide groene builds, werkend protocol, geteste datamigratie, afgehandelde releaseblokkerende beveiliging, fysieke verificatie en expliciet akkoord van Amine. [Protocol](PROTOCOL_SPECIFICATION.md) · [Compatibiliteit](COMPATIBILITY_MATRIX.md) · [Revisies](CROSS_REPOSITORY_STATUS.md)

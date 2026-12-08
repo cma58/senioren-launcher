@@ -16,3 +16,9 @@
 
 - Sms-afstandsbeheer, Android 14+-foregroundservices en privacyteksten bijgewerkt. Compose-correcties en documentatie volgden op main.
 - Kijk voor releasedata en historische versies op [GitHub Releases](https://github.com/cma58/senioren-launcher/releases).
+
+## Ecosysteemuitbreiding — in ontwikkeling
+
+- Launcher en Beheerder delen voortaan ontwikkelregels, protocolcontract en regressiefixtures.
+- Launcher-debug installeert als `com.seniorenlauncher.debug` en gebruikt een eigen FileProvider-authority. Productie-updates zijn in deze variant uitgeschakeld.
+- De gezamenlijke test bouwt beide revisies, controleert vier broncombinaties en vergelijkt de statusproducent met de Beheerder-parser.

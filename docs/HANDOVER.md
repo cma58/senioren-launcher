@@ -16,3 +16,7 @@
 5. Bij een merge- of releasebesluit is expliciete goedkeuring van Amine vereist. Werk op ontwikkelingsbranches, behoud functionaliteit en GPL-rechten, importeer geen onbeoordeelde forkcode en verleen geen externe toegang.
 
 Bij een Cloud-build via de netwerkproxy moet ook de Gradle-daemon de systeemtruststore gebruiken. Pas dit lokaal toe in de uitvoeromgeving. De uitgevoerde aanpak en resultaten staan in [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Gezamenlijke projectregels
+
+Lees [AGENTS.md](../AGENTS.md) en [CROSS_REPOSITORY_STATUS.md](CROSS_REPOSITORY_STATUS.md) bij hervatten. Bouw en controleer beide apps en leg gerelateerde commits, PR's en compatibiliteitstests vast. De centrale testprocedure staat in [INTEGRATION_TESTS.md](INTEGRATION_TESTS.md). Werk ook het [Beheerder-overdrachtsbestand](https://github.com/cma58/SeniorenBeheerder/blob/develop/ecosystem-20261208/docs/HANDOVER.md) bij.

@@ -96,7 +96,7 @@ Gebruik de Gradle-wrapper van de repository met JDK 21 (JetBrains voor de Gradle
 ./gradlew --continue :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-De debug-APK staat in `app/build/outputs/apk/debug/app-debug.apk` en is via GitHub Actions beschikbaar als het artifact `senioren-launcher-debug`. Gebruik een schone testinstallatie of een apart Android-testprofiel. Het debugcertificaat kan afwijken van dat van een bestaande installatie. [CI-artifacts](https://github.com/cma58/senioren-launcher/actions/runs/47959706267#artifacts)
+De debug-APK staat in `app/build/outputs/apk/debug/app-debug.apk` en is via GitHub Actions beschikbaar als het artifact `senioren-launcher-debug`. De actuele Launcher-test-APK gebruikt `com.seniorenlauncher.debug` en kan naast de historische app worden geïnstalleerd. Kies per test welke Launcher de Android-SMS-rol krijgt. Zie de [gezamenlijke testprocedure](docs/INTEGRATION_TESTS.md). [CI-artifacts](https://github.com/cma58/senioren-launcher/pull/4/checks)
 
 ## 📸 Screenshots & Visuele Gids
 

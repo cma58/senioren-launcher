@@ -30,3 +30,7 @@ P0 blokkeert een stabiele productieversie. P1 vraagt herstel of testbewijs vóó
 | LIC-01 | P1 | Licentiebestand verwijst naar de volledige GPL-tekst. Asset- en dependency-notices en productiecertificaat onbevestigd. | Open vóór officiële distributie. |
 | DOC-01 | P2 | Commandohandleidingen op 0.8.5, enkele claims en voorbeelden lopen uiteen. | Open. Synchroniseer handleidingen met geteste contracten. |
 | ARCH-01 | P2 | Historische Desktop-kopie, grote receiver en schermbestanden maken onderhoud foutgevoeliger. | Open. Migreer incrementeel en dek gedrag af vóór opruiming. |
+
+## Gezamenlijke opvolging
+
+De Beheerder-paden voor afzenderfilter, interne broadcast, multipart en statusinterpretatie zijn aangepast. P0 voor cryptografische pairing, rechten, anti-replay en intrekking blijft gezamenlijk open. De Launcher-testvariant gebruikt een eigen pakket-ID en schakelt productie-updates uit. Zie [Beheerder-bugregister](https://github.com/cma58/SeniorenBeheerder/blob/develop/ecosystem-20261208/docs/BUG_REGISTER.md) en de [matrix](COMPATIBILITY_MATRIX.md).

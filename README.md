@@ -96,7 +96,7 @@ Use the repository’s Gradle wrapper with JDK 21 (JetBrains for the Gradle daem
 ./gradlew --continue :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` and is also available as the `senioren-launcher-debug` artifact in GitHub Actions. Use a clean test installation or separate Android test profile. The debug certificate can differ from the certificate of an existing installation. [CI artifacts](https://github.com/cma58/senioren-launcher/actions/runs/47959706267#artifacts)
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` and is also available as the `senioren-launcher-debug` artifact in GitHub Actions. The current Launcher test APK uses `com.seniorenlauncher.debug`. It can be installed alongside the historical app. Select the Launcher that should hold the Android SMS role for each test. See the [ecosystem test procedure](docs/INTEGRATION_TESTS.md). [CI artifacts](https://github.com/cma58/senioren-launcher/pull/4/checks)
 
 ## 📸 Screenshots & Visual Guide
 

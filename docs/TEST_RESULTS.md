@@ -52,3 +52,14 @@ Noteer per run appversie/commit, Android en One UI, rolstatus, simconfiguratie e
 | 7 | Fold7 dicht/open, A51 in portret, grote systeemlettergrootte, TalkBack en weinig licht. | Tegels, dialogs, tekst en essentiële labels blijven bereikbaar en verstaanbaar. |
 | 8 | Offline notities, foto's, zaklamp en weer/radio bij wegvallend netwerk. | Lokale functies blijven beschikbaar en netwerkfuncties geven bruikbare feedback. |
 | 9 | Upgrade vanuit oudere databaserevisies en officieel ondertekende distributie. | Afspraken, contacten, medicijnen, notities en wekkers behouden. Certificaten en versies stemmen overeen. |
+
+## Gezamenlijke ecosysteemronde
+
+Op `c964e23` slaagden de Launcher-debugbuild en zeven JVM-tests, waaronder de contracttest met twee statusvectoren. Op Beheerder `1166d3a` slaagden de debugbuild en vier JVM-tests. De Beheerder-contracttest verwerkte zes gedeelde antwoordvectoren. De vier oude/nieuwe broncombinaties zijn gecontroleerd voor 32 UI-commandonamen. De [gezamenlijke CI](https://github.com/cma58/senioren-launcher/pull/4/checks) volgt deze broncombinaties en bouwt beide nieuwe apps.
+
+| Getoetste debugvariant | Package-ID | Lokale APK SHA-256 |
+| --- | --- | --- |
+| Launcher 0.8.8-dev | `com.seniorenlauncher.debug` | `f742e838d1269dc7451e489b806805e400c391aa77999dc63ad5f6de58ce8bd0` |
+| Beheerder 1.0-dev | `com.example.seniorenbeheerder.debug` | `e7b0704ca14e678590144079b2ae14b3dc04120aa1bb49244646521e56cc7fa1` |
+
+De ondertekening en labels zijn afgelezen uit de twee APK's. Launcher heeft in het gemergede debugmanifest `com.seniorenlauncher.debug.fileprovider`, schakelt de OTA-receiver uit en behoudt de HOME-, SENDTO- en DIAL-filters. De Beheerder gebruikt geen eigen FileProvider en ontvangt via de beveiligde SMS_RECEIVED-receiver. ADB toonde geen aangesloten toestellen. De [fysieke matrix](COMPATIBILITY_MATRIX.md) blijft open. Zie het [revisieregister](CROSS_REPOSITORY_STATUS.md) voor de gekoppelde PR's.

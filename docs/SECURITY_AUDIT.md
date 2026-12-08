@@ -34,3 +34,7 @@ Het platform controleert bij een geïnstalleerde update onder meer de pakkethand
 Historische workflow publiceerde debugartefacten als GitHub-prereleases. De branchworkflow heeft alleen leesrechten en levert tijdelijke Actions-artifacts. Bewaar productiecertificaten, sleutels en accounttoegang buiten de repository. De review van launcher-Gitpaden voor gebruikelijke keystore- en lokale configuratiebestanden vond geen treffers. Dat is geen volledige secretscan.
 
 De GPL-vermelding, Git-auteursvermeldingen en originele upstream blijven leidend. De relatie met externe forks en de herkomst van assets zijn afzonderlijke controles bij toelating van bijdragen.
+
+## Aanvulling gezamenlijke audit
+
+Beheerder gebruikt platformmachtigingen voor SmsReceiver, een private pakketbroadcast en controle van het genormaliseerde Launcher-nummer voor alle binnenkomende delen. Nummercontrole blijft v0. Het [canonieke contract](PROTOCOL_SPECIFICATION.md) behandelt het v1-pairingontwerp en migratie. De Launcher-testvariant gebruikt een eigen package-id, eigen FileProvider-authority en uitgeschakelde APK-updates.

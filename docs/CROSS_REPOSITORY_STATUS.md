@@ -1,0 +1,8 @@
+# Gezamenlijke revisies en PR's
+
+| App | Historische code | Gezamenlijke code | Ontwikkelingstrack |
+| --- | --- | --- | --- |
+| Senioren Launcher | `eab0bf21a85f43b8b15ad8a7f99d90c64f6e4282` | `c964e23` | `develop/restart-20261208`, [PR #4](https://github.com/cma58/senioren-launcher/pull/4) |
+| Senioren Beheerder | `9e5411a0d3b578fe9b2d75055be2bf2bcc0a1334` | `1166d3a0021092efdf45ea0c7271002d55293565` | `develop/ecosystem-20261208`, [concept-PR #1](https://github.com/cma58/SeniorenBeheerder/pull/1) |
+
+De Beheerder-codecommit is vastgezet in `.github/workflows/ecosystem.yml`. Pas die pin bij een volgende gekoppelde wijziging aan. Dit register volgt code- en testrevisies, documentatiecommits kunnen later volgen. De [compatibiliteitsmatrix](COMPATIBILITY_MATRIX.md) en [testresultaten](TEST_RESULTS.md) bevatten de uitslag en de nog open bewijsstappen.
