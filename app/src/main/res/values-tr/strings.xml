@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Yaşlı Başlatıcı</string><string name="sos_emergency">SOS ACİL</string></resources>
+<resources>
+    <string name="app_name">Yaşlı Başlatıcı</string>
+    <string name="sos_emergency">SOS ACİL</string>
+    <string name="call">Ara</string>
+    <string name="messages">Mesajlar</string>
+    <string name="settings">Ayarlar</string>
+    <string name="flashlight">El feneri</string>
+    <string name="contacts">Kişiler</string>
+    <string name="back">Geri</string>
+    <string name="privacy_title">Gizlilik ve GDPR</string>
+    <string name="privacy_gent_support">Gent’teki yaşlılar için</string>
+    <string name="gdpr_compliant">Gizlilik ve veri koruma</string>
+    <string name="privacy_promise_title">Verileriniz</string>
+    <string name="privacy_promise_desc">Başlatıcı ayarları, kendi kişilerini, ilaçları ve notları cihazınızda saklar.</string>
+    <string name="privacy_processing_title">Veri işleme</string>
+    <string name="privacy_processing_desc">Başlatıcı SOS ve uzaktan yönetim için standart SMS kullanır. Hava durumu için Open-Meteo kullanılır. Android uygulama verilerini yedekleyebilir.</string>
+    <string name="privacy_rights_title">Seçenekleriniz</string>
+    <string name="privacy_rights_desc">İzinleri değiştirebilir, SOS kişilerini kaldırabilir ve Android ayarlarından yerel uygulama verilerini silebilirsiniz.</string>
+    <string name="privacy_accept">KABUL EDİYORUM</string>
+    <string name="privacy_version_label">Sürüm 0.8.8</string>
+</resources>

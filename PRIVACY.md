@@ -1,22 +1,13 @@
-# Privacybeleid — Senioren Launcher (v0.8.8)
+# Privacybeleid — Senioren Launcher
 
-## Samenvatting
-Senioren Launcher is ontworpen met een "Privacy by Design" aanpak. Wij verzamelen **geen enkele** vorm van persoonlijke data op externe servers.
+De launcher bewaart instellingen, eigen contacten, medicatie en notities lokaal. Oproepen, sms en agenda gebruiken waar mogelijk de gegevensopslag van Android. De launcher bevat geen ingebouwde advertentie- of analytics-SDK.
 
-- ❌ **Geen analytics**: We houden niet bij hoe u de app gebruikt.
-- ❌ **Geen advertenties**: De app bevat geen reclame of trackers.
-- ❌ **Geen cloud-opslag**: Al uw contacten, berichten en instellingen blijven lokaal op uw toestel.
-- ❌ **Geen data verkoop**: Er wordt nooit data gedeeld met commerciële partijen.
-- ✅ **Open Source**: De broncode is volledig transparant en controleerbaar.
+## Wanneer informatie het toestel verlaat
 
-## Data Minimalisatie
-In het kader van de samenwerking met lokale overheden (zoals de stad **Gent**) en zorginstellingen, hanteren wij strikte dataminimalisatie. Alleen de noodzakelijke permissies worden gevraagd om de functionaliteit van de launcher (zoals SOS, SMS-beheer en bellen) mogelijk te maken.
+- **Sms en telefonie** — De mobiele provider verwerkt de communicatie. Een SOS-sms kan de locatie delen met ingestelde SOS-contacten. Beheerantwoorden kunnen onder meer locatie, agenda en oproepinformatie bevatten. Sms-commando’s en antwoorden gebruiken gewone sms en zijn op applicatieniveau niet versleuteld.
+- **Weer** — De weerfunctie stuurt coördinaten of een opgegeven plaatsnaam naar Open-Meteo.
+- **Radio en updates** — Zenderzoekopdrachten gaan naar Radio Browser. Radio speelt via de server van de zender. De updatecontrole raadpleegt GitHub.
+- **Externe apps** — Als de gebruiker links opent of RustDesk gebruikt, gelden ook de voorwaarden en instellingen van die dienst.
+- **Android-back-up** — De launcher staat systeemback-up toe. De back-up- en overdrachtsinstellingen van het toestel bepalen welke gegevens Android kopieert of terugzet.
 
-## Externe Communicatie (SMS)
-De app reageert alleen op SMS-commando's van door u ingestelde vertrouwde contactpersonen (zorgverleners). Deze communicatie verloopt rechtstreeks via het mobiele netwerk van uw provider, zonder tussenkomst van onze servers.
-
-## GDPR Compliance
-Omdat er geen persoonlijke data wordt verwerkt buiten het apparaat, voldoet de app volledig aan de GDPR-richtlijnen voor lokale gegevensverwerking. Gebruikers hebben volledige controle en kunnen alle gegevens wissen door de app te verwijderen of de gegevens van de app te wissen in de Android-instellingen.
-
----
-*Dit project is ontwikkeld om de digitale kloof voor senioren te verkleinen met respect voor hun privacy.*
+De systeeminstellingen van Android geven toegang tot de machtigingen van de launcher en tot het wissen van lokale launcherdata. Gegevens in systeemapps, ontvangen berichten en bestaande back-ups worden daar afzonderlijk beheerd.

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.seniorenlauncher.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -29,7 +30,7 @@ class NotificationListener : NotificationListenerService() {
                     (counts["com.google.android.apps.messaging"] ?: 0) +
                     (counts["com.android.mms"] ?: 0) +
                     (counts["com.samsung.android.messaging"] ?: 0) +
-                    (counts["com.seniorenlauncher"] ?: 0)
+                    (counts[BuildConfig.APPLICATION_ID] ?: 0)
                 }
                 "whatsapp" -> counts["com.whatsapp"] ?: 0
                 "calendar" -> {
@@ -59,18 +60,16 @@ class NotificationListener : NotificationListenerService() {
             try {
                 instance?.cancelNotification(key)
             } catch (e: Exception) {
-                Log.e(TAG, "Error dismissing notification: $key", e)
+                Log.e(TAG, "Melding kon niet worden gewist: ${e.javaClass.simpleName}")
             }
         }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        Log.d(TAG, "Notification posted from: ${sbn?.packageName}")
         updateState()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        Log.d(TAG, "Notification removed from: ${sbn?.packageName}")
         updateState()
     }
 
@@ -115,7 +114,7 @@ class NotificationListener : NotificationListenerService() {
                     "com.google.android.apps.messaging", 
                     "com.android.mms", 
                     "com.samsung.android.messaging",
-                    "com.seniorenlauncher",
+                    packageName,
                     "com.google.android.dialer",
                     "com.samsung.android.dialer",
                     "com.android.dialer"

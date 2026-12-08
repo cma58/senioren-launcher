@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Senioren Launcher</string><string name="sos_emergency">SOS NOTFALL</string></resources>
+<resources>
+    <string name="app_name">Senioren Launcher</string>
+    <string name="sos_emergency">SOS NOTFALL</string>
+    <string name="call">Anrufen</string>
+    <string name="messages">Nachrichten</string>
+    <string name="settings">Einstellungen</string>
+    <string name="flashlight">Taschenlampe</string>
+    <string name="contacts">Kontakte</string>
+    <string name="back">Zurück</string>
+    <string name="privacy_title">Datenschutz &amp; DSGVO</string>
+    <string name="privacy_gent_support">Für ältere Menschen in Gent</string>
+    <string name="gdpr_compliant">Privatsphäre und Datenschutz</string>
+    <string name="privacy_promise_title">Ihre Daten</string>
+    <string name="privacy_promise_desc">Der Launcher speichert Einstellungen, eigene Kontakte, Medikamente und Notizen auf Ihrem Gerät.</string>
+    <string name="privacy_processing_title">Datenverarbeitung</string>
+    <string name="privacy_processing_desc">Der Launcher verwendet normale SMS für SOS und Fernverwaltung. Die Wetterfunktion nutzt Open-Meteo. Android kann App-Daten sichern.</string>
+    <string name="privacy_rights_title">Ihre Einstellungen</string>
+    <string name="privacy_rights_desc">In den Android-Einstellungen können Sie Berechtigungen ändern und lokale App-Daten löschen. SOS-Kontakte können Sie im Launcher entfernen.</string>
+    <string name="privacy_accept">ICH STIMME ZU</string>
+    <string name="privacy_version_label">Version 0.8.8</string>
+</resources>

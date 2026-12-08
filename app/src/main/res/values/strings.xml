@@ -9,14 +9,14 @@
     <string name="contacts">Contacten</string>
     <string name="back">Terug</string>
     <string name="privacy_title">Privacy &amp; AVG</string>
-    <string name="privacy_gent_support">Ondersteund voor Gentse Senioren</string>
-    <string name="gdpr_compliant">AVG/GDPR Compliant</string>
-    <string name="privacy_promise_title">Onze Belofte</string>
-    <string name="privacy_promise_desc">Senioren Launcher is ontworpen met privacy als fundament. In samenwerking met initiatieven voor digitale inclusie in Gent, garanderen wij dat uw gegevens lokaal blijven.</string>
+    <string name="privacy_gent_support">Voor senioren in Gent</string>
+    <string name="gdpr_compliant">Privacy en gegevensbescherming</string>
+    <string name="privacy_promise_title">Uw gegevens</string>
+    <string name="privacy_promise_desc">De launcher bewaart instellingen, eigen contacten, medicatie en notities op uw toestel.</string>
     <string name="privacy_processing_title">Gegevensverwerking</string>
-    <string name="privacy_processing_desc">• Geen Cloud: Uw data blijft op dit toestel.\n• SMS Beheer: Alleen geautoriseerde mantelzorgers.\n• Geen Tracking: Geen advertenties of analyse.</string>
-    <string name="privacy_rights_title">Uw Rechten</string>
-    <string name="privacy_rights_desc">U heeft volledige controle. U kunt beheerders direct verwijderen en alle data wordt gewist bij verwijdering van de app.</string>
+    <string name="privacy_processing_desc">De launcher verstuurt SOS en beheer via gewone sms. De weerfunctie gebruikt Open-Meteo. Android kan een back-up van appgegevens maken.</string>
+    <string name="privacy_rights_title">Uw keuzes</string>
+    <string name="privacy_rights_desc">U kunt machtigingen wijzigen, SOS-contacten verwijderen en lokale appgegevens wissen via de Android-instellingen.</string>
     <string name="privacy_accept">IK GA AKKOORD</string>
-    <string name="privacy_version_label">Versie 0.8.8 - Project Senioren Gent</string>
+    <string name="privacy_version_label">Versie 0.8.8</string>
 </resources>

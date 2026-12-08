@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Senior Launcher</string><string name="sos_emergency">SOS EMERGENCY</string></resources>
+<resources>
+    <string name="app_name">Senior Launcher</string>
+    <string name="sos_emergency">SOS EMERGENCY</string>
+    <string name="call">Call</string>
+    <string name="messages">Messages</string>
+    <string name="settings">Settings</string>
+    <string name="flashlight">Flashlight</string>
+    <string name="contacts">Contacts</string>
+    <string name="back">Back</string>
+    <string name="privacy_title">Privacy &amp; GDPR</string>
+    <string name="privacy_gent_support">For seniors in Ghent</string>
+    <string name="gdpr_compliant">Privacy and data protection</string>
+    <string name="privacy_promise_title">Your data</string>
+    <string name="privacy_promise_desc">The launcher stores settings, its own contacts, medication and notes on your device.</string>
+    <string name="privacy_processing_title">Data processing</string>
+    <string name="privacy_processing_desc">The launcher uses standard SMS for SOS and remote management. Weather uses Open-Meteo. Android can back up app data.</string>
+    <string name="privacy_rights_title">Your choices</string>
+    <string name="privacy_rights_desc">You can change permissions, remove SOS contacts and clear local app data in Android settings.</string>
+    <string name="privacy_accept">I AGREE</string>
+    <string name="privacy_version_label">Version 0.8.8</string>
+</resources>

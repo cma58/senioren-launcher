@@ -58,7 +58,7 @@ class LauncherApp : Application() {
         }
 
         // Wekker Channel
-        val alarmChannel = NotificationChannel(CH_ALARM, "Wekkers", NotificationManager.IMPORTANCE_MAX).apply {
+        val alarmChannel = NotificationChannel(CH_ALARM, "Wekkers", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Kanaal voor wekker die moet blijven afgaan"
             enableLights(true)
             enableVibration(true)
@@ -72,7 +72,7 @@ class LauncherApp : Application() {
         }
 
         // Agenda Wekker Channel
-        val calendarChannel = NotificationChannel(CH_CALENDAR, "Agenda Wekkers", NotificationManager.IMPORTANCE_MAX).apply {
+        val calendarChannel = NotificationChannel(CH_CALENDAR, "Agenda Wekkers", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Grote meldingen voor agenda afspraken"
             enableLights(true)
             enableVibration(true)

@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Lanceur Senior</string><string name="sos_emergency">SOS URGENCE</string></resources>
+<resources>
+    <string name="app_name">Lanceur Senior</string>
+    <string name="sos_emergency">SOS URGENCE</string>
+    <string name="call">Appeler</string>
+    <string name="messages">Messages</string>
+    <string name="settings">Paramètres</string>
+    <string name="flashlight">Lampe torche</string>
+    <string name="contacts">Contacts</string>
+    <string name="back">Retour</string>
+    <string name="privacy_title">Confidentialité et RGPD</string>
+    <string name="privacy_gent_support">Pour les seniors à Gand</string>
+    <string name="gdpr_compliant">Confidentialité et protection des données</string>
+    <string name="privacy_promise_title">Vos données</string>
+    <string name="privacy_promise_desc">Le lanceur stocke les paramètres, ses propres contacts, les traitements et les notes sur votre appareil.</string>
+    <string name="privacy_processing_title">Traitement des données</string>
+    <string name="privacy_processing_desc">Le lanceur utilise des SMS ordinaires pour les alertes SOS et la gestion à distance. La météo utilise Open-Meteo. Android peut sauvegarder les données de l’application.</string>
+    <string name="privacy_rights_title">Vos choix</string>
+    <string name="privacy_rights_desc">Vous pouvez modifier les autorisations, supprimer les contacts SOS et effacer les données locales de l’application dans les paramètres Android.</string>
+    <string name="privacy_accept">J’ACCEPTE</string>
+    <string name="privacy_version_label">Version 0.8.8</string>
+</resources>

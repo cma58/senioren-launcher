@@ -38,6 +38,7 @@ class UpdateManager(private val context: Context) {
     }
 
     suspend fun checkForUpdates(): GitHubRelease? = withContext(Dispatchers.IO) {
+        if (BuildConfig.DEBUG) return@withContext null
         try {
             val latestRelease = githubService.getLatestRelease()
             val currentVersion = BuildConfig.VERSION_NAME
@@ -57,6 +58,7 @@ class UpdateManager(private val context: Context) {
     }
 
     fun downloadAndInstall(release: GitHubRelease) {
+        if (BuildConfig.DEBUG) return
         // EU Security: Controleer of we toestemming hebben om te installeren
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
             Log.w("UpdateManager", "Geen rechten om APK te installeren. Stuur gebruiker naar instellingen.")

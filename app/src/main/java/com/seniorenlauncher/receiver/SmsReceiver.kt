@@ -32,6 +32,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.tasks.Tasks
+import com.seniorenlauncher.BuildConfig
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.MainActivity
 import com.seniorenlauncher.data.model.AlarmEntry
@@ -44,6 +45,7 @@ import com.seniorenlauncher.service.SOSService
 import com.seniorenlauncher.service.SeniorInCallService
 import com.seniorenlauncher.util.AlarmScheduler
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -71,6 +73,10 @@ class SmsReceiver : BroadcastReceiver() {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     handleRemoteCommand(context.applicationContext, cleanBody, address)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: RuntimeException) {
+                    Log.e("SmsReceiver", "Afstandscommando afgebroken: ${e.javaClass.simpleName}")
                 } finally {
                     pendingResult.finish()
                 }
@@ -86,8 +92,8 @@ class SmsReceiver : BroadcastReceiver() {
         val dao = LauncherApp.instance.database.contactDao()
         val sosContacts = dao.getSosContactsSync()
         
-        if (!isAuthorized(sender, sosContacts)) {
-            Log.w("SmsReceiver", "Onbevoegde toegang van: $sender")
+        if (!isAuthorized(context, sender, sosContacts)) {
+            Log.w("SmsReceiver", "Onbevoegd afstandscommando geweigerd")
             return
         }
 
@@ -163,62 +169,52 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun isAuthorized(sender: String, sosContacts: List<QuickContact>): Boolean {
-        if (sender.isBlank()) return false
-        
-        return sosContacts.any { contact ->
-            // 1. Probeer eerst de standaard Android vergelijking (behandelt +32 vs 0032 vaak goed)
-            if (PhoneNumberUtils.compare(sender, contact.phoneNumber)) return@any true
-            
-            // 2. Handmatige normalisatie fallback (voor 04... vs +324... vs 00324...)
-            val cleanSender = normalizeNumber(sender)
-            val cleanContact = normalizeNumber(contact.phoneNumber)
-            
-            // Vergelijk de laatste 9 cijfers (uniek genoeg voor BE/NL mobiel en vast)
-            cleanSender.length >= 9 && cleanContact.length >= 9 && 
-                    cleanSender.takeLast(9) == cleanContact.takeLast(9)
+    private fun isAuthorized(context: Context, sender: String, sosContacts: List<QuickContact>): Boolean {
+        val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        val country = runCatching { telephony?.simCountryIso }.getOrNull()
+            ?.takeIf { it.isNotBlank() }
+            ?: runCatching { telephony?.networkCountryIso }.getOrNull()?.takeIf { it.isNotBlank() }
+            ?: Locale.getDefault().country
+        return isAuthorizedSmsSender(sender, sosContacts.map { it.phoneNumber }, country) { number, region ->
+            runCatching { PhoneNumberUtils.formatNumberToE164(number, region) }.getOrNull()
         }
     }
 
-    private fun normalizeNumber(number: String): String {
-        return number.replace(Regex("[^0-9]"), "") // Verwijder alles behalve cijfers
-            .replaceFirst("^00", "")               // Vervang 00 door niets
-            .replaceFirst("^32", "")               // Verwijder landcode BE
-            .replaceFirst("^31", "")               // Verwijder landcode NL
-            .replaceFirst("^33", "")               // Verwijder landcode FR
-            .replaceFirst("^49", "")               // Verwijder landcode DE
-            .replaceFirst("^0", "")                // Verwijder leidende nul
-    }
-
     private fun processWifi(context: Context, command: String): String {
+        val turnOn = smsSwitchValue(command) ?: return "❌ Gebruik: #WIFI AAN/UIT"
         return try {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val turnOn = command.contains("AAN")
             @Suppress("DEPRECATION")
-            wifiManager.isWifiEnabled = turnOn
-            if (turnOn) "✅ WiFi AAN" else "✅ WiFi UIT"
+            val accepted = wifiManager.setWifiEnabled(turnOn)
+            if (!accepted) "❌ Android heeft de WiFi-wijziging geweigerd"
+            else if (turnOn) "✅ WiFi AAN" else "✅ WiFi UIT"
         } catch (e: Exception) { "❌ WiFi fout" }
     }
 
     private fun processBluetooth(context: Context, command: String): String {
+        val turnOn = smsSwitchValue(command) ?: return "❌ Gebruik: #BT AAN/UIT"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             return "❌ Geen Bluetooth permissie"
         }
         return try {
             val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-            val adapter = btManager.adapter
-            val turnOn = command.contains("AAN")
+            val adapter = btManager.adapter ?: return "❌ Geen Bluetooth-adapter"
             @Suppress("DEPRECATION")
-            if (turnOn) adapter.enable() else adapter.disable()
-            if (turnOn) "✅ BT AAN" else "✅ BT UIT"
+            val accepted = if (turnOn) adapter.enable() else adapter.disable()
+            if (!accepted) "❌ Android heeft de Bluetooth-wijziging geweigerd"
+            else if (turnOn) "✅ BT AAN" else "✅ BT UIT"
         } catch (e: Exception) { "❌ BT fout" }
     }
 
     private fun processSilentMode(context: Context, command: String): String {
+        val turnOn = smsSwitchValue(command) ?: return "❌ Gebruik: #STIL AAN/UIT"
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val turnOn = command.contains("AAN")
-        am.ringerMode = if (turnOn) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_NORMAL
-        return if (turnOn) "✅ Stil-modus AAN" else "✅ Stil-modus UIT"
+        return try {
+            am.ringerMode = if (turnOn) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_NORMAL
+            if (turnOn) "✅ Stil-modus AAN" else "✅ Stil-modus UIT"
+        } catch (e: SecurityException) {
+            "❌ Android heeft de wijziging van stil-modus geweigerd"
+        }
     }
 
     private fun processCallMeBack(context: Context, sender: String): String {
@@ -232,6 +228,7 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun processUpdateCheck(context: Context): String {
+        if (BuildConfig.DEBUG) return "❌ Updates zijn uitgeschakeld in de testversie"
         CoroutineScope(Dispatchers.Main).launch {
             val manager = com.seniorenlauncher.util.UpdateManager(context)
             val update = manager.checkForUpdates()
@@ -270,7 +267,7 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private suspend fun processScamProtection(command: String): String {
-        val turnOn = command.contains("AAN")
+        val turnOn = smsSwitchValue(command) ?: return "❌ Gebruik: #VEILIG AAN/UIT"
         LauncherApp.instance.settingsRepository.updateSettings { it.copy(scamProtectionEnabled = turnOn) }
         return if (turnOn) "✅ Anti-Scam AAN" else "✅ Anti-Scam UIT"
     }
@@ -300,7 +297,13 @@ class SmsReceiver : BroadcastReceiver() {
     private fun processNetworkInfo(context: Context): String {
         val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
         val provider = tm.networkOperatorName ?: "Onbekend"
-        val type = when(tm.networkType) {
+        val networkType = try {
+            @Suppress("DEPRECATION")
+            tm.networkType
+        } catch (e: SecurityException) {
+            TelephonyManager.NETWORK_TYPE_UNKNOWN
+        }
+        val type = when (networkType) {
             TelephonyManager.NETWORK_TYPE_NR -> "5G"
             TelephonyManager.NETWORK_TYPE_LTE -> "4G"
             TelephonyManager.NETWORK_TYPE_HSPA -> "3G"
@@ -511,9 +514,12 @@ class SmsReceiver : BroadcastReceiver() {
             }
         } else "N/A"
 
-        val silentEmoji = if(am.ringerMode != AudioManager.RINGER_MODE_NORMAL) "🔕" else "🔊"
-
-        return "Status:\n🔋 ${bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%\n$silentEmoji Vol: ${am.getStreamVolume(AudioManager.STREAM_RING)}/15\n🌙 DND: $dnd"
+        return legacyStatusReply(
+            battery = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+            ringerVolume = am.getStreamVolume(AudioManager.STREAM_RING),
+            silent = am.ringerMode != AudioManager.RINGER_MODE_NORMAL,
+            dnd = dnd,
+        )
     }
 
     private suspend fun processStepsStatus(): String {
@@ -560,14 +566,13 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private suspend fun processLockSettings(body: String): String {
-        val lock = !body.uppercase().contains("UIT")
+        val lock = smsSwitchValue(body) ?: return "❌ Gebruik: #SLOT AAN/UIT"
         LauncherApp.instance.settingsRepository.setSettingsLocked(lock)
         return if (lock) "✅ Instellingen DICHT" else "✅ Instellingen OPEN"
     }
 
     private suspend fun processChangePin(body: String): String {
-        val newPin = body.substringAfter("#PIN").trim()
-        if (newPin.length < 4) return "❌ Minimaal 4 cijfers"
+        val newPin = smsSettingsPin(body) ?: return "❌ Gebruik: #PIN gevolgd door 4 cijfers"
         LauncherApp.instance.settingsRepository.setPinCode(newPin)
         return "✅ PIN gewijzigd"
     }

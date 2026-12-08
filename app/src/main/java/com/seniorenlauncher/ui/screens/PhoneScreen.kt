@@ -13,7 +13,6 @@ import android.os.VibratorManager
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.telecom.TelecomManager
-import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -751,15 +750,16 @@ fun isNumberMatch(num1: String, num2: String): Boolean {
 }
 
 private fun tryGetMyNumber(context: Context): String? {
+    val telephony = context.getSystemService(TelephonyManager::class.java) ?: return null
     return try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val sm = context.getSystemService(SubscriptionManager::class.java)
-            sm.activeSubscriptionInfoList?.firstOrNull()?.let { sm.getPhoneNumber(it.subscriptionId) }
-        } else {
-            val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-            tm.line1Number
-        }
-    } catch (e: Exception) { null }
+        // This API also accepts the existing SMS-role permission on current Android versions.
+        @Suppress("DEPRECATION")
+        telephony.line1Number?.takeIf { it.isNotBlank() }
+    } catch (e: SecurityException) {
+        null
+    } catch (e: UnsupportedOperationException) {
+        null
+    }
 }
 
 fun formatCallTime(timestamp: Long): String {

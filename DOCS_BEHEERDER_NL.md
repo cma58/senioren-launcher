@@ -1,6 +1,6 @@
 # 📖 Handleiding voor Beheerders & Familie (v0.8.5)
 
-Welkom bij de Senioren Launcher. Deze handleiding is bedoeld voor familieleden, mantelzorgers en beheerders. De launcher is volledig voorbereid op **Android 16 (Baklava)** en voldoet aan de strenge Europese privacywetgeving (**AVG/GDPR**).
+Welkom bij de Senioren Launcher. Deze handleiding is bedoeld voor familieleden, mantelzorgers en beheerders. De launcher richt zich op Android 16 en ondersteunt oudere Android-versies vanaf Android 8.
 
 ---
 
@@ -11,17 +11,17 @@ Om de telefoon op afstand te kunnen beheren, moet uw nummer herkend worden als e
 1.  **Open Contacten:** Tik op het scherm van de senior op de knop **"Contacten"**.
 2.  **Contact toevoegen:** Voeg uzelf toe (of bewerk uw bestaande contact).
 3.  **Ster-markering:** Zorg dat u bent gemarkeerd als een **Favoriet/SOS contact** (meestal door op het sterretje bij de naam te tikken). 
-4.  **Nummerherkenning:** Voer uw nummer in. De app herkent alle formaten automatisch:
+4.  **Nummerherkenning:** Sla uw nummer bij voorkeur op met landcode. Lokale nummers worden geïnterpreteerd met de landcode van de simkaart, het netwerk of de apparaattaal:
     *   Lokaal: `0487123456`
     *   Internationaal: `+32487123456` of `0032487123456`
-5.  **Testen:** Stuur een SMS met de tekst `#PING` vanaf uw telefoon naar de senior. Als u een bevestiging ziet op hun scherm, is de koppeling geslaagd.
+5.  **Testen:** Stuur een SMS met de tekst `#PING` vanaf uw telefoon naar de senior. Controleer of de checkmelding verschijnt op het toestel van de senior en of uw toestel een antwoord ontvangt.
 
 ---
 
 ## 📱 2. Privacy & Veiligheid (Android 16 Ready)
-De app gebruikt **Privacy by Design**. Dit betekent:
+Beheercommando’s en antwoorden gebruiken gewone sms via de provider. Het huidige protocol vergelijkt het afzendernummer met de SOS-contacten en gebruikt geen end-to-end-versleuteling.
 *   **Privacy Labels:** Op schermen waar gevoelige data wordt gebruikt (zoals Locatie of Contacten), ziet de senior nu expliciet een blauw privacy-icoon met uitleg waarom deze data nodig is.
-*   **Veilige Updates:** App-updates verlopen via HTTPS en vereisen een expliciete check op installatie-rechten, conform de nieuwste Android-beveiligingseisen.
+*   **App-updates:** De launcher controleert op updates via GitHub. Android vraagt toestemming voor installatie buiten de appwinkel. [Beveiligingsaudit](docs/SECURITY_AUDIT.md)
 *   **Scambescherming:** De launcher blokkeert automatisch bekende spam-nummers en waarschuwt bij verdachte SMS-berichten.
 
 ---
