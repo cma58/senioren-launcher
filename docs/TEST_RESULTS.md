@@ -29,6 +29,10 @@
 
 De lokale test-APK kan door het certificaatverschil de historische GitHub-APK niet ter plaatse bijwerken. Gebruik voor toesteltests een lege testinstallatie of een afzonderlijk testprofiel. Actions genereert uit dezelfde bron een eigen debugartifact met de sleutel van de runner.
 
+## GitHub Actions
+
+De eerste workflows op `4b204f8` haalden de buildstap niet. De runner had geen `sdkmanager` op PATH. De workflow stelt de SDK-tools en pakketten nu expliciet in via `android-actions/setup-android`. De uitslag van de volgende run is te volgen bij de PR-checks. [Mislukte run](https://github.com/cma58/senioren-launcher/actions/runs/47959515359) · [PR-checks](https://github.com/cma58/senioren-launcher/pull/4/checks)
+
 ## Regressiedekking
 
 `SmsCommandInputTest` dekt internationale invoer met `+`, `00`, koppeltekens, spaties en niet-afbrekende spaties, verschillende landen met identiek lokaal nummer, ontbrekende SOS-contacten, ongeldig formaat, landskeuze en het nationale formattercontract, NL- en EN-schakelargumenten en de numerieke instellingen-PIN. De nationale formatter is in deze JVM-tests vervangen door expliciete verwachtingen. Werkelijke Android-metadata en telephony-routing horen bij de toestelmatrix.
